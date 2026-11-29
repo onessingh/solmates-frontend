@@ -2385,16 +2385,16 @@
         const t = (notice.title || "").toLowerCase();
         const isTimetable = t.includes('time table') || t.includes('timetable') || t.includes('pcp class') || t.includes('[timetable]');
 
-        // [v816.9.5] REAL-TIME AUTO-HIDE: Skip if expired based on precision timestamp or passed event date
+        // [v816.9.5] REAL-TIME AUTO-HIDE: Skip if expired based on precision timestamp or passed event date (Live Classes only; Timetables are preserved)
         const { expiryTime } = extractTitleParts(notice.title, notice.semester, isLive, notice.scheduledAt, notice.date || dateObj);
         
         const nowVal = Date.now();
-        if ((isLive || isTimetable) && expiryTime > 0 && nowVal > expiryTime) {
+        if (!isTimetable && isLive && expiryTime > 0 && nowVal > expiryTime) {
            console.warn(`[DEBUG-HIDE] ${notice.title} | Reason: Precise expiry at ${new Date(expiryTime).toLocaleString()}`);
            return false;
         }
 
-        if ((isLive || isTimetable) && !isNaN(itemTime)) {
+        if (!isTimetable && isLive && !isNaN(itemTime)) {
           const itemDay = new Date(itemTime).setHours(0, 0, 0, 0);
 
           // If the entire day has passed (yesterday or older), auto-hide
