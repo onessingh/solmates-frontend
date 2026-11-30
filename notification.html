@@ -2583,19 +2583,72 @@
           return;
         }
 
-        // Live Class Key: Semester + Normalized Subject + Day
+        // Live Class: Extract time
+        let noticeTime = (n.class_time || '').trim();
+        if (!noticeTime && n.description) {
+          const descMatch = n.description.match(/at\s+(\d{1,2}:\d{2}\s*(?:AM|PM)\s*[-–—]\s*\d{1,2}:\d{2}\s*(?:AM|PM))/i);
+          if (descMatch) noticeTime = descMatch[1];
+        }
+        if (!noticeTime) {
+          const tInfo = extractTitleParts(n.title, n.semester, isLive, n.scheduledAt, n.date);
+          noticeTime = tInfo.time || '';
+        }
+
         const dateObj = parseNoticeDate(n.date, n.title);
         const dayKey = isNaN(dateObj.getTime()) ? 'no-date' : dateObj.setHours(0,0,0,0);
         const liveSubjectKey = normalizeLiveKey(n.title) || normalize(n.title);
-        const key = `live_${semester}_${liveSubjectKey}_${dayKey}`;
-        
-        const existing = dedupeMap.get(key);
-        const hasLink = n.link && n.link !== "#pending" && n.link !== "#" && n.link.length > 5;
-        const existingHasLink = existing && existing.link && existing.link !== "#pending" && existing.link !== "#" && existing.link.length > 5;
-        
-        // Priority: If new item has real link, or if no item exists yet
-        if (!existing || (!existingHasLink && hasLink)) {
+
+        const isPlaceholder = (l) => !l || l === '#' || l === '#pending' || l.toLowerCase().includes('soon') || l.toLowerCase().includes('pending');
+        const rawLink = (n.link || '').trim();
+        const cleanLink = rawLink.toLowerCase().split('?')[0].replace(/\/+$/, '');
+        const isReal = !isPlaceholder(rawLink);
+
+        // Multi-session grouping:
+        // If link is real, group by Title + Day + Link (so different links stay separate cards)
+        // If placeholder, group by Title + Day + 'pending' (so multiple sessions without links merge times)
+        const linkKey = isReal ? cleanLink : 'pending';
+        const key = `live_${semester}_${liveSubjectKey}_${dayKey}_${linkKey}`;
+
+        if (!dedupeMap.has(key)) {
+          n._times = noticeTime ? [noticeTime] : [];
+          n._displayTime = noticeTime;
+          n._canonicalSubjectKey = liveSubjectKey;
+          n._dayKey = dayKey;
           dedupeMap.set(key, n);
+        } else {
+          const existing = dedupeMap.get(key);
+          if (noticeTime) {
+            if (!existing._times) {
+              existing._times = existing._displayTime ? [existing._displayTime] : [];
+            }
+            if (!existing._times.includes(noticeTime)) {
+              existing._times.push(noticeTime);
+              existing._displayTime = existing._times.join(' & ');
+              existing.class_time = existing._displayTime;
+            }
+          }
+          if (isReal && isPlaceholder(existing.link)) {
+            existing.link = rawLink;
+          }
+        }
+      });
+
+      // Pass 2: Label multiple sessions with different links as (Part 1), (Part 2), etc.
+      const liveDayGroups = new Map();
+      dedupeMap.forEach(item => {
+        if (isLiveCheck(item)) {
+          const gKey = `${item._canonicalSubjectKey || ''}_${item._dayKey || ''}`;
+          if (!liveDayGroups.has(gKey)) liveDayGroups.set(gKey, []);
+          liveDayGroups.get(gKey).push(item);
+        }
+      });
+
+      liveDayGroups.forEach(group => {
+        if (group.length > 1) {
+          group.sort((a, b) => getStartTimeVal(a) - getStartTimeVal(b));
+          group.forEach((item, idx) => {
+            item._partLabel = `(Part ${idx + 1})`;
+          });
         }
       });
 
@@ -2684,15 +2737,8 @@
           // This prevents re-badging even if the Mongo ID or Title-Date changes.
           const normalize = (t) => String(t || '').replace(/\[\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\]/g, '').replace(/\(\s*\d{4}-\d{2}-\d{2}T.*?\)/gi, '').replace(/\(\d{1,2}\s*:\s*\d{2}.*?\d{1,2}\s*:\s*\d{2}.*?\)/gi, '').replace(/\(\d{1,2}\s*:\s*\d{2}.*?\)/gi, '').replace(/\s+/g, ' ').trim();
           const itemLink = (notice.link || '').trim();
-          const uniqueKey = (itemLink && itemLink !== "#pending" && itemLink !== "#") ? itemLink : `title-${normalize(notice.title)}`;
 
-          const dateObj = parseNoticeDate(notice.date, notice.title);
-          const hasValidDate = !isNaN(dateObj.getTime());
-
-          // v72.9: Mark individual ID as seen when clicked
-          const clickHandler = `markAsRead('${uniqueKey}')`;
-          
-          let displayTime = (notice.class_time || '').trim();
+          let displayTime = notice._displayTime || (notice.class_time || '').trim();
           if (!displayTime && notice.description) {
             const descMatch = notice.description.match(/at\s+(\d{1,2}:\d{2}\s*(?:AM|PM)\s*[-–—]\s*\d{1,2}:\d{2}\s*(?:AM|PM))/i);
             if (descMatch) displayTime = descMatch[1];
@@ -2701,12 +2747,27 @@
           if (!displayTime) {
             displayTime = info.time || '';
           }
+
+          const uniqueKey = (itemLink && itemLink !== "#pending" && itemLink !== "#") 
+            ? itemLink 
+            : `title-${normalize(notice.title)}-${displayTime || ''}`;
+
+          const dateObj = parseNoticeDate(notice.date, notice.title);
+          const hasValidDate = !isNaN(dateObj.getTime());
+
+          // v72.9: Mark individual ID as seen when clicked
+          const clickHandler = `markAsRead('${uniqueKey}')`;
           
           const displaySubject = info.subject;
           const displayDate = info.date || notice.date;
 
           if (window._noticeMap) {
-            window._noticeMap.set(uniqueKey, { ...notice, cleanSubject: info.rawSubject || displaySubject, displayTime: displayTime });
+            window._noticeMap.set(uniqueKey, { 
+              ...notice, 
+              cleanSubject: info.rawSubject || displaySubject, 
+              displayTime: displayTime,
+              partLabel: notice._partLabel 
+            });
           }
 
           const formatMobileDate = (dObj, rawStr) => {
@@ -2735,9 +2796,9 @@
           const newBadge = isNew ? `<span class="new-badge">NEW</span>` : '';
 
           // [v816.9] SURGICAL SELECTION HARDENING: Prevent Touch-to-Search on prefix labels
-          let formattedSubject = displaySubject;
-          if (displaySubject.includes(':')) {
-             const parts = displaySubject.split(':');
+          let formattedSubject = displaySubject + (notice._partLabel ? ` <span class="part-badge" style="display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:6px; background:rgba(0,113,227,0.1); color:var(--brand-primary,#0071e3); margin-left:6px; vertical-align:middle;">${notice._partLabel}</span>` : '');
+          if (formattedSubject.includes(':')) {
+             const parts = formattedSubject.split(':');
              formattedSubject = `<span class="no-select-meta" translate="no">${parts[0]}:</span>${parts.slice(1).join(':')}`;
           }
 
@@ -3467,6 +3528,9 @@
 
     function formatTimeRangeNotice(timeStr, separator = '–') {
       if (!timeStr) return '';
+      if (timeStr.includes('&')) {
+        return timeStr.split('&').map(sub => formatTimeRangeNotice(sub.trim(), separator)).join(' & ');
+      }
       const parts = timeStr.split(/[-–—]|to/i).map(s => s.trim());
       if (parts.length === 2) {
         const parsePart = (p) => {
@@ -3505,9 +3569,10 @@
       const isHealthcare = /mbaexh|health\s*(?:care|sector)|\bhca\b/i.test(`${n.title || ''} ${n.description || ''}`);
       const teacher = extractTeacherFromNotice(n);
       const teacherSuffix = teacher ? (` ~ by ${teacher}`) : '';
-      const cleanSubject = n.cleanSubject || n.title || '';
+      const partSuffix = n._partLabel || (n.partLabel ? n.partLabel : '');
+      const cleanSubject = (n.cleanSubject || n.title || '') + (partSuffix ? ` ${partSuffix}` : '');
       const url = n.link || '';
-      const displayTime = n.displayTime || n.class_time || '07:00 PM - 09:00 PM';
+      const displayTime = n.displayTime || n._displayTime || n.class_time || '07:00 PM - 09:00 PM';
 
       if (sem === '3') {
         const timeWithDash = formatTimeRangeNotice(displayTime, '–');
