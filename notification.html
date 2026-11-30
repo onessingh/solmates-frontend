@@ -3313,10 +3313,12 @@
     function closeAddNoticeModal() { document.getElementById('addNoticeModal').style.display = 'none'; }
 
     let editingNoticeId = null;
+    let editingNoticeSem = null;
     let currentSemesterData = []; // To hold current tab data for editing
 
     async function editNotice(id, semester) {
       editingNoticeId = id;
+      editingNoticeSem = semester;
       document.getElementById('modalTitle').textContent = 'Edit Notification';
 
       // Find notice in current list
@@ -3736,7 +3738,7 @@ https://solmates.in/database/view?category=${recCategory}&semester=1`;
             if (manualDesc) description += " | " + manualDesc;
         }
   
-        const payload = { title, link, date, description, imageUrl, isRichPost: currentModalType === 'post' };
+        const payload = { title, link, date, description, imageUrl, isRichPost: currentModalType === 'post', semester: String(sem) };
         submitBtn.textContent = editingNoticeId ? 'Updating...' : 'Adding...';
   
         let res;
@@ -3747,8 +3749,11 @@ https://solmates.in/database/view?category=${recCategory}&semester=1`;
         }
 
         if (res.success) {
-            localStorage.removeItem(`cached_notices_sem${sem}`);
-            alert(`${currentModalType === 'notice' ? 'Notification' : 'Live Class'} added successfully!`);
+            ['0', '1', '2', '3', '4', 'all'].forEach(s => {
+                localStorage.removeItem(`cached_notices_sem${s}`);
+                localStorage.removeItem(`cached_notices_sem${s}_time`);
+            });
+            alert(`${currentModalType === 'notice' ? 'Notification' : 'Live Class'} ${editingNoticeId ? 'updated' : 'added'} successfully!`);
             closeAddNoticeModal();
             location.reload();
         } else {
