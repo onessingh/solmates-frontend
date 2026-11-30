@@ -2870,19 +2870,19 @@
                 </div>
                 <div class="admin-only admin-action-bar" style="display:none;">
                     <label class="notice-select-label" onclick="event.stopPropagation();">
-                      <input type="checkbox" class="notice-checkbox" value="${noticeId}" data-semester="${semester}" 
+                      <input type="checkbox" class="notice-checkbox" value="${noticeId}" data-semester="${notice.semester !== undefined ? notice.semester : semester}" 
                         ${window.selectedNoticeIds && window.selectedNoticeIds.has(noticeId) ? 'checked' : ''}
                         onchange="toggleIndividualSelection('${noticeId}', this.checked)">
                       Select
                     </label>
                     <div style="display: flex; gap: 12px;">
-                      <button class="admin-btn pin-notice-btn" onclick="event.stopPropagation(); togglePinNotice('${noticeId}', ${semester}, ${!!notice.isPinned})" style="color: ${notice.isPinned ? '#ff9800' : 'var(--text-muted)'};">
+                      <button class="admin-btn pin-notice-btn" onclick="event.stopPropagation(); togglePinNotice('${noticeId}', ${notice.semester !== undefined ? notice.semester : semester}, ${!!notice.isPinned})" style="color: ${notice.isPinned ? '#ff9800' : 'var(--text-muted)'};">
                         <i class="fas fa-thumbtack"></i> ${notice.isPinned ? 'Unpin' : 'Pin'}
                       </button>
-                      <button class="admin-btn edit-notice-btn" onclick="event.stopPropagation(); editNotice('${noticeId}', ${semester})">
+                      <button class="admin-btn edit-notice-btn" onclick="event.stopPropagation(); editNotice('${noticeId}', ${notice.semester !== undefined ? notice.semester : semester})">
                         <i class="fas fa-edit"></i> Edit
                       </button>
-                      <button class="admin-btn delete-notice-btn" onclick="event.stopPropagation(); deleteNotice('${noticeId}', ${semester})">
+                      <button class="admin-btn delete-notice-btn" onclick="event.stopPropagation(); deleteNotice('${noticeId}', ${notice.semester !== undefined ? notice.semester : semester})">
                         <i class="fas fa-trash-alt"></i> Delete
                       </button>
                     </div>
@@ -4166,7 +4166,7 @@ https://solmates.in/database/view?category=${recCategory}&semester=1`;
       updateNotifyUI(); 
       if (!('serviceWorker' in navigator)) return;
       try {
-        const swUrl = '/sw.js?v=v946';
+        const swUrl = '/sw.js?v=v949';
         const registration = await navigator.serviceWorker.register(swUrl);
         registration.update();
         
