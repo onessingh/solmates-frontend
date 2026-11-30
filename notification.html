@@ -1986,7 +1986,7 @@
       }
     }
 
-    const NOTIF_APP_CACHE_VER = 'v947';
+    const NOTIF_APP_CACHE_VER = 'v948';
     if (localStorage.getItem('sol_notif_cache_ver') !== NOTIF_APP_CACHE_VER) {
       purgeNotificationCaches();
       localStorage.setItem('sol_notif_cache_ver', NOTIF_APP_CACHE_VER);
@@ -2609,20 +2609,41 @@
         const linkKey = isReal ? cleanLink : 'pending';
         const key = `live_${semester}_${liveSubjectKey}_${dayKey}_${linkKey}`;
 
+        const formatSingleTime = (tStr) => {
+          if (!tStr) return '';
+          const isoM = tStr.match(/T(\d{1,2}):(\d{2})/);
+          if (isoM) {
+            let h = parseInt(isoM[1], 10);
+            let min = isoM[2];
+            let endH = (h + 2) % 24;
+            const fmtH = (hr) => {
+              let mer = hr >= 12 ? 'PM' : 'AM';
+              let dh = hr % 12;
+              if (dh === 0) dh = 12;
+              return `${String(dh).padStart(2, '0')}:${min} ${mer}`;
+            };
+            return `${fmtH(h)} - ${fmtH(endH)}`;
+          }
+          return tStr;
+        };
+
+        const cleanNoticeTime = formatSingleTime(noticeTime);
+
         if (!dedupeMap.has(key)) {
-          n._times = noticeTime ? [noticeTime] : [];
-          n._displayTime = noticeTime;
+          n._times = cleanNoticeTime ? [cleanNoticeTime] : [];
+          n._displayTime = cleanNoticeTime;
           n._canonicalSubjectKey = liveSubjectKey;
           n._dayKey = dayKey;
           dedupeMap.set(key, n);
         } else {
           const existing = dedupeMap.get(key);
-          if (noticeTime) {
+          if (cleanNoticeTime) {
             if (!existing._times) {
               existing._times = existing._displayTime ? [existing._displayTime] : [];
             }
-            if (!existing._times.includes(noticeTime)) {
-              existing._times.push(noticeTime);
+            if (!existing._times.includes(cleanNoticeTime)) {
+              existing._times.push(cleanNoticeTime);
+              existing._times.sort((a, b) => getStartTimeVal(a) - getStartTimeVal(b));
               existing._displayTime = existing._times.join(' & ');
               existing.class_time = existing._displayTime;
             }
@@ -2633,7 +2654,7 @@
         }
       });
 
-      // Pass 2: Label multiple sessions with different links as (Part 1), (Part 2), etc.
+      // Pass 2: Label multiple sessions with different links as (Session 1), (Session 2), etc.
       const liveDayGroups = new Map();
       dedupeMap.forEach(item => {
         if (isLiveCheck(item)) {
@@ -2647,7 +2668,7 @@
         if (group.length > 1) {
           group.sort((a, b) => getStartTimeVal(a) - getStartTimeVal(b));
           group.forEach((item, idx) => {
-            item._partLabel = `(Part ${idx + 1})`;
+            item._partLabel = `(Session ${idx + 1})`;
           });
         }
       });
@@ -3530,6 +3551,19 @@
       if (!timeStr) return '';
       if (timeStr.includes('&')) {
         return timeStr.split('&').map(sub => formatTimeRangeNotice(sub.trim(), separator)).join(' & ');
+      }
+      const isoM = timeStr.match(/T(\d{1,2}):(\d{2})/);
+      if (isoM) {
+        let h = parseInt(isoM[1], 10);
+        let min = isoM[2];
+        let endH = (h + 2) % 24;
+        const fmtH = (hr) => {
+          let mer = hr >= 12 ? 'PM' : 'AM';
+          let dh = hr % 12;
+          if (dh === 0) dh = 12;
+          return `${String(dh).padStart(2, '0')}:${min} ${mer}`;
+        };
+        return `${fmtH(h)} ${separator} ${fmtH(endH)}`;
       }
       const parts = timeStr.split(/[-–—]|to/i).map(s => s.trim());
       if (parts.length === 2) {

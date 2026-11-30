@@ -1572,7 +1572,7 @@
                     }
                 });
 
-                // Pass 2: If same subject on the same date has MULTIPLE different meeting links, label them (Part 1), (Part 2), etc.
+                // Pass 2: If same subject on the same date has MULTIPLE different meeting links, label them (Session 1), (Session 2), etc.
                 const subjectDateGroups = new Map();
                 for (const s of sessionMap.values()) {
                     const sdKey = `${s.canonicalKey}_${s.normDate}`;
@@ -1584,7 +1584,7 @@
                     if (group.length > 1) {
                         group.sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt));
                         group.forEach((s, idx) => {
-                            const partSuffix = ` (Part ${idx + 1})`;
+                            const partSuffix = ` (Session ${idx + 1})`;
                             if (!/part\s*\d|session\s*\d/i.test(s.displayTitle)) {
                                 s.displayTitle = `${s.displayTitle}${partSuffix}`;
                             }
