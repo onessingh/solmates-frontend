@@ -1487,7 +1487,7 @@
                                 return meta.expiryTime || new Date(y, m, d, 23, 59, 59).getTime();
                             })();
 
-                            // Normalize Date to YYYY-MM-DD for 100% strict deduplication
+                            // Normalize Date to YYYY-MM-DD for strict grouping
                             const normDate = parseNormalizedDate(meta.date || sessionDate || item.date) || todayStr;
                             
                             // Canonical title key (removes branding & punctuation for bulletproof matching)
@@ -1496,8 +1496,16 @@
                                 .replace(/^(?:mba\s+)?(?:sem(?:ester)?|year|yr|part|term)\s*(?:iv|iii|ii|i|[1-6])\s*[:\-]?\s*/i, '')
                                 .replace(/[^a-z0-9]/g, '');
 
-                            // Create a unique key for grouping (Title + Normalized Date)
-                            const groupKey = `${canonicalTitle}_${normDate}`;
+                            const isPlaceholderLink = (l) => !l || l === '#' || l === '#pending' || l.toLowerCase().includes('soon') || l.toLowerCase().includes('pending');
+                            const rawLink = (item.link || item.url || '').trim();
+                            const cleanLink = rawLink.toLowerCase().split('?')[0].replace(/\/+$/, '');
+                            const isReal = !isPlaceholderLink(rawLink);
+
+                            // Link-aware groupKey:
+                            // If link is real, group by Title + Date + CleanLink so different links stay distinct!
+                            // If placeholder, group by Title + Date so multiple upcoming sessions with no link merge with "Time 1 & Time 2"!
+                            const linkKey = isReal ? cleanLink : 'pending';
+                            const groupKey = `${canonicalTitle}_${normDate}_${linkKey}`;
 
                             // Standardized DD-MM-YYYY display date
                             const formattedDisplayDate = (function(dStr) {
@@ -1517,6 +1525,7 @@
                                 rawSubject: meta.rawSubject || meta.subject,
                                 displayDate: formattedDisplayDate,
                                 displayTime: finalTime,
+                                times: finalTime ? [finalTime] : [],
                                 url: item.link || item.url,
                                 platform: item.description || 'other',
                                 semesters: sourceSem === 'all' ? ['1', '2', '3', '4', 'all'] : [sourceSem],
@@ -1524,10 +1533,13 @@
                                 hasRange: hasRange,
                                 expiryTime: classExpiryTime,
                                 isHealthcare: !!meta.isHealthcare,
-                                teacher: teacherName
+                                teacher: teacherName,
+                                canonicalKey: canonicalTitle,
+                                normDate: normDate
                             };
 
-                            // DE-DUPLICATION LOGIC:
+                            // MULTI-SESSION SMART MERGING:
+                            // If same class on same day with same link (or pending link): Merge times with &
                             if (!sessionMap.has(groupKey)) {
                                 sessionMap.set(groupKey, sessionObj);
                             } else {
@@ -1535,6 +1547,20 @@
                                 if (!existing.teacher && sessionObj.teacher) {
                                     existing.teacher = sessionObj.teacher;
                                 }
+                                // Combine multiple different times using " & "
+                                if (finalTime) {
+                                    if (!existing.times) {
+                                        existing.times = existing.displayTime ? [existing.displayTime] : [];
+                                    }
+                                    if (!existing.times.includes(finalTime)) {
+                                        existing.times.push(finalTime);
+                                        existing.displayTime = existing.times.join(' & ');
+                                    }
+                                }
+                                if (isReal && isPlaceholderLink(existing.url)) {
+                                    existing.url = rawLink;
+                                }
+                                existing.expiryTime = Math.max(existing.expiryTime || 0, sessionObj.expiryTime || 0);
                                 if (!existing.hasRange && hasRange) {
                                     sessionObj.semesters = [...new Set([...sessionObj.semesters, ...existing.semesters])];
                                     sessionMap.set(groupKey, sessionObj);
@@ -1545,6 +1571,32 @@
                         });
                     }
                 });
+
+                // Pass 2: If same subject on the same date has MULTIPLE different meeting links, label them (Part 1), (Part 2), etc.
+                const subjectDateGroups = new Map();
+                for (const s of sessionMap.values()) {
+                    const sdKey = `${s.canonicalKey}_${s.normDate}`;
+                    if (!subjectDateGroups.has(sdKey)) subjectDateGroups.set(sdKey, []);
+                    subjectDateGroups.get(sdKey).push(s);
+                }
+
+                for (const group of subjectDateGroups.values()) {
+                    if (group.length > 1) {
+                        group.sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt));
+                        group.forEach((s, idx) => {
+                            const partSuffix = ` (Part ${idx + 1})`;
+                            if (!/part\s*\d|session\s*\d/i.test(s.displayTitle)) {
+                                s.displayTitle = `${s.displayTitle}${partSuffix}`;
+                            }
+                            if (s.rawSubject && !/part\s*\d|session\s*\d/i.test(s.rawSubject)) {
+                                s.rawSubject = `${s.rawSubject}${partSuffix}`;
+                            }
+                            if (s.title && !/part\s*\d|session\s*\d/i.test(s.title)) {
+                                s.title = `${s.title}${partSuffix}`;
+                            }
+                        });
+                    }
+                }
 
                 // Fail-safe: If a semester fetch dropped due to network issues, preserve existing sessions for that semester
                 const failedSems = sems.filter((_, idx) => !results[idx] || !results[idx].success);
@@ -1898,6 +1950,9 @@
 
         function formatTimeRange(timeStr, separator = '–') {
             if (!timeStr) return '';
+            if (timeStr.includes('&')) {
+                return timeStr.split('&').map(t => formatTimeRange(t.trim(), separator)).filter(Boolean).join(' & ');
+            }
             const parts = timeStr.split(/[-–—]|to/i).map(s => s.trim());
             if (parts.length === 2) {
                 const parsePart = (p) => {
