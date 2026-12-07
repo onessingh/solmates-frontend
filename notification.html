@@ -2164,9 +2164,15 @@
           return new Date(`${yyyy}-${bMatch[2].padStart(2, '0')}-${bMatch[1].padStart(2, '0')}T23:59:59`);
         }
 
-        // 2. Alpha date: 22-Nov-2026, 22-November-2026, 22 Nov 2026, 22/Nov/2026
+        // 2. Standalone ISO date: 2026-11-22 (prioritize before alphaRegex)
+        const isoMatch = t.match(/(?<!\d)(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})(?!\d)/);
+        if (isoMatch) {
+          return new Date(`${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}T23:59:59`);
+        }
+
+        // 3. Alpha date: 22-Nov-2026, 22-November-2026, 22 Nov 2026, 22/Nov/2026 (strict word boundaries so "429802307 MARKETING" != "07 Mar")
         const monthPattern = Object.keys(monthsMap).join('|');
-        const alphaRegex = new RegExp(`(\\d{1,2})(?:st|nd|rd|th)?[\\s./-]+(${monthPattern})(?:[\\s./-]+(\\d{2,4}))?`, 'i');
+        const alphaRegex = new RegExp(`(?<!\\d)(\\d{1,2})(?:st|nd|rd|th)?[\\s./-]+(${monthPattern})\\b(?:[\\s./-]+(\\d{2,4})\\b)?`, 'i');
         const aMatch = t.match(alphaRegex);
         if (aMatch) {
           const dd = aMatch[1].padStart(2, '0');
@@ -2177,11 +2183,7 @@
           return new Date(`${yyyy}-${mm}-${dd}T23:59:59`);
         }
 
-        // 3. Standalone ISO / numeric date: 2026-11-22 or 22-11-2026
-        const isoMatch = t.match(/(?<!\d)(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})(?!\d)/);
-        if (isoMatch) {
-          return new Date(`${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}T23:59:59`);
-        }
+        // 4. Standalone numeric date: 22-11-2026
         const numMatch = t.match(/(?<!\d)(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})(?!\d)/);
         if (numMatch) {
           let yyyy = numMatch[3].length === 2 ? '20' + numMatch[3] : numMatch[3];
@@ -4166,7 +4168,7 @@ https://solmates.in/database/view?category=${recCategory}&semester=1`;
       updateNotifyUI(); 
       if (!('serviceWorker' in navigator)) return;
       try {
-        const swUrl = '/sw.js?v=v949';
+        const swUrl = '/sw.js?v=v950';
         const registration = await navigator.serviceWorker.register(swUrl);
         registration.update();
         
