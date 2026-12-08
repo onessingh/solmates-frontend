@@ -3603,7 +3603,10 @@
       const monthName = !isNaN(d.getTime()) ? d.toLocaleDateString('en-US', { month: 'long' }) : 'October';
       const weekday = !isNaN(d.getTime()) ? d.toLocaleDateString('en-US', { weekday: 'long' }) : 'Friday';
 
-      const sem = String(n.semester || '1').trim();
+      const rawSem = String(n.semester || '1').trim();
+      const sem = ['1', '2', '3', '4'].includes(rawSem) ? rawSem : '1';
+      const semOrdinal = sem === '1' ? '1st' : sem === '2' ? '2nd' : sem === '3' ? '3rd' : `${sem}th`;
+      const semRoman = sem === '1' ? 'I' : sem === '2' ? 'II' : sem === '3' ? 'III' : 'IV';
       const isHealthcare = /mbaexh|health\s*(?:care|sector)|\bhca\b/i.test(`${n.title || ''} ${n.description || ''}`);
       const teacher = extractTeacherFromNotice(n);
       const teacherSuffix = teacher ? (` ~ by ${teacher}`) : '';
@@ -3614,11 +3617,12 @@
       const displayTime = n.displayTime || n._displayTime || n.class_time || '07:00 PM - 09:00 PM';
       const isMulti = Array.isArray(groupSessions) && groupSessions.length > 1;
       const recCategory = isHealthcare ? 'hc-recorded-class' : 'recorded-class';
+      // General MBA Sem 3 & 4 use the special announcement format only through July 2027 (IST)
+      const isWithinJuly2027Window = Date.now() < new Date('2027-08-01T00:00:00+05:30').getTime();
+      const useSem3Style = !isHealthcare && (sem === '3' || sem === '4') && isWithinJuly2027Window;
 
-      if (sem === '3') {
-        const headerTitle = isHealthcare 
-          ? '*📢 MBA (HEALTHCARE) SEMESTER III – ONLINE CLASS TODAY 📚*' 
-          : '*📢 MBA SEMESTER III – ONLINE CLASS TODAY 📚*';
+      if (useSem3Style) {
+        const headerTitle = `*📢 MBA SEMESTER ${semRoman} – ONLINE CLASS TODAY 📚*`;
 
         if (isMulti) {
           const sessionsBlock = groupSessions.map((sess, idx) => {
@@ -3645,7 +3649,7 @@ ${sessionsBlock}
  *Please join the class on time.*
 
 📌*Recorded Lectures*
-[ https://solmates.in/database/view?category=${recCategory}&semester=3 ]`;
+[ https://solmates.in/database/view?category=${recCategory}&semester=${sem} ]`;
         }
 
         const timeWithDash = formatTimeRangeNotice(displayTime, '–');
@@ -3665,16 +3669,16 @@ ${sessionsBlock}
  *Please join the class on time.*
 
 📌*Recorded Lectures*
-[ https://solmates.in/database/view?category=${recCategory}&semester=3 ]`;
+[ https://solmates.in/database/view?category=${recCategory}&semester=${sem} ]`;
       }
 
-      // Semester 1 (and general format for other semesters)
+      // Unified Semester 1-4 Format (Healthcare all sems always; General Sem 1-2 always, Sem 3-4 after July 2027)
       if (isMulti) {
         const teachers = Array.from(new Set(groupSessions.map(extractTeacherFromNotice).filter(Boolean)));
         const headerTeacher = teachers.length === 1 ? ` ~ by ${teachers[0]}` : '';
         const headerPrefix = isHealthcare 
-          ? `*📍MBA IN HEALTHCARE Semester 1st (${year}) ${baseSubject} Online Class${headerTeacher}*`
-          : `*📍MBA Semester 1st (${year}) ${baseSubject} Online Class${headerTeacher}*`;
+          ? `*📍MBA IN HEALTHCARE Semester ${semOrdinal} (${year}) ${baseSubject} Online Class${headerTeacher}*`
+          : `*📍MBA Semester ${semOrdinal} (${year}) ${baseSubject} Online Class${headerTeacher}*`;
 
         const sessionsBlock = groupSessions.map((sess, idx) => {
           const sTime = formatTimeRangeNotice(sess.displayTime || sess._displayTime || sess.class_time || '', 'to');
@@ -3699,19 +3703,19 @@ ${sessionsBlock}
 https://solmates.in/database/classes
 
 📌 𝐑𝐞𝐜𝐨𝐫𝐝𝐞𝐝 𝐋𝐞𝐜𝐭𝐮𝐫𝐞𝐬
-https://solmates.in/database/view?category=${recCategory}&semester=1`;
+https://solmates.in/database/view?category=${recCategory}&semester=${sem}`;
 
-        if (!isHealthcare) {
+        if (!isHealthcare && sem === '1') {
           msg += `\n\n📌𝐅𝐢𝐫𝐬𝐭 𝐒𝐞𝐦 𝐍𝐨𝐭𝐞𝐬 𝐆𝐨𝐨𝐠𝐥𝐞 𝐃𝐫𝐢𝐯𝐞 𝐋𝐢𝐧𝐤:-\nhttps://drive.google.com/drive/folders/1lC5PyhNvtpQt4xT8CEjW6rI_tWvF7zTQ`;
         }
-        msg += `\n\n📌𝐓𝐞𝐥𝐞𝐠𝐫𝐚𝐦 𝐆𝐫𝐨𝐮𝐩 𝐋𝐢𝐧𝐤\nhttps://t.me/ducdoemba2026\n*[For Sem-1 Recorded Lectures]*`;
+        msg += `\n\n📌𝐓𝐞𝐥𝐞𝐠𝐫𝐚𝐦 𝐆𝐫𝐨𝐮𝐩 𝐋𝐢𝐧𝐤\nhttps://t.me/ducdoemba2026\n*[For Sem-${sem} Recorded Lectures]*`;
         return msg;
       }
 
       const timeWithTo = formatTimeRangeNotice(displayTime, 'to');
       const headerPrefix = isHealthcare 
-        ? `*📍MBA IN HEALTHCARE Semester 1st (${year}) ${cleanSubject} Online Class${teacherSuffix}*`
-        : `*📍MBA Semester 1st (${year}) ${cleanSubject} Online Class${teacherSuffix}*`;
+        ? `*📍MBA IN HEALTHCARE Semester ${semOrdinal} (${year}) ${cleanSubject} Online Class${teacherSuffix}*`
+        : `*📍MBA Semester ${semOrdinal} (${year}) ${cleanSubject} Online Class${teacherSuffix}*`;
 
       let msg = `${headerPrefix}
 
@@ -3727,13 +3731,13 @@ ${url}
 https://solmates.in/database/classes
 
 📌 𝐑𝐞𝐜𝐨𝐫𝐝𝐞𝐝 𝐋𝐞𝐜𝐭𝐮𝐫𝐞𝐬
-https://solmates.in/database/view?category=${recCategory}&semester=1`;
+https://solmates.in/database/view?category=${recCategory}&semester=${sem}`;
 
-      if (!isHealthcare) {
+      if (!isHealthcare && sem === '1') {
         msg += `\n\n📌𝐅𝐢𝐫𝐬𝐭 𝐒𝐞𝐦 𝐍𝐨𝐭𝐞𝐬 𝐆𝐨𝐨𝐠𝐥𝐞 𝐃𝐫𝐢𝐯𝐞 𝐋𝐢𝐧𝐤:-\nhttps://drive.google.com/drive/folders/1lC5PyhNvtpQt4xT8CEjW6rI_tWvF7zTQ`;
       }
 
-      msg += `\n\n📌𝐓𝐞𝐥𝐞𝐠𝐫𝐚𝐦 𝐆𝐫𝐨𝐮𝐩 𝐋𝐢𝐧𝐤\nhttps://t.me/ducdoemba2026\n*[For Sem-1 Recorded Lectures]*`;
+      msg += `\n\n📌𝐓𝐞𝐥𝐞𝐠𝐫𝐚𝐦 𝐆𝐫𝐨𝐮𝐩 𝐋𝐢𝐧𝐤\nhttps://t.me/ducdoemba2026\n*[For Sem-${sem} Recorded Lectures]*`;
 
       return msg;
     }
