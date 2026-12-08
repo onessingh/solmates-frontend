@@ -2789,7 +2789,9 @@
               ...notice, 
               cleanSubject: info.rawSubject || displaySubject, 
               displayTime: displayTime,
-              partLabel: notice._partLabel 
+              partLabel: notice._partLabel,
+              _copyGroupKey: `${String(notice.semester || '1').trim()}_${notice._canonicalSubjectKey || ''}_${notice._dayKey || ''}`,
+              _startTimeVal: getStartTimeVal(notice)
             });
           }
 
@@ -3591,7 +3593,7 @@
       return timeStr;
     }
 
-    function buildClassShareMessageFromNotice(n) {
+    function buildClassShareMessageFromNotice(n, groupSessions = null) {
       if (!n) return '';
       const d = new Date(n.scheduledAt || n.date || Date.now());
       const year = isNaN(d.getFullYear()) ? new Date().getFullYear() : d.getFullYear();
@@ -3606,16 +3608,47 @@
       const teacher = extractTeacherFromNotice(n);
       const teacherSuffix = teacher ? (` ~ by ${teacher}`) : '';
       const partSuffix = n._partLabel || (n.partLabel ? n.partLabel : '');
-      const cleanSubject = (n.cleanSubject || n.title || '') + (partSuffix ? ` ${partSuffix}` : '');
+      const baseSubject = String(n.cleanSubject || n.title || '').replace(/\s*\((?:Session|Part)\s*\d+\)\s*$/i, '').trim();
+      const cleanSubject = baseSubject + (partSuffix ? ` ${partSuffix}` : '');
       const url = n.link || '';
       const displayTime = n.displayTime || n._displayTime || n.class_time || '07:00 PM - 09:00 PM';
+      const isMulti = Array.isArray(groupSessions) && groupSessions.length > 1;
+      const recCategory = isHealthcare ? 'hc-recorded-class' : 'recorded-class';
 
       if (sem === '3') {
-        const timeWithDash = formatTimeRangeNotice(displayTime, '–');
         const headerTitle = isHealthcare 
           ? '*📢 MBA (HEALTHCARE) SEMESTER III – ONLINE CLASS TODAY 📚*' 
           : '*📢 MBA SEMESTER III – ONLINE CLASS TODAY 📚*';
-        const recCategory = isHealthcare ? 'hc-recorded-class' : 'recorded-class';
+
+        if (isMulti) {
+          const sessionsBlock = groupSessions.map((sess, idx) => {
+            const sTime = formatTimeRangeNotice(sess.displayTime || sess._displayTime || sess.class_time || '', '–');
+            const sUrl = sess.link || '';
+            return `*(Session ${idx + 1})*⤵️
+
+🕖 *${sTime}*
+
+🔗 *Join Class – Microsoft Teams:*
+👉 [ ${sUrl} ]`;
+          }).join('\n\n');
+
+          return `${headerTitle}
+
+📅 *${dayNum} ${monthName} – ${weekday}*
+
+📚 *Subject:* ${baseSubject}
+
+${sessionsBlock}
+
+📌 You can also join the class through the *SOLMATES Classes Page.*
+[ https://solmates.in/database/classes ]
+ *Please join the class on time.*
+
+📌*Recorded Lectures*
+[ https://solmates.in/database/view?category=${recCategory}&semester=3 ]`;
+        }
+
+        const timeWithDash = formatTimeRangeNotice(displayTime, '–');
         return `${headerTitle}
 
 📅 *${dayNum} ${monthName} – ${weekday}*
@@ -3636,8 +3669,46 @@
       }
 
       // Semester 1 (and general format for other semesters)
+      if (isMulti) {
+        const teachers = Array.from(new Set(groupSessions.map(extractTeacherFromNotice).filter(Boolean)));
+        const headerTeacher = teachers.length === 1 ? ` ~ by ${teachers[0]}` : '';
+        const headerPrefix = isHealthcare 
+          ? `*📍MBA IN HEALTHCARE Semester 1st (${year}) ${baseSubject} Online Class${headerTeacher}*`
+          : `*📍MBA Semester 1st (${year}) ${baseSubject} Online Class${headerTeacher}*`;
+
+        const sessionsBlock = groupSessions.map((sess, idx) => {
+          const sTime = formatTimeRangeNotice(sess.displayTime || sess._displayTime || sess.class_time || '', 'to');
+          const sUrl = sess.link || '';
+          const sTeacher = extractTeacherFromNotice(sess);
+          const extraTeacher = (teachers.length > 1 && sTeacher) ? ` (${sTeacher})` : '';
+          return `*(Session ${idx + 1})${extraTeacher}*⤵️
+*⏰Class Time:- ${sTime}*
+*🔗Class Link⤵️:-*
+${sUrl}`;
+        }).join('\n\n');
+
+        let msg = `${headerPrefix}
+
+*🗓Date:- ${dd}/${mm}/${year}*
+
+${sessionsBlock}
+
+*Just Tap On the Above Link,Open through Microsoft Teams App then Join The Class* 
+
+📌𝐎𝐧𝐥𝐢𝐧𝐞 𝐂𝐥𝐚𝐬𝐬 & 𝐒𝐜𝐡𝐞𝐝𝐮𝐥𝐞 𝐋𝐢𝐧𝐤:-
+https://solmates.in/database/classes
+
+📌 𝐑𝐞𝐜𝐨𝐫𝐝𝐞𝐝 𝐋𝐞𝐜𝐭𝐮𝐫𝐞𝐬
+https://solmates.in/database/view?category=${recCategory}&semester=1`;
+
+        if (!isHealthcare) {
+          msg += `\n\n📌𝐅𝐢𝐫𝐬𝐭 𝐒𝐞𝐦 𝐍𝐨𝐭𝐞𝐬 𝐆𝐨𝐨𝐠𝐥𝐞 𝐃𝐫𝐢𝐯𝐞 𝐋𝐢𝐧𝐤:-\nhttps://drive.google.com/drive/folders/1lC5PyhNvtpQt4xT8CEjW6rI_tWvF7zTQ`;
+        }
+        msg += `\n\n📌𝐓𝐞𝐥𝐞𝐠𝐫𝐚𝐦 𝐆𝐫𝐨𝐮𝐩 𝐋𝐢𝐧𝐤\nhttps://t.me/ducdoemba2026\n*[For Sem-1 Recorded Lectures]*`;
+        return msg;
+      }
+
       const timeWithTo = formatTimeRangeNotice(displayTime, 'to');
-      const recCategory = isHealthcare ? 'hc-recorded-class' : 'recorded-class';
       const headerPrefix = isHealthcare 
         ? `*📍MBA IN HEALTHCARE Semester 1st (${year}) ${cleanSubject} Online Class${teacherSuffix}*`
         : `*📍MBA Semester 1st (${year}) ${cleanSubject} Online Class${teacherSuffix}*`;
@@ -3672,7 +3743,20 @@ https://solmates.in/database/view?category=${recCategory}&semester=1`;
       let textToCopy = linkOrKey;
       const notice = (window._noticeMap && window._noticeMap.get(linkOrKey)) || null;
       if (notice && notice.link && notice.link.startsWith('http')) {
-        textToCopy = buildClassShareMessageFromNotice(notice);
+        let groupSessions = null;
+        if (notice._copyGroupKey && window._noticeMap) {
+          const allMatches = [];
+          window._noticeMap.forEach(item => {
+            if (item && item._copyGroupKey === notice._copyGroupKey && item.link && item.link.startsWith('http')) {
+              allMatches.push(item);
+            }
+          });
+          if (allMatches.length > 1) {
+            allMatches.sort((a, b) => (a._startTimeVal || 0) - (b._startTimeVal || 0));
+            groupSessions = allMatches;
+          }
+        }
+        textToCopy = buildClassShareMessageFromNotice(notice, groupSessions);
       }
 
       const showSuccess = () => {
