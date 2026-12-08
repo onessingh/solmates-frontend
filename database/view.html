@@ -2094,22 +2094,26 @@
         if (minAnimDuration > 0) {
           promises.push(new Promise(resolve => setTimeout(resolve, minAnimDuration)));
         }
+        let allFoldersIdx = -1;
         if (folderId && !isAdmin) {
+          allFoldersIdx = promises.length;
           promises.push(window.solmatesAPI.getSOLFolders(CATEGORY, semester, null, false, true));
         }
 
         const results = await Promise.all(promises);
         const fRes = results[0];
         const iRes = results[1];
-        const allFoldersRes = (folderId && !isAdmin) ? (minAnimDuration > 0 ? results[3] : results[2]) : null;
+        const allFoldersRes = (allFoldersIdx >= 0) ? results[allFoldersIdx] : null;
 
         // Deep-link Lock Protection
         if (folderId && !isAdmin && allFoldersRes && allFoldersRes.data) {
           const allFolders = allFoldersRes.data || [];
           let curr = folderId;
           let isLockedHierarchy = false;
-          while (curr) {
-            const f = allFolders.find(fd => (fd.id === curr || fd._id === curr));
+          let guard = 0;
+          while (curr && guard < 20) {
+            guard++;
+            const f = allFolders.find(fd => (String(fd.id || '') === String(curr) || String(fd._id || '') === String(curr)));
             if (!f) break;
             if (f.isLocked || (f.name && f.name.includes('[LOCKED]'))) { isLockedHierarchy = true; break; }
             curr = f.parentId;
