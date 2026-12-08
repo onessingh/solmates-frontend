@@ -1627,20 +1627,22 @@
         const isHidden = (sub.name || '').includes('[HIDDEN]');
         if (isHidden && !isAdmin) return;
 
+        const isLocked = Boolean(sub.isLocked || (sub.name || '').includes('[LOCKED]'));
         const displayName = (sub.name || '').replace('[HIDDEN]', '').replace('[LOCKED]', '').trim();
         const colorClass = `sc-${idx % 8}`;
-        const icon = getSubjectIcon(displayName);
+        const icon = isLocked ? 'fas fa-lock' : getSubjectIcon(displayName);
         const card = document.createElement('div');
         card.className = `subject-card ${colorClass}`;
         if (isHidden) card.style.opacity = '0.5';
 
         card.innerHTML = `
-        <div class="subject-thumb"><div class="subject-play-btn"><i class="${icon}"></i></div><span class="subject-thumb-label">View Playlist</span></div>
+        <div class="subject-thumb"><div class="subject-play-btn"><i class="${icon}"></i></div><span class="subject-thumb-label">${isLocked ? 'Locked' : 'View Playlist'}</span></div>
         <div class="subject-info"><h3>${displayName}</h3><div class="sub-meta"><i class="fab fa-youtube"></i> YouTube Videos</div></div>
       `;
 
         card.onclick = () => {
           if (isNavigating) return;
+          if (isLocked && !isAdmin) { alert('This folder is locked by the Administrator.'); return; }
           isNavigating = true; card.classList.add('navigating');
           handleFolderClick(sub.id, encodeURIComponent(sub.name), !!sub._virtual);
         }

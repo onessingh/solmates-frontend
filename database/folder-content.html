@@ -2231,11 +2231,41 @@
             ? window.solmatesAPI.getSOLContent(CATEGORY, SEMESTER, 'all', false).catch(() => null)
             : window.solmatesAPI.getSOLContent(CATEGORY, SEMESTER, FOLDER_ID, false).catch(() => null)
         ];
+        if (FOLDER_ID && !isAdmin) {
+          promises.push(window.solmatesAPI.getSOLFolders(CATEGORY, SEMESTER, null, false, true).catch(() => null));
+        }
         if (minDuration > 0) {
           promises.push(new Promise(r => setTimeout(r, minDuration)));
         }
 
-        const [fRes, iRes] = await Promise.all(promises);
+        const results = await Promise.all(promises);
+        const fRes = results[0];
+        const iRes = results[1];
+        const allFoldersRes = (FOLDER_ID && !isAdmin) ? results[2] : null;
+
+        // Deep-link lock protection (blocks direct notification links into locked folders or subfolders)
+        if (FOLDER_ID && !isAdmin && allFoldersRes && allFoldersRes.data) {
+          const allFlds = allFoldersRes.data || [];
+          let curr = FOLDER_ID;
+          let isLockedHierarchy = false;
+          let guard = 0;
+          while (curr && guard < 20) {
+            guard++;
+            const fld = allFlds.find(fd => (String(fd.id || '') === String(curr) || String(fd._id || '') === String(curr)));
+            if (!fld) break;
+            if (fld.isLocked || (fld.name && fld.name.includes('[LOCKED]'))) {
+              isLockedHierarchy = true;
+              break;
+            }
+            curr = fld.parentId;
+            if (curr === fld.id || curr === fld._id) break;
+          }
+          if (isLockedHierarchy) {
+            grid.innerHTML = '<div class="empty"><i class="fas fa-lock" style="font-size:2rem;color:#f59e0b;margin-bottom:10px;"></i><br><strong>This folder is locked by the Administrator.</strong></div>';
+            return;
+          }
+        }
+
         const folders = fRes?.data || [];
         const items = iRes?.data || [];
         _cachedFolders = folders;
@@ -2300,6 +2330,7 @@
           if (isHidden && !isAdmin) return;
 
           const isGeneric = sName.includes('[FOLDER]');
+          const isLocked = Boolean(f.isLocked || sName.includes('[LOCKED]'));
           const isSubject = !isGeneric && (isEBook || CATEGORY === 'youtube');
           const displayName = sName.replace(/\[LOCKED\]/gi, '').replace(/\[FOLDER\]/gi, '').replace(/\[OTHER\]/gi, '').replace(/\[HIDE_OTHER\]/gi, '').replace(/\[HIDDEN\]/gi, '').trim() || '(unnamed)';
           const upperDispName = displayName.toUpperCase();
@@ -2310,7 +2341,7 @@
           }) : null;
 
           const bookLink = bookItem ? (bookItem.pdf || bookItem.link) : null;
-          const mainIconClass = isSubject ? (isEBook ? 'fa-book' : 'fa-play-circle') : 'fa-folder';
+          const mainIconClass = isLocked ? 'fa-lock' : (isSubject ? (isEBook ? 'fa-book' : 'fa-play-circle') : 'fa-folder');
 
           const card = document.createElement('div');
           card.className = `subject-card ${!isSubject ? 'centered-folder' : ''}`;
@@ -2328,10 +2359,12 @@
                     <h3 style="margin:0">${displayName}</h3>
                 </div>
             </div>
-            ${isEBook && !isGeneric ? `
-              <a ${bookLink ? `href="javascript:void(0)" onclick="event.stopPropagation(); window.openViewer('${esc(bookLink)}', '${esc(displayName)}');"` : ''} class="book-link-btn ${!bookLink ? 'not-available' : ''}">
-                <i class="fas ${bookLink ? 'fa-file-pdf' : 'fa-times-circle'}"></i> ${bookLink ? 'Read Book' : 'Not Available'}</a>
-            ` : ''}
+            ${isEBook && !isGeneric ? (
+              (isLocked && !isAdmin)
+                ? `<span class="book-link-btn not-available"><i class="fas fa-lock"></i> Locked</span>`
+                : `<a ${bookLink ? `href="javascript:void(0)" onclick="event.stopPropagation(); window.openViewer('${esc(bookLink)}', '${esc(displayName)}');"` : ''} class="book-link-btn ${!bookLink ? 'not-available' : ''}">
+                <i class="fas ${bookLink ? 'fa-file-pdf' : 'fa-times-circle'}"></i> ${bookLink ? 'Read Book' : 'Not Available'}</a>`
+            ) : ''}
             ${isAdmin && !isGeneric ? `
               <div class="admin-controls visible">
                 <input type="text" class="admin-input" placeholder="Paste Book Link" value="${bookLink || ''}" onclick="event.stopPropagation()">
@@ -2342,6 +2375,7 @@
 
           card.onclick = (e) => {
             if (isNavigating || isReorderMode || e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.closest('a')) return;
+            if (isLocked && !isAdmin) { alert('This folder is locked by the Administrator.'); return; }
             if (isSubject && bookLink) { window.openViewer(bookLink, displayName); return; }
             isNavigating = true; card.classList.add('navigating');
             setTimeout(() => {

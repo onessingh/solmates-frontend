@@ -1896,6 +1896,7 @@
                     if (isHidden && !isAdmin) return;
 
                     const isGeneric = sName.includes('[FOLDER]');
+                    const isLocked = Boolean(subject.isLocked || sName.includes('[LOCKED]'));
                     const cleanName = sName.replace(/\[FOLDER\]/gi, '').replace(/\[OTHER\]/gi, '').replace(/\[LOCKED\]/gi, '').replace(/\[HIDE_OTHER\]/gi, '').replace(/\[HIDDEN\]/gi, '').trim();
                     const upperSubName = cleanName.toUpperCase();
                     const item = allItems.find(i => {
@@ -1913,12 +1914,16 @@
           <div style="display:flex; align-items:center; width:100%; margin-bottom:12px; gap:8px">
               ${isAdmin ? '<div class="drag-handle">??</div>' : ''}
               <div class="subject-name" style="flex:1">
-                  <i class="fas ${isGeneric ? 'fa-folder' : 'fa-book'}"></i>
+                  <i class="fas ${isLocked ? 'fa-lock' : (isGeneric ? 'fa-folder' : 'fa-book')}"></i>
                   <h3 style="margin:0">${cleanName}</h3>
               </div>
           </div>
-          ${!isGeneric ? `<a ${bookLink ? `href="javascript:void(0)" onclick="event.stopPropagation(); openViewer('${esc(bookLink)}', '${esc(cleanName)}');"` : ''} class="book-link-btn ${!bookLink ? 'not-available' : ''}">
-             <i class="fas ${bookLink ? 'fa-file-pdf' : 'fa-times-circle'}"></i> ${bookLink ? 'Read Book' : 'Not Available'}</a>` : ''}
+          ${!isGeneric ? (
+            (isLocked && !isAdmin)
+              ? `<span class="book-link-btn not-available"><i class="fas fa-lock"></i> Locked</span>`
+              : `<a ${bookLink ? `href="javascript:void(0)" onclick="event.stopPropagation(); openViewer('${esc(bookLink)}', '${esc(cleanName)}');"` : ''} class="book-link-btn ${!bookLink ? 'not-available' : ''}">
+             <i class="fas ${bookLink ? 'fa-file-pdf' : 'fa-times-circle'}"></i> ${bookLink ? 'Read Book' : 'Not Available'}</a>`
+          ) : ''}
           ${isAdmin ? `
             <div class="admin-controls visible">
               ${!isGeneric ? `<input type="text" class="admin-input" placeholder="Paste Book Link" value="${bookLink || ''}" onclick="event.stopPropagation()">
@@ -1933,6 +1938,7 @@
         `;
                     card.onclick = (e) => {
                         if (isNavigating || isReorderMode || e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.closest('button') || e.target.closest('a')) return;
+                        if (isLocked && !isAdmin) { alert('This folder is locked by the Administrator.'); return; }
                         if (!isGeneric && bookLink) { openViewer(bookLink, cleanName); return; }
                         isNavigating = true; 
                         card.classList.add('navigating');

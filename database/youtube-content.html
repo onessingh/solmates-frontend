@@ -2099,10 +2099,37 @@
 
       // Step 2: Fresh Render
       try {
-        let [fRes, iRes] = await Promise.all([
+        const ytPromises = [
           window.solmatesAPI.getSOLFolders(CATEGORY, SEMESTER, FOLDER_ID, false).catch(() => null),
           window.solmatesAPI.getSOLContent(CATEGORY, SEMESTER, FOLDER_ID, false).catch(() => null)
-        ]);
+        ];
+        if (FOLDER_ID && !isAdmin) {
+          ytPromises.push(window.solmatesAPI.getSOLFolders(CATEGORY, SEMESTER, null, false, true).catch(() => null));
+        }
+        let [fRes, iRes, allFoldersRes] = await Promise.all(ytPromises);
+
+        // Deep-link lock protection
+        if (FOLDER_ID && !isAdmin && allFoldersRes && allFoldersRes.data) {
+          const allFlds = allFoldersRes.data || [];
+          let curr = FOLDER_ID;
+          let isLockedHierarchy = false;
+          let guard = 0;
+          while (curr && guard < 20) {
+            guard++;
+            const fld = allFlds.find(fd => (String(fd.id || '') === String(curr) || String(fd._id || '') === String(curr)));
+            if (!fld) break;
+            if (fld.isLocked || (fld.name && fld.name.includes('[LOCKED]'))) {
+              isLockedHierarchy = true;
+              break;
+            }
+            curr = fld.parentId;
+            if (curr === fld.id || curr === fld._id) break;
+          }
+          if (isLockedHierarchy) {
+            showEmpty('Folder Locked', 'This folder is locked by the Administrator.');
+            return;
+          }
+        }
 
         // If either failed, try a secondary fetch via API client
         if (!fRes || !fRes.success || !iRes || !iRes.success) {
@@ -2280,6 +2307,7 @@
             const isGeneric = !isTopicFolder && (f.name || '').includes('[FOLDER]');
             const isPremiumSubject = isTopicFolder || !isGeneric;
             const isHidden = (f.name || '').includes('[HIDDEN]');
+            const isLocked = Boolean(f.isLocked || (f.name || '').includes('[LOCKED]'));
             if (isHidden && !isAdmin) return;
 
             const displayName = f.name.replace(/\[FOLDER\]/gi, '').replace(/\[LOCKED\]/gi, '').replace(/\[TOPIC_FOLDER\]/gi, '').replace(/\[HIDDEN\]/gi, '').trim();
@@ -2287,7 +2315,7 @@
             if (isHidden) card.style.opacity = '0.5';
 
             if (isTopicFolder) {
-              const iconClass = getSubjectIcon(displayName);
+              const iconClass = isLocked ? 'fas fa-lock' : getSubjectIcon(displayName);
               card.className = 'folder-card centered-folder premium-topic-folder';
               card.innerHTML = `
                 <div class="folder-glow-bg"></div>
@@ -2310,12 +2338,12 @@
 
             } else if (!isGeneric) {
               card.className = 'folder-card centered-folder';
-              card.innerHTML = `<i class="fas fa-play-circle main-icon"></i><h3>${displayName}</h3>`;
+              card.innerHTML = `<i class="fas ${isLocked ? 'fa-lock' : 'fa-play-circle'} main-icon"></i><h3>${displayName}</h3>`;
             } else {
               card.className = 'folder-card';
               card.innerHTML = `
-                <div class="folder-thumb"><i class="fas fa-list-ul"></i><div class="playlist-badge"><i class="fas fa-play"></i> Playlist Folder</div></div>
-                <div class="folder-info"><h3>${displayName}</h3><p>Click to view videos</p></div>
+                <div class="folder-thumb"><i class="fas ${isLocked ? 'fa-lock' : 'fa-list-ul'}"></i><div class="playlist-badge"><i class="fas ${isLocked ? 'fa-lock' : 'fa-play'}"></i> ${isLocked ? 'Locked Folder' : 'Playlist Folder'}</div></div>
+                <div class="folder-info"><h3>${displayName}</h3><p>${isLocked ? 'Locked by Administrator' : 'Click to view videos'}</p></div>
               `;
             }
 
@@ -2364,6 +2392,10 @@
                 return;
               }
               if (f.name.includes('[HIDDEN]') && !isAdmin) {
+                return;
+              }
+              if (isLocked && !isAdmin) {
+                alert('This folder is locked by the Administrator.');
                 return;
               }
               navigateToFolder(SEMESTER, f.id, f.name, FOLDER_NAME);
