@@ -2352,6 +2352,7 @@
             ${isAdmin ? `<div class="edit-btn" onclick="event.stopPropagation(); window.editFolderName('${f.id}', '${esc(f.name)}')"><i class="fas fa-pencil-alt"></i></div>` : ''}
             ${isAdmin ? `<div class="btn-del-folder" onclick="event.stopPropagation(); window.deleteFolder('${f.id}', '${esc(f.name)}')"><i class="fas fa-trash"></i></div>` : ''}
             ${isAdmin ? `<div class="edit-btn" style="left:58px; background:rgba(100,116,139,0.9);" onclick="event.stopPropagation(); window.toggleHide('folder', '${f.id}', '${esc(f.name)}')"><i class="fas ${isHidden ? 'fa-eye-slash' : 'fa-eye'}"></i></div>` : ''}
+            ${isAdmin ? `<div class="edit-btn" title="${isLocked ? 'Unlock Folder' : 'Lock Folder'}" style="left:auto; right:58px; background:${isLocked ? 'rgba(245,158,11,0.95)' : 'rgba(100,116,139,0.9)'};" onclick="event.stopPropagation(); window.toggleFolderLock('${f.id}')"><i class="fas ${isLocked ? 'fa-lock' : 'fa-unlock'}"></i></div>` : ''}
             <div style="display:flex; align-items:center; width:100%; margin-bottom:12px; gap:8px">
                 ${isAdmin ? '<div class="drag-handle">??</div>' : ''}
                 <div class="subject-name" style="flex:1; ${isHidden ? 'opacity:0.5;' : ''}">
@@ -2610,6 +2611,18 @@
         if (window.solmatesAPI._cacheClear) window.solmatesAPI._cacheClear('');
         window.location.reload();
       } catch(e) { alert(e.message); }
+    };
+
+    window.toggleFolderLock = async function(id) {
+      try {
+        const res = await window.solmatesAPI.toggleSOLFolderLock(id);
+        if (window.solmatesAPI._cacheClear) window.solmatesAPI._cacheClear('');
+        if (res && res.success) {
+          window.location.reload();
+        } else {
+          alert('Lock toggle failed: ' + (res?.error || 'Unknown error'));
+        }
+      } catch (e) { alert('Lock toggle failed: ' + e.message); }
     };
 
     window.deleteFolder = async function (id, name) {
