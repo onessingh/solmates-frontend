@@ -16,10 +16,8 @@
 .pp-editor-shell {
   display: flex;
   flex-direction: column;
-  flex: none;
-  height: calc(100dvh - 68px);
-  max-height: calc(100dvh - 68px);
-  min-height: 360px;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
   background: var(--es-bg);
 }
@@ -598,7 +596,8 @@ html.dark .pp-stage-area {
 
 @media (max-width: 768px) {
   .pp-editor-shell {
-    height: calc(100dvh - 118px);
+    flex: 1;
+    min-height: 0;
   }
   .pp-workspace {
     flex-direction: column;

@@ -17,10 +17,8 @@
 .wd-editor-shell {
   display: flex;
   flex-direction: column;
-  flex: none;
-  height: calc(100dvh - 68px);
-  max-height: calc(100dvh - 68px);
-  min-height: 360px;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
   background: var(--es-bg);
 }
@@ -448,7 +446,8 @@ html.dark .wd-equation { background: #0f172a; border-color: #334155; color: #e2e
 /* Mobile polish */
 @media (max-width: 768px) {
   .wd-editor-shell {
-    height: calc(100dvh - 118px);
+    flex: 1;
+    min-height: 0;
   }
   .wd-stage-wrap {
     padding: 8px 6px 28px;

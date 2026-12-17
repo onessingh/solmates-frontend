@@ -49,6 +49,11 @@ body.es-body {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+body.es-body:has(#view-editor.active) {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
 
 /* Compact Workbook Controls Top Bar */
 .es-topbar {
@@ -283,11 +288,8 @@ html.dark .es-nav-tab.active { background: #10b981; color: #0b1220; }
 .es-editor-shell {
   display: flex;
   flex-direction: column;
-  flex: none;
-  height: calc(100vh - 68px);
-  height: calc(100dvh - 68px);
-  max-height: calc(100dvh - 68px);
-  min-height: 360px;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -886,7 +888,7 @@ html.dark .es-tag-blue { color: #60a5fa; }
   .es-wb-controls .es-btn { flex: 1; padding: 6px 8px; font-size: 11.5px; }
   .es-nav-tabs { padding: 4px 8px; gap: 4px; }
   .es-nav-tab { padding: 6px 10px; font-size: 12px; }
-  .es-editor-shell { height: calc(100vh - 118px); height: calc(100dvh - 118px); min-height: 400px; }
+  .es-editor-shell { flex: 1; min-height: 0; }
   .es-ribbon { padding: 5px 8px; }
   .es-tool-btn { min-width: 32px; height: 32px; font-size: 12.5px; }
   .es-select-mini { height: 32px; font-size: 12px; }

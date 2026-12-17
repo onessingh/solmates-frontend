@@ -485,8 +485,12 @@
       function onMove(ev) {
         const dx = ev.clientX - startX;
         const dy = ev.clientY - startY;
-        if (!moved && Math.hypot(dx, dy) < 5) return;
-        moved = true;
+        if (!moved && Math.hypot(dx, dy) < 6) return;
+        if (!moved) {
+          moved = true;
+          if (document.activeElement && elDiv.contains(document.activeElement)) document.activeElement.blur();
+          if (window.getSelection) window.getSelection().removeAllRanges();
+        }
         let nx = Math.max(0, Math.min(98 - el.w, origX + (dx / rect.width) * 100));
         let ny = Math.max(0, Math.min(98 - el.h, origY + (dy / rect.height) * 100));
         let snapX = null, snapY = null;
@@ -1750,6 +1754,55 @@
       const dot = document.getElementById('ppLaserDot');
       if (dot) { dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px'; }
     });
+    let presTouchX = null;
+    document.getElementById('ppPresenterOverlay').addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) presTouchX = e.touches[0].clientX;
+    }, { passive: true });
+    document.getElementById('ppPresenterOverlay').addEventListener('touchend', (e) => {
+      if (presTouchX === null || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - presTouchX;
+      presTouchX = null;
+      if (Math.abs(dx) > 48) {
+        if (dx < 0) state.presenterIdx++;
+        else state.presenterIdx--;
+        renderPresenterSlide();
+      }
+    }, { passive: true });
+    const ppFrBtn = document.getElementById('btnPpFindReplace');
+    if (ppFrBtn) {
+      ppFrBtn.onclick = () => {
+        showModal('Find &amp; Replace Across Deck', `<div style="display:grid;gap:10px;">
+          <input type="text" id="ppFrFind" class="es-input" placeholder="Find text...">
+          <input type="text" id="ppFrReplace" class="es-input" placeholder="Replace with...">
+          <button type="button" class="es-btn es-btn-ppt" id="ppBtnDoFr">Replace All Across All Slides</button>
+        </div>`);
+        document.getElementById('ppBtnDoFr').onclick = () => {
+          const f = document.getElementById('ppFrFind').value;
+          const r = document.getElementById('ppFrReplace').value;
+          if (!f) { toast('Enter text to find.'); return; }
+          const rx = new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+          let count = 0;
+          state.deck.slides.forEach((s) => {
+            (s.elements || []).forEach((el) => {
+              if (typeof el.text === 'string' && rx.test(el.text)) {
+                rx.lastIndex = 0;
+                el.text = el.text.replace(rx, () => { count++; return r; });
+              }
+              if (el.type === 'table' && Array.isArray(el.rows)) {
+                el.rows.forEach((row, ri) => row.forEach((cell, ci) => {
+                  const str = String(cell || '');
+                  if (rx.test(str)) { rx.lastIndex = 0; row[ci] = str.replace(rx, () => { count++; return r; }); }
+                }));
+              }
+            });
+          });
+          closeModal();
+          renderEditor();
+          if (count) markDirty();
+          toast(count ? `Replaced ${count} occurrence(s) across deck.` : 'No matches found.');
+        };
+      };
+    }
     document.getElementById('btnSlideSorter').onclick = () => {
       showModal('Slide Sorter View (Click slide to edit)', '<div id="ppSorterGrid" class="pp-sorter-grid"></div>');
       const grid = document.getElementById('ppSorterGrid');

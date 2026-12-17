@@ -1438,7 +1438,13 @@
         if (this._isRowFilteredOut(r)) continue;
         const tr = document.createElement('tr');
         const rH = s.rowHeights[r] || defaultRH;
-        tr.style.height = rH + 'px';
+        let rowHasWrap = false;
+        if (!s.rowHeights[r]) {
+          for (let cw = 0; cw < cols; cw++) {
+            if (s.styles[`${r}:${cw}`]?.wrap) { rowHasWrap = true; break; }
+          }
+        }
+        tr.style.height = rowHasWrap ? 'auto' : (rH + 'px');
         const isFrozenRow = s.freeze.row > 0 && r < s.freeze.row;
 
         const rTh = document.createElement('th');
