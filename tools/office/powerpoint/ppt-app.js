@@ -319,7 +319,9 @@
       content.className = 'pp-el-content';
       content.style.position = 'relative';
       content.style.zIndex = '1';
-      content.contentEditable = interactive ? 'true' : 'false';
+      const isMob = global.innerWidth <= 768;
+      content.contentEditable = (interactive && !isMob) ? 'true' : 'false';
+      if (isMob) content.style.cursor = 'pointer';
       if (el.fontFamily) content.style.fontFamily = el.fontFamily;
       content.style.fontSize = `calc(${Number(el.fontSize || 16)} * 0.104cqw)`;
       content.style.fontWeight = el.bold ? '700' : '400';
@@ -341,6 +343,12 @@
           el.text = content.innerText;
           renderFilmstrip();
           markDirty();
+        };
+        content.ondblclick = (ev) => {
+          if (global.innerWidth <= 768) {
+            ev.preventDefault();
+            openMobileBoxTextEditor(el);
+          }
         };
       }
       div.appendChild(content);
@@ -470,6 +478,7 @@
   function attachDragAndResize(elDiv, handles, rotateKnob, el) {
     elDiv.addEventListener('pointerdown', (e) => {
       if (e.target.closest && (e.target.closest('.pp-resize-h') || e.target.closest('.pp-el-rotate-knob') || e.target.closest('.pp-el-actions'))) return;
+      const wasSelected = (state.selectedElId === el.id);
       state.selectedElId = el.id;
       document.querySelectorAll('#ppCanvas .pp-el').forEach((n) => n.classList.toggle('selected', n === elDiv));
       syncRibbonWithSelection();
@@ -508,7 +517,11 @@
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         showSnapLines(canvas, null, null);
-        if (moved) markDirty();
+        if (moved) {
+          markDirty();
+        } else if (wasSelected && global.innerWidth <= 768 && (el.type === 'text' || el.type === 'shape')) {
+          openMobileBoxTextEditor(el);
+        }
       }
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
@@ -614,6 +627,53 @@
 
   let openChartModalFn = null;
 
+  function openMobileBoxTextEditor(el) {
+    if (!el || (el.type !== 'text' && el.type !== 'shape')) return;
+    showModal('Edit Slide Box Text', `<div style="display:grid;gap:10px;">
+      <textarea id="ppMobBoxTxt" class="es-input" rows="5" style="font-size:16px;line-height:1.45;padding:10px;" placeholder="Type text for this slide box...">${esc(el.text || '')}</textarea>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="es-btn es-btn-sm ${el.bold ? 'es-btn-ppt' : ''}" id="ppMobB"><strong>B</strong></button>
+        <button type="button" class="es-btn es-btn-sm ${el.italic ? 'es-btn-ppt' : ''}" id="ppMobI"><em>I</em></button>
+        <button type="button" class="es-btn es-btn-sm" id="ppMobBullets">• Bullets</button>
+        <button type="button" class="es-btn es-btn-sm" id="ppMobSizeDown">A-</button>
+        <button type="button" class="es-btn es-btn-sm" id="ppMobSizeUp">A+</button>
+        <span id="ppMobSizeLbl" style="font-size:12px;font-weight:700;color:var(--es-muted);">${Number(el.fontSize || 16)}pt</span>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="es-btn" onclick="document.getElementById('ppModalClose').click()">Cancel</button>
+        <button type="button" class="es-btn es-btn-ppt" id="ppMobSaveTxt">Apply Text</button>
+      </div>
+    </div>`);
+    const ta = document.getElementById('ppMobBoxTxt');
+    setTimeout(() => ta && ta.focus(), 40);
+    document.getElementById('ppMobB').onclick = (ev) => { el.bold = !el.bold; ev.currentTarget.classList.toggle('es-btn-ppt', !!el.bold); };
+    document.getElementById('ppMobI').onclick = (ev) => { el.italic = !el.italic; ev.currentTarget.classList.toggle('es-btn-ppt', !!el.italic); };
+    document.getElementById('ppMobSizeDown').onclick = () => {
+      el.fontSize = Math.max(8, (Number(el.fontSize || 16) - 2));
+      document.getElementById('ppMobSizeLbl').textContent = el.fontSize + 'pt';
+    };
+    document.getElementById('ppMobSizeUp').onclick = () => {
+      el.fontSize = Math.min(96, (Number(el.fontSize || 16) + 2));
+      document.getElementById('ppMobSizeLbl').textContent = el.fontSize + 'pt';
+    };
+    document.getElementById('ppMobBullets').onclick = () => {
+      const lines = ta.value.split('\n');
+      const allBul = lines.every((l) => !l.trim() || l.trim().startsWith('•'));
+      ta.value = lines.map((l) => {
+        const t = l.trim();
+        if (!t) return l;
+        return allBul ? t.replace(/^•\s*/, '') : (t.startsWith('•') ? t : '• ' + t);
+      }).join('\n');
+    };
+    document.getElementById('ppMobSaveTxt').onclick = () => {
+      el.text = ta.value;
+      closeModal();
+      renderEditor();
+      markDirty();
+      toast('Updated box text.');
+    };
+  }
+
   function renderQuickActionBar(optEl) {
     const bar = document.getElementById('ppQuickActionBar');
     if (!bar) return;
@@ -635,6 +695,7 @@
     } else if (el.type === 'shape' || el.type === 'text') {
       const bgHex = (el.bg && /^#[0-9a-f]{6}$/i.test(el.bg)) ? el.bg : '#ea580c';
       const fgHex = (el.color && /^#[0-9a-f]{6}$/i.test(el.color)) ? el.color : '#0f172a';
+      html += `<button type="button" class="pp-qbar-btn" data-pq="editText">✎ Edit Text</button>`;
       html += `<label class="pp-qbar-color" title="Fill Color">Fill <input type="color" id="ppQbarBg" value="${bgHex}"></label>`;
       html += `<label class="pp-qbar-color" title="Text Color">Text <input type="color" id="ppQbarFg" value="${fgHex}"></label>`;
       html += `<button type="button" class="pp-qbar-btn" data-pq="border">Border</button>`;
@@ -657,6 +718,7 @@
       btn.onclick = () => {
         const a = btn.dataset.pq;
         if (['addRow', 'delRow', 'addCol', 'delCol'].includes(a)) mutateSlideTable(el, a);
+        else if (a === 'editText') openMobileBoxTextEditor(el);
         else if (a === 'editChart' && openChartModalFn) openChartModalFn(el);
         else if (a === 'rot15') { el.rotate = ((Number(el.rotate) || 0) + 15) % 360; renderSlideCanvas(); markDirty(); }
         else if (a === 'border') document.getElementById('btnElBorder')?.click();
@@ -1607,6 +1669,13 @@
     const toggleNotesPane = () => {
       const bar = document.getElementById('ppNotesBar');
       if (!bar) return;
+      if (global.innerWidth <= 768) {
+        const on = bar.classList.toggle('mobile-open');
+        bar.style.display = on ? 'flex' : 'none';
+        document.getElementById('btnViewNotesToggle')?.classList.toggle('active', on);
+        document.getElementById('btnStatusNotes')?.classList.toggle('active', on);
+        return;
+      }
       const hidden = bar.style.display === 'none';
       bar.style.display = hidden ? 'flex' : 'none';
       document.getElementById('btnViewNotesToggle')?.classList.toggle('active', hidden);
@@ -1618,7 +1687,7 @@
     document.getElementById('btnStatusPresent').onclick = () => openPresenter(state.activeSlideIdx);
     document.getElementById('btnReviewNotes').onclick = () => {
       const bar = document.getElementById('ppNotesBar');
-      if (bar) bar.style.display = 'flex';
+      if (bar) { bar.classList.add('mobile-open'); bar.style.display = 'flex'; }
       document.getElementById('ppNotesInput')?.focus();
     };
     document.getElementById('btnDeckReviewCheck').onclick = () => {

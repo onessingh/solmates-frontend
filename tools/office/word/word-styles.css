@@ -499,12 +499,13 @@ html.dark .wd-equation { background: #0f172a; border-color: #334155; color: #e2e
 
 /* Print / PDF Export */
 @media print {
-  .es-topbar, .es-nav-tabs, .es-ribbon, #wdChallengeBanner, .wd-statusbar, .es-toast, .es-modal-backdrop, #view-dashboard, #view-assistant, #view-templates, #view-learn, #view-quiz {
+  .ms-topbar, .ms-rib-tabs, .ms-ribbon-deck, .es-topbar, .es-nav-tabs, .es-ribbon, #wdChallengeBanner, #wdRulerBar, #wdBlockFloatBar, #wdSidePane, .wd-statusbar, .es-toast, .es-modal-backdrop, #view-dashboard, #view-assistant, #view-templates, #view-learn, #view-quiz {
     display: none !important;
   }
-  body, .es-main, #view-editor, .wd-editor-shell, .wd-stage-wrap {
+  body.es-body, body.es-body:has(#view-editor.active), .es-main, #view-editor, .wd-editor-shell, .wd-stage-wrap {
     display: block !important;
     height: auto !important;
+    max-height: none !important;
     overflow: visible !important;
     background: #ffffff !important;
     padding: 0 !important;
