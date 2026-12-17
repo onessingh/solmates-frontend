@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q6GVS9XX1M"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Q6GVS9XX1M');
+</script>
+
+<script>
+(function(){
+  var m=document.getElementById('theme-color-meta');
+  if(!m){m=document.createElement('meta');m.name='theme-color';m.id='theme-color-meta';document.head.appendChild(m);}
+  function setOsColor(){m.setAttribute('content',window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'#0f172a':'#c43e1c');}
+  setOsColor();
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setOsColor);
+})();
+</script>
+
+  <meta name="color-scheme" content="only light">
+  <meta name="supported-color-schemes" content="only light">
+  <meta name="google" content="notranslate">
+  <link rel="stylesheet" href="/css/global-lockdown.css?v=v956">
+  <script src="/js/site-lock-guard.js?v=v956"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.ico?v=v956" type="image/x-icon">
+  <link rel="shortcut icon" href="/favicon.ico?v=v956" type="image/x-icon">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=v956">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=v956">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=v956">
+
+  <title>SOLMATES Slides — Online Presentation &amp; PPTX Studio</title>
+  <meta name="description" content="SOLMATES Slides: 100% browser presentation studio. Create 16:9 decks, import/edit .PPTX files, add SmartArt & animations, present with Laser & Timer, and export .PPTX or PDF.">
+  <link rel="manifest" href="/manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@600&family=Crimson+Pro:wght@400;600;700&family=Dancing+Script:wght@600;700&family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Lato:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;600;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600;700&family=Nunito:wght@400;700&family=Open+Sans:wght@400;600;700&family=Oswald:wght@500;700&family=Outfit:wght@600;700&family=PT+Serif:wght@400;700&family=Pacifico&family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@500;700&family=Poppins:wght@400;600;700&family=Raleway:wght@500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script src="/js/webview-fix.js?v=v956"></script>
+  <script src="/js/sol-cache.js?v=v956"></script>
+
+  <script id="color-scheme-sync">
+  (function() {
+    function updateMetaColorScheme() {
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      var theme = localStorage.getItem('solmates_theme') || 'light';
+      if (theme === 'dark') {
+        if (meta) meta.setAttribute('content', 'dark only');
+        document.documentElement.style.colorScheme = 'dark';
+        document.documentElement.classList.add('dark');
+      } else {
+        if (meta) meta.setAttribute('content', 'only light');
+        document.documentElement.style.colorScheme = 'light';
+        document.documentElement.classList.remove('dark');
+      }
+    }
+    updateMetaColorScheme();
+    window.addEventListener('storage', function(e) {
+      if (e.key === 'solmates_theme') updateMetaColorScheme();
+    });
+  })();
+  </script>
+
+  <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v963">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v963">
+  <link rel="stylesheet" href="/tools/office/powerpoint/ppt-styles.css?v=v963">
+
+  <!-- Client-Side Icons & PPTX Libraries -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+</head>
+<body class="es-body ms-app-ppt">
+
+  <!-- SOLMATES Slides Workspace Bar -->
+  <header class="ms-topbar">
+    <div class="ms-wb-left">
+      <span class="ms-app-glyph" title="SOLMATES Slides"><i data-lucide="presentation" style="width:14px;height:14px;"></i> Slides</span>
+      <input type="text" id="ppDeckNameInput" class="es-wb-name-input" value="Untitled Presentation" aria-label="Presentation Name">
+      <span id="ppSaveStatus" class="es-save-badge">Ready</span>
+    </div>
+
+    <div class="es-wb-controls">
+      <input type="file" id="ppFileInput" accept=".pptx" hidden>
+      <button type="button" id="btnPpNew" class="ms-top-btn" title="New Presentation"><i data-lucide="file-plus" style="width:14px;height:14px;"></i> <span>New</span></button>
+      <button type="button" id="btnPpUpload" class="ms-top-btn" title="Open .PPTX"><i data-lucide="folder-open" style="width:14px;height:14px;"></i> <span>Open</span></button>
+      <button type="button" id="btnPpSave" class="ms-top-btn" title="Save Locally"><i data-lucide="save" style="width:14px;height:14px;"></i> <span>Save</span></button>
+      <button type="button" id="btnPpPresent" class="ms-top-btn" title="Start Slideshow"><i data-lucide="play" style="width:14px;height:14px;"></i> <span>Present</span></button>
+      <button type="button" id="btnPpExportPptx" class="ms-top-btn ms-top-btn-solid" title="Download .PPTX"><i data-lucide="download" style="width:14px;height:14px;"></i> <span>.PPTX</span></button>
+      <button type="button" id="btnPpExportPdf" class="ms-top-btn" title="Print / PDF Handout"><i data-lucide="printer" style="width:14px;height:14px;"></i> <span>PDF</span></button>
+    </div>
+  </header>
+
+  <!-- Authentic Microsoft PowerPoint Ribbon Tabs -->
+  <nav class="ms-rib-tabs" aria-label="PowerPoint Ribbon Sections">
+    <button type="button" class="ms-rib-file es-nav-tab" data-view="dashboard" title="Backstage: New, Open &amp; Recent Decks">File</button>
+    <button type="button" class="ms-rib-tab es-nav-tab active" data-view="editor" data-ribtab="home">Home</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="insert">Insert</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="design">Design &amp; Show</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="assistant">Slide Assistant</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="templates" id="ppTabTemplatesBtn">Templates (100)</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="learn">Learn</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="quiz">Quiz</button>
+    <button type="button" class="ms-rib-collapse-btn" title="Collapse or expand command ribbon" onclick="document.body.classList.toggle('ms-ribbon-collapsed');this.textContent=document.body.classList.contains('ms-ribbon-collapsed')?'▼ Ribbon':'▲ Ribbon';">▲ Ribbon</button>
+  </nav>
+
+  <main class="es-main">
+
+    <!-- 1. SLIDE EDITOR VIEW (Opens Directly Like MS PowerPoint) -->
+    <section id="view-editor" class="es-view active">
+      <div class="pp-editor-shell">
+        <div id="ppChallengeBanner" style="display:none; background:#fff7ed; border-bottom:1px solid #c43e1c; padding:8px 12px; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; color:#9a3412; font-size:12.5px;">
+          <div id="ppChallengeText"></div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="es-btn es-btn-sm es-btn-ppt" onclick="window.ppApp.checkChallenge()">Check Answer</button>
+            <button type="button" class="es-btn es-btn-sm" onclick="document.getElementById('ppChallengeBanner').style.display='none'">Close</button>
+          </div>
+        </div>
+
+        <!-- Grouped Microsoft PowerPoint Ribbon -->
+        <div class="ms-ribbon-deck" role="toolbar" aria-label="PowerPoint Ribbon">
+          <!-- HOME TAB -->
+          <div id="ppRib-home" class="ms-rib-panel active">
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <button type="button" id="btnPpUndo" class="es-tool-btn" title="Undo (Ctrl+Z)"><i data-lucide="undo-2" style="width:14px;height:14px;"></i></button>
+                  <button type="button" id="btnPpRedo" class="es-tool-btn" title="Redo (Ctrl+Y)"><i data-lucide="redo-2" style="width:14px;height:14px;"></i></button>
+                </div>
+                <div class="ms-rib-row">
+                  <button type="button" id="btnDupEl" class="es-tool-btn es-tool-text" title="Duplicate Selected Box">Dup</button>
+                  <button type="button" id="btnDelEl" class="es-tool-btn es-tool-text" title="Delete Selected Box" style="color:#dc2626;">Del</button>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Clipboard</span>
+            </div>
+
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <button type="button" id="btnAddSlide" class="es-tool-btn es-tool-text">+ New Slide</button>
+                  <select id="ppSlideLayoutSelect" class="es-select-mini" title="Apply Layout to Current Slide">
+                    <option value="">Layout...</option>
+                    <option value="title">Title Slide</option>
+                    <option value="content">Title &amp; Bullets</option>
+                    <option value="twocol">Two Columns</option>
+                    <option value="kpi">3-KPI Cards</option>
+                    <option value="blank">Blank Slide</option>
+                  </select>
+                </div>
+                <div class="ms-rib-row">
+                  <button type="button" id="btnDupSlide" class="es-tool-btn es-tool-text">Duplicate</button>
+                  <button type="button" id="btnMoveUp" class="es-tool-btn es-tool-text" title="Move Slide Earlier">Up</button>
+                  <button type="button" id="btnMoveDown" class="es-tool-btn es-tool-text" title="Move Slide Later">Down</button>
+                  <button type="button" id="btnDelSlide" class="es-tool-btn es-tool-text" title="Delete Active Slide">Delete</button>
+                  <span id="ppSlideCounterBadge" style="font-size:11px;font-weight:700;padding:0 5px;color:var(--es-muted);">Slide 1 / 1</span>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Slides</span>
+            </div>
+
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <select id="ppFontFamily" class="es-select-mini" title="Element Font Family (59 Fonts)" style="max-width:130px;">
+                    <option value="Inter, sans-serif" selected>Inter</option>
+                    <option value="Georgia, serif">Georgia</option>
+                  </select>
+                  <button type="button" id="btnPpFontGallery" class="es-tool-btn es-tool-text" title="Visual Font Gallery (59 Fonts)">59 Fonts</button>
+                  <select id="ppFontSize" class="es-select-mini" title="Element Font Size">
+                    <option value="8">8pt</option>
+                    <option value="10">10pt</option>
+                    <option value="12">12pt</option>
+                    <option value="14">14pt</option>
+                    <option value="16" selected>16pt</option>
+                    <option value="18">18pt</option>
+                    <option value="20">20pt</option>
+                    <option value="24">24pt</option>
+                    <option value="26">26pt</option>
+                    <option value="28">28pt</option>
+                    <option value="32">32pt</option>
+                    <option value="38">38pt</option>
+                    <option value="44">44pt</option>
+                    <option value="54">54pt</option>
+                    <option value="72">72pt</option>
+                    <option value="96">96pt</option>
+                  </select>
+                  <button type="button" id="btnPpFontGrow" class="es-tool-btn" title="Increase Font Size">A<sup>▲</sup></button>
+                  <button type="button" id="btnPpFontShrink" class="es-tool-btn" title="Decrease Font Size">A<sup>▼</sup></button>
+                  <button type="button" id="btnElShadow" class="es-tool-btn" title="Text Shadow">Shadow</button>
+                </div>
+                <div class="ms-rib-row">
+                  <button type="button" id="btnElBold" class="es-tool-btn" title="Bold"><i data-lucide="bold" style="width:14px;height:14px;"></i></button>
+                  <button type="button" id="btnElItalic" class="es-tool-btn" title="Italic"><i data-lucide="italic" style="width:14px;height:14px;"></i></button>
+                  <button type="button" id="btnElUnderline" class="es-tool-btn" title="Underline"><i data-lucide="underline" style="width:14px;height:14px;"></i></button>
+                  <button type="button" id="btnElStrike" class="es-tool-btn" title="Strikethrough"><s>S</s></button>
+                  <button type="button" id="btnElBullets" class="es-tool-btn" title="Toggle Bullet Points"><i data-lucide="list" style="width:14px;height:14px;"></i></button>
+                  <button type="button" id="btnElAlignL" class="es-tool-btn" title="Align Left"><i data-lucide="align-left" style="width:14px;height:14px;"></i></button>
+                  <button type="button" id="btnElAlignC" class="es-tool-btn" title="Align Center"><i data-lucide="align-center" style="width:14px;height:14px;"></i></button>
+                  <button type="button" id="btnElAlignR" class="es-tool-btn" title="Align Right"><i data-lucide="align-right" style="width:14px;height:14px;"></i></button>
+                  <label class="es-color-btn" title="Element Text Color">A<input type="color" id="ppElTextColor" value="#0f172a"></label>
+                  <label class="es-color-btn" title="Element Fill Color">Fill<input type="color" id="ppElBgColor" value="#ea580c"></label>
+                  <button type="button" id="btnElClearBg" class="es-tool-btn" title="Transparent Fill">No Fill</button>
+                  <button type="button" id="btnElBorder" class="es-tool-btn" title="Toggle Box Outline Border">Border</button>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Font &amp; Paragraph</span>
+            </div>
+
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <button type="button" id="btnAddText" class="es-tool-btn es-tool-text">+ Text Box</button>
+                  <button type="button" id="btnAddShape" class="es-tool-btn es-tool-text">+ Card</button>
+                  <button type="button" id="btnAddCircle" class="es-tool-btn es-tool-text">+ Circle</button>
+                  <button type="button" id="btnPpShapesHome" class="es-tool-btn es-tool-text" title="18 Visual Shapes Gallery" onclick="document.getElementById('btnPpShapes').click()">Shapes (18)</button>
+                  <button type="button" id="btnPpQuickAssist" class="es-tool-btn es-tool-text"><i data-lucide="sparkles" style="width:13px;height:13px;"></i> Layouts</button>
+                </div>
+                <div class="ms-rib-row">
+                  <select id="ppElRotate" class="es-select-mini" title="Rotate Selected Box">
+                    <option value="0">Rotate 0°</option>
+                    <option value="-15">-15°</option>
+                    <option value="15">+15°</option>
+                    <option value="45">+45°</option>
+                    <option value="-45">-45°</option>
+                    <option value="90">+90°</option>
+                    <option value="180">180°</option>
+                  </select>
+                  <button type="button" id="btnBringFront" class="es-tool-btn es-tool-text" title="Bring Forward">Front</button>
+                  <button type="button" id="btnSendBack" class="es-tool-btn es-tool-text" title="Send Backward">Back</button>
+                  <button type="button" id="btnElCenterH" class="es-tool-btn es-tool-text" title="Align Center Horizontally">Center H</button>
+                  <button type="button" id="btnElMiddleV" class="es-tool-btn es-tool-text" title="Align Middle Vertically">Middle V</button>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Drawing &amp; Arrange</span>
+            </div>
+          </div>
+
+          <!-- INSERT TAB -->
+          <div id="ppRib-insert" class="ms-rib-panel">
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnAddText').click()">+ Text Box</button>
+                <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnAddShape').click()">+ Shape Card</button>
+                <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnAddCircle').click()">+ Circle Shape</button>
+                <button type="button" id="btnAddSlideTable" class="es-tool-btn es-tool-text">+ Table</button>
+                <button type="button" id="btnAddSlideChart" class="es-tool-btn es-tool-text" title="Insert Native Slide Bar Chart">+ Chart</button>
+                <button type="button" id="btnPpShapes" class="es-tool-btn es-tool-text" title="Open Full 18 Shapes Gallery">Shapes Gallery (18)</button>
+                <select id="ppMoreShapes" class="es-select-mini" title="Quick Geometric Shape">
+                  <option value="">Quick Shape...</option>
+                  <option value="roundRect">Rounded Card</option>
+                  <option value="rect">Rectangle Box</option>
+                  <option value="ellipse">Circle / Oval</option>
+                  <option value="triangle">Triangle ▲</option>
+                  <option value="diamond">Diamond ◆</option>
+                  <option value="pentagon">Pentagon ⬟</option>
+                  <option value="hexagon">Hexagon ⬢</option>
+                  <option value="rightArrow">Arrow Right →</option>
+                  <option value="leftArrow">Arrow Left ←</option>
+                  <option value="chevron">Process Chevron ⟩</option>
+                  <option value="star5">5-Point Star ★</option>
+                  <option value="badgeSeal">Award Seal ✸</option>
+                  <option value="ribbon">Banner Tag 🏳</option>
+                  <option value="pill">Pill Badge</option>
+                </select>
+                <button type="button" id="btnSmartArt" class="es-tool-btn es-tool-text">SmartArt</button>
+                <button type="button" id="btnPpIcons" class="es-tool-btn es-tool-text">Icons</button>
+                <input type="file" id="ppImgInput" accept="image/*" hidden>
+                <button type="button" id="btnAddImg" class="es-tool-btn es-tool-text"><i data-lucide="image" style="width:14px;height:14px;"></i> Picture</button>
+              </div>
+              <span class="ms-rib-group-label">Slide Objects &amp; SmartArt</span>
+            </div>
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" class="es-tool-btn es-tool-text" onclick="window.ppApp.insertAssistantSlide('ptask_agenda')">Agenda Slide</button>
+                <button type="button" class="es-tool-btn es-tool-text" onclick="window.ppApp.insertAssistantSlide('ptask_kpi')">3-KPI Slide</button>
+                <button type="button" class="es-tool-btn es-tool-text" onclick="window.ppApp.insertAssistantSlide('ptask_swot')">SWOT Matrix</button>
+                <button type="button" class="es-tool-btn es-tool-text" onclick="window.ppApp.insertAssistantSlide('ptask_roadmap')">Roadmap</button>
+              </div>
+              <span class="ms-rib-group-label">Ready Slide Layouts</span>
+            </div>
+          </div>
+
+          <!-- DESIGN TAB -->
+          <div id="ppRib-design" class="ms-rib-panel">
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <select id="ppThemeSelect" class="es-select-mini" title="Apply Slide Theme"></select>
+                <button type="button" id="btnApplyThemeAll" class="es-tool-btn es-tool-text">Apply To All</button>
+                <select id="ppSlideSizeSelect" class="es-select-mini" title="Slide Aspect Size">
+                  <option value="16:9" selected>Size: 16:9 Wide</option>
+                  <option value="4:3">Size: 4:3 Standard</option>
+                </select>
+                <label class="es-color-btn" title="Slide Background Color">Slide BG<input type="color" id="ppSlideBgColor" value="#ffffff"></label>
+                <button type="button" id="btnSlideFooter" class="es-tool-btn es-tool-text" title="Add Footer & Slide Numbers to All Slides">Header/Footer</button>
+              </div>
+              <span class="ms-rib-group-label">Themes &amp; Master</span>
+            </div>
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <select id="ppTransitionSelect" class="es-select-mini" title="Presenter Transition Effect">
+                  <option value="none">Transition: None</option>
+                  <option value="fade" selected>Transition: Fade</option>
+                  <option value="slide">Transition: Slide</option>
+                  <option value="zoom">Transition: Zoom</option>
+                </select>
+                <select id="ppElAnimSelect" class="es-select-mini" title="Selected Box Entrance Animation">
+                  <option value="">Anim: None</option>
+                  <option value="fade">Anim: Fade In</option>
+                  <option value="fly">Anim: Fly Left</option>
+                  <option value="zoom">Anim: Zoom In</option>
+                </select>
+              </div>
+              <span class="ms-rib-group-label">Animations &amp; Transitions</span>
+            </div>
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnSlideSorter" class="es-tool-btn es-tool-text">Slide Sorter</button>
+                <button type="button" class="es-tool-btn es-tool-text" onclick="window.ppApp.openPresenterFromStart()">From Start</button>
+                <button type="button" id="btnPpPresentCur" class="es-tool-btn es-tool-text" title="Present From Active Slide">From Current</button>
+                <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnPpExportPptx').click()">Download .PPTX</button>
+                <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnPpExportPdf').click()">Print / PDF</button>
+              </div>
+              <span class="ms-rib-group-label">Slide Show &amp; Export</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pp-workspace">
+          <!-- Slide Filmstrip -->
+          <aside id="ppFilmstrip" class="pp-filmstrip" aria-label="Slide Thumbnails"></aside>
+
+          <!-- Main 16:9 Stage + Speaker Notes -->
+          <div class="pp-main-col">
+            <div class="ms-workspace-body">
+              <div class="pp-stage-area" style="flex:1;position:relative;">
+                <div id="ppQuickActionBar" class="pp-quick-bar" role="toolbar" aria-label="Selected Slide Element Quick Actions"></div>
+                <div id="ppCanvas" class="pp-slide-canvas" aria-label="Active Slide Canvas"></div>
+              </div>
+              <aside id="ppSidePane" class="ms-task-pane" aria-label="Quick Slide Layouts">
+                <div class="ms-task-pane-head">
+                  <span>Quick Slide Layouts</span>
+                  <button type="button" id="btnClosePpPane" class="es-btn es-btn-sm">Close</button>
+                </div>
+                <div id="ppSidePaneBody" class="ms-task-pane-body"></div>
+              </aside>
+            </div>
+            <div class="pp-notes-bar">
+              <div class="pp-notes-header">
+                <span>Click to add Speaker Notes (Synced to Presenter Mode &amp; .PPTX)</span>
+              </div>
+              <textarea id="ppNotesInput" class="pp-notes-input" placeholder="Write talking points for this slide..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hidden Print Container -->
+        <div id="ppPrintAll" class="pp-print-all"></div>
+      </div>
+    </section>
+
+    <!-- 2. FILE / BACKSTAGE HOME VIEW -->
+    <section id="view-dashboard" class="es-view">
+      <div class="es-dashboard-wrap">
+        <div class="ms-file-banner">
+          <div>
+            <h2>SOLMATES Slides (PowerPoint) — Home &amp; Recent Decks</h2>
+            <p>Create a blank 16:9 deck, import an existing .PPTX file, or pick a ready MBA/Pitch presentation.</p>
+          </div>
+          <div class="es-hero-actions">
+            <button type="button" id="btnDashNew" class="ms-top-btn ms-top-btn-solid"><i data-lucide="plus-circle" style="width:16px;height:16px;"></i> Blank Presentation</button>
+            <button type="button" id="btnDashUpload" class="ms-top-btn"><i data-lucide="upload-cloud" style="width:16px;height:16px;"></i> Open .PPTX</button>
+            <button type="button" class="ms-top-btn" onclick="window.ppApp.switchView('editor')">Back to Slides</button>
+          </div>
+        </div>
+
+        <div id="ppQuickStrip" class="ms-quick-strip"></div>
+
+        <div class="es-section-box">
+          <div class="es-section-header">
+            <h3>Recent Presentations (Browser IndexedDB)</h3>
+            <button type="button" class="es-btn es-btn-sm es-btn-ppt" onclick="window.ppApp.switchView('editor')">Resume Slide Editor</button>
+          </div>
+          <div class="es-notice-banner" id="ppStorageNotice"></div>
+          <div id="ppRecentDecksList" class="es-cards-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SLIDE ASSISTANT VIEW -->
+    <section id="view-assistant" class="es-view">
+      <div class="es-subpage">
+        <div class="es-subpage-header">
+          <div>
+            <h2>Slide Assistant &amp; Smart Generator</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--es-muted);">Find slide structures by task or generate KPI / comparison slides in one click.</p>
+          </div>
+          <div class="es-pill-tabs">
+            <button type="button" class="es-pill-tab active" data-atab="finder">Find Slide by Task</button>
+            <button type="button" class="es-pill-tab" data-atab="generator">Slide Generator</button>
+          </div>
+        </div>
+
+        <div id="ppSub-finder" class="pp-asub">
+          <div class="es-search-bar">
+            <input type="text" id="ppAssistantSearch" class="es-input" placeholder='Describe slide type (e.g. "KPI", "agenda", "SWOT", "roadmap", "thank you")...'>
+          </div>
+          <div id="ppAssistantGrid" class="es-cards-grid"></div>
+        </div>
+
+        <div id="ppSub-generator" class="pp-asub" style="display:none;">
+          <div id="ppGeneratorsList" class="es-cards-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TEMPLATES VIEW -->
+    <section id="view-templates" class="es-view">
+      <div class="es-subpage">
+        <div class="es-subpage-header">
+          <div>
+            <h2>Modern 7–8 Slide Presentation Packs (<span id="ppTplTotalCount">100</span> Decks)</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--es-muted);">Latest 2026–27 layouts across all work categories — preview every slide (S1–S8) right on the card or open into Slide Editor to customize &amp; export .PPTX.</p>
+          </div>
+        </div>
+        <div class="es-search-bar" style="margin-bottom:10px;">
+          <input type="text" id="ppTplSearch" class="es-input" placeholder='Search 100 PowerPoint decks (e.g. "pitch", "MBA", "KPI", "marketing", "roadmap", "SaaS")...'>
+        </div>
+        <div id="ppTplCats" class="es-pill-tabs" style="margin-bottom:14px;"></div>
+        <div id="ppTemplatesGrid" class="es-cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. LEARN POWERPOINT VIEW -->
+    <section id="view-learn" class="es-view">
+      <div class="es-subpage">
+        <div class="es-subpage-header">
+          <div>
+            <h2>Learn PowerPoint &amp; Executive Storytelling</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--es-muted);">Practical slide design rules for MBA decks, corporate reviews, and student pitches.</p>
+          </div>
+        </div>
+        <div id="ppLearnGrid" class="es-cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- 6. PRACTICE & QUIZ VIEW -->
+    <section id="view-quiz" class="es-view">
+      <div class="es-subpage">
+        <div class="es-subpage-header">
+          <div>
+            <h2>PowerPoint Practice &amp; Live Challenges</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--es-muted);">Master presentation rules and test live deck creation inside Slide Editor.</p>
+          </div>
+          <span class="es-pill es-pill-amber">Score: <strong id="ppQuizScore">0 / 5</strong></span>
+        </div>
+        <h3 style="margin:12px 0 8px;">Interactive Slide Challenges</h3>
+        <div id="ppQuizChallenges" class="es-cards-grid" style="margin-bottom:18px;"></div>
+        <h3 style="margin:12px 0 8px;">Presentation Concept Quiz (MCQs)</h3>
+        <div id="ppQuizMcqs" class="es-cards-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fullscreen Presenter Mode Overlay -->
+  <div id="ppPresenterOverlay" class="pp-presenter-overlay" role="dialog" aria-label="Slide Show Presenter">
+    <div class="pp-presenter-stage">
+      <div id="ppPresenterSlide" class="pp-presenter-slide" style="container-type:inline-size;"></div>
+    </div>
+    <div class="pp-presenter-bar">
+      <div id="ppPresNotes" style="max-width:55ch; font-size:12px; color:#cbd5e1;"></div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="ppPresTimer" style="font-family:monospace;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,0.12);">00:00</span>
+        <button type="button" id="btnPresLaser" class="es-btn es-btn-sm" title="Toggle Laser Pointer">Laser</button>
+        <button type="button" id="btnPresPrev" class="es-btn es-btn-sm">Prev</button>
+        <span id="ppPresCounter">Slide 1 / 1</span>
+        <button type="button" id="btnPresNext" class="es-btn es-btn-sm es-btn-ppt">Next</button>
+        <button type="button" id="btnPresExit" class="es-btn es-btn-sm es-btn-danger">Exit Show (Esc)</button>
+      </div>
+    </div>
+    <div id="ppLaserDot" class="pp-laser-dot"></div>
+  </div>
+
+  <script src="/tools/office/font-gallery.js?v=v963"></script>
+  <script src="/tools/office/shapes-gallery.js?v=v963"></script>
+  <script src="/tools/office/powerpoint/ppt-storage.js?v=v963"></script>
+  <script src="/tools/office/powerpoint/pptx-bridge.js?v=v963"></script>
+  <script src="/tools/office/powerpoint/ppt-data.js?v=v963"></script>
+  <script src="/tools/office/powerpoint/ppt-app.js?v=v963"></script>
+</body>
+</html>

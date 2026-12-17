@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q6GVS9XX1M"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Q6GVS9XX1M');
+</script>
+
+<script>
+(function(){
+  var m=document.getElementById('theme-color-meta');
+  if(!m){m=document.createElement('meta');m.name='theme-color';m.id='theme-color-meta';document.head.appendChild(m);}
+  function setOsColor(){m.setAttribute('content',window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'#0f172a':'#185abd');}
+  setOsColor();
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setOsColor);
+})();
+</script>
+
+  <meta name="color-scheme" content="only light">
+  <meta name="supported-color-schemes" content="only light">
+  <meta name="google" content="notranslate">
+  <link rel="stylesheet" href="/css/global-lockdown.css?v=v956">
+  <script src="/js/site-lock-guard.js?v=v956"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.ico?v=v956" type="image/x-icon">
+  <link rel="shortcut icon" href="/favicon.ico?v=v956" type="image/x-icon">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=v956">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=v956">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=v956">
+
+  <title>SOLMATES Docs — Online Document Editor &amp; DOCX Studio</title>
+  <meta name="description" content="SOLMATES Docs: 100% client-side online document studio. Create assignments, resumes & reports, import/edit .DOCX files, insert SWOT/APA/tables, and export .DOCX or PDF.">
+  <link rel="manifest" href="/manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@600&family=Crimson+Pro:wght@400;600;700&family=Dancing+Script:wght@600;700&family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Lato:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;600;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600;700&family=Nunito:wght@400;700&family=Open+Sans:wght@400;600;700&family=Oswald:wght@500;700&family=Outfit:wght@600;700&family=PT+Serif:wght@400;700&family=Pacifico&family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@500;700&family=Poppins:wght@400;600;700&family=Raleway:wght@500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script src="/js/webview-fix.js?v=v956"></script>
+  <script src="/js/sol-cache.js?v=v956"></script>
+
+  <script id="color-scheme-sync">
+  (function() {
+    function updateMetaColorScheme() {
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      var theme = localStorage.getItem('solmates_theme') || 'light';
+      if (theme === 'dark') {
+        if (meta) meta.setAttribute('content', 'dark only');
+        document.documentElement.style.colorScheme = 'dark';
+        document.documentElement.classList.add('dark');
+      } else {
+        if (meta) meta.setAttribute('content', 'only light');
+        document.documentElement.style.colorScheme = 'light';
+        document.documentElement.classList.remove('dark');
+      }
+    }
+    updateMetaColorScheme();
+    window.addEventListener('storage', function(e) {
+      if (e.key === 'solmates_theme') updateMetaColorScheme();
+    });
+  })();
+  </script>
+
+  <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v963">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v963">
+  <link rel="stylesheet" href="/tools/office/word/word-styles.css?v=v963">
+
+  <!-- Client-Side Icons & DOCX Libraries -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+</head>
+<body class="es-body ms-app-word">
+
+  <!-- SOLMATES Docs Workspace Bar -->
+  <header class="ms-topbar">
+    <div class="ms-wb-left">
+      <span class="ms-app-glyph" title="SOLMATES Docs"><i data-lucide="file-text" style="width:14px;height:14px;"></i> Docs</span>
+      <input type="text" id="wdDocNameInput" class="es-wb-name-input" value="Untitled Document" aria-label="Document Name">
+      <span id="wdSaveStatus" class="es-save-badge">Ready</span>
+    </div>
+
+    <div class="es-wb-controls">
+      <input type="file" id="wdFileInput" accept=".docx,.txt,.md,.html,.htm" hidden>
+      <button type="button" id="btnWdNew" class="ms-top-btn" title="New Blank Document"><i data-lucide="file-plus" style="width:14px;height:14px;"></i> <span>New</span></button>
+      <button type="button" id="btnWdUpload" class="ms-top-btn" title="Open .DOCX / .TXT / .HTML"><i data-lucide="folder-open" style="width:14px;height:14px;"></i> <span>Open</span></button>
+      <button type="button" id="btnWdSave" class="ms-top-btn" title="Save Locally"><i data-lucide="save" style="width:14px;height:14px;"></i> <span>Save</span></button>
+      <button type="button" id="btnWdExportDocx" class="ms-top-btn ms-top-btn-solid" title="Download .DOCX"><i data-lucide="download" style="width:14px;height:14px;"></i> <span>.DOCX</span></button>
+      <button type="button" id="btnWdExportPdf" class="ms-top-btn" title="Print / Save PDF"><i data-lucide="printer" style="width:14px;height:14px;"></i> <span>PDF</span></button>
+    </div>
+  </header>
+
+  <!-- Authentic Microsoft Word Ribbon Tabs -->
+  <nav class="ms-rib-tabs" aria-label="Word Ribbon Sections">
+    <button type="button" class="ms-rib-file es-nav-tab" data-view="dashboard" title="Backstage: New, Open &amp; Recent Files">File</button>
+    <button type="button" class="ms-rib-tab es-nav-tab active" data-view="editor" data-ribtab="home">Home</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="insert">Insert</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="layout">Layout &amp; Review</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="assistant">Assistant</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="templates" id="wdTabTemplatesBtn">Templates (100)</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="learn">Learn</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="quiz">Quiz</button>
+    <button type="button" class="ms-rib-collapse-btn" title="Collapse or expand command ribbon" onclick="document.body.classList.toggle('ms-ribbon-collapsed');this.textContent=document.body.classList.contains('ms-ribbon-collapsed')?'▼ Ribbon':'▲ Ribbon';">▲ Ribbon</button>
+  </nav>
+
+  <main class="es-main">
+
+    <!-- 1. DOCUMENT EDITOR VIEW (Opens Directly Like MS Word) -->
+    <section id="view-editor" class="es-view active">
+      <div class="wd-editor-shell">
+        <div id="wdChallengeBanner" style="display:none; background:#eff6ff; border-bottom:1px solid #185abd; padding:8px 12px; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; color:#1e3a8a; font-size:12.5px;">
+          <div id="wdChallengeText"></div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.checkChallenge()">Check Answer</button>
+            <button type="button" class="es-btn es-btn-sm" onclick="document.getElementById('wdChallengeBanner').style.display='none'">Close</button>
+          </div>
+        </div>
+
+        <!-- Grouped Microsoft Word Ribbon -->
+        <div class="ms-ribbon-deck" role="toolbar" aria-label="Word Ribbon">
+          <!-- HOME TAB -->
+          <div id="wdRib-home" class="ms-rib-panel active">
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <button type="button" class="es-tool-btn" data-cmd="undo" title="Undo (Ctrl+Z)"><i data-lucide="undo-2" style="width:14px;height:14px;"></i></button>
+                  <button type="button" class="es-tool-btn" data-cmd="redo" title="Redo (Ctrl+Y)"><i data-lucide="redo-2" style="width:14px;height:14px;"></i></button>
+                </div>
+                <div class="ms-rib-row">
+                  <button type="button" id="btnWdFormatPainter" class="es-tool-btn es-tool-text" title="Format Painter"><i data-lucide="paintbrush" style="width:13px;height:13px;"></i> Painter</button>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Clipboard</span>
+            </div>
+
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <select id="wdFontFamily" class="es-select-mini" title="Font Family (59 Fonts)" style="max-width:135px;">
+                    <option value="Inter, sans-serif" selected>Inter</option>
+                    <option value="Georgia, serif">Georgia</option>
+                    <option value="'Playfair Display', serif">Playfair Display</option>
+                  </select>
+                  <button type="button" id="btnWdFontGallery" class="es-tool-btn es-tool-text" title="Visual Font Gallery (59 Fonts)">59 Fonts</button>
+                  <select id="wdFontSize" class="es-select-mini" title="Font Size">
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11" selected>11</option>
+                    <option value="12">12</option>
+                    <option value="14">14</option>
+                    <option value="16">16</option>
+                    <option value="18">18</option>
+                    <option value="20">20</option>
+                    <option value="22">22</option>
+                    <option value="24">24</option>
+                    <option value="28">28</option>
+                    <option value="36">36</option>
+                    <option value="48">48</option>
+                    <option value="72">72</option>
+                  </select>
+                  <button type="button" id="btnWdFontGrow" class="es-tool-btn" title="Increase Font Size">A<sup>▲</sup></button>
+                  <button type="button" id="btnWdFontShrink" class="es-tool-btn" title="Decrease Font Size">A<sup>▼</sup></button>
+                  <select id="wdChangeCase" class="es-select-mini" title="Change Text Case">
+                    <option value="">Aa</option>
+                    <option value="upper">UPPERCASE</option>
+                    <option value="lower">lowercase</option>
+                    <option value="title">Title Case</option>
+                    <option value="sentence">Sentence case</option>
+                  </select>
+                </div>
+                <div class="ms-rib-row">
+                  <button type="button" class="es-tool-btn" data-cmd="bold" title="Bold (Ctrl+B)"><i data-lucide="bold" style="width:14px;height:14px;"></i></button>
+                  <button type="button" class="es-tool-btn" data-cmd="italic" title="Italic (Ctrl+I)"><i data-lucide="italic" style="width:14px;height:14px;"></i></button>
+                  <button type="button" class="es-tool-btn" data-cmd="underline" title="Underline (Ctrl+U)"><i data-lucide="underline" style="width:14px;height:14px;"></i></button>
+                  <button type="button" class="es-tool-btn" data-cmd="strikeThrough" title="Strikethrough"><i data-lucide="strikethrough" style="width:14px;height:14px;"></i></button>
+                  <button type="button" class="es-tool-btn" data-cmd="subscript" title="Subscript">x<sub>2</sub></button>
+                  <button type="button" class="es-tool-btn" data-cmd="superscript" title="Superscript">x<sup>2</sup></button>
+                  <label class="es-color-btn" title="Text Color">A<input type="color" id="wdTextColor" value="#0f172a"></label>
+                  <label class="es-color-btn" title="Highlight Color">H<input type="color" id="wdHighlightColor" value="#fef08a"></label>
+                  <button type="button" id="btnWdNoHighlight" class="es-tool-btn" title="Remove Highlight">No Hi</button>
+                  <button type="button" class="es-tool-btn" data-cmd="removeFormat" title="Clear Formatting"><i data-lucide="eraser" style="width:14px;height:14px;"></i></button>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Font</span>
+            </div>
+
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <button type="button" class="es-tool-btn" data-cmd="insertUnorderedList" title="Bullets"><i data-lucide="list" style="width:14px;height:14px;"></i></button>
+                  <button type="button" class="es-tool-btn" data-cmd="insertOrderedList" title="Numbering"><i data-lucide="list-ordered" style="width:14px;height:14px;"></i></button>
+                  <button type="button" class="es-tool-btn" data-cmd="outdent" title="Decrease Indent"><i data-lucide="outdent" style="width:14px;height:14px;"></i></button>
+                  <button type="button" class="es-tool-btn" data-cmd="indent" title="Increase Indent"><i data-lucide="indent" style="width:14px;height:14px;"></i></button>
+                </div>
+                <div class="ms-rib-row">
+                  <button type="button" class="es-tool-btn" data-cmd="justifyLeft" title="Align Left"><i data-lucide="align-left" style="width:14px;height:14px;"></i></button>
+                  <button type="button" class="es-tool-btn" data-cmd="justifyCenter" title="Center"><i data-lucide="align-center" style="width:14px;height:14px;"></i></button>
+                  <button type="button" class="es-tool-btn" data-cmd="justifyRight" title="Align Right"><i data-lucide="align-right" style="width:14px;height:14px;"></i></button>
+                  <button type="button" class="es-tool-btn" data-cmd="justifyFull" title="Justify"><i data-lucide="align-justify" style="width:14px;height:14px;"></i></button>
+                  <select id="wdLineSpacing" class="es-select-mini" title="Line Spacing">
+                    <option value="1.0">1.0</option>
+                    <option value="1.15">1.15</option>
+                    <option value="1.35">1.35</option>
+                    <option value="1.65" selected>1.65</option>
+                    <option value="2.0">2.0</option>
+                  </select>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Paragraph</span>
+            </div>
+
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <div class="wd-styles-strip" aria-label="Quick Document Styles">
+                    <button type="button" class="wd-style-tile" data-wstyle="normal"><span class="wd-style-sample">AaBb</span><span class="wd-style-lbl">Normal</span></button>
+                    <button type="button" class="wd-style-tile" data-wstyle="h1"><span class="wd-style-sample" style="color:#1e3a8a;font-weight:700;">AaBb</span><span class="wd-style-lbl">Heading 1</span></button>
+                    <button type="button" class="wd-style-tile" data-wstyle="h2"><span class="wd-style-sample" style="color:#1d4ed8;font-weight:700;">AaBb</span><span class="wd-style-lbl">Heading 2</span></button>
+                    <button type="button" class="wd-style-tile" data-wstyle="title"><span class="wd-style-sample" style="font-family:'Playfair Display',serif;font-weight:700;font-size:13px;">Title</span><span class="wd-style-lbl">Title</span></button>
+                    <button type="button" class="wd-style-tile" data-wstyle="subtitle"><span class="wd-style-sample" style="color:#475569;font-style:italic;">Sub</span><span class="wd-style-lbl">Subtitle</span></button>
+                    <button type="button" class="wd-style-tile" data-wstyle="quote"><span class="wd-style-sample" style="color:#2563eb;border-left:2px solid #2563eb;padding-left:3px;">Quote</span><span class="wd-style-lbl">Quote</span></button>
+                    <button type="button" class="wd-style-tile" data-wstyle="gradient"><span class="wd-style-sample wd-fx-gradient">AaBb</span><span class="wd-style-lbl">Gradient</span></button>
+                    <button type="button" class="wd-style-tile" data-wstyle="code"><span class="wd-style-sample" style="font-family:'JetBrains Mono',monospace;background:#f1f5f9;padding:0 3px;">&lt;/&gt;</span><span class="wd-style-lbl">Code</span></button>
+                  </div>
+                </div>
+                <div class="ms-rib-row">
+                  <select id="wdBlockFormat" class="es-select-mini" title="Heading &amp; Paragraph Style">
+                    <option value="P">Normal</option>
+                    <option value="H1">Heading 1</option>
+                    <option value="H2">Heading 2</option>
+                    <option value="H3">Heading 3</option>
+                    <option value="H4">Heading 4</option>
+                    <option value="BLOCKQUOTE">Intense Quote</option>
+                    <option value="PRE">Code Block</option>
+                  </select>
+                  <button type="button" id="btnWdTextEffects" class="es-tool-btn es-tool-text" title="Typography Effects Gallery"><i data-lucide="wand-2" style="width:13px;height:13px;"></i> Effects</button>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Styles</span>
+            </div>
+
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <button type="button" id="btnWdFindReplace" class="es-tool-btn es-tool-text" title="Find &amp; Replace">Find &amp; Replace</button>
+                  <button type="button" id="btnWdQuickAssist" class="es-tool-btn es-tool-text" title="Toggle Side Writing Assistant"><i data-lucide="sparkles" style="width:13px;height:13px;"></i> Blocks</button>
+                </div>
+                <div class="ms-rib-row">
+                  <button type="button" id="btnWdShapesHome" class="es-tool-btn es-tool-text" title="Insert Shapes &amp; Callouts (18 Shapes)" onclick="document.getElementById('btnWdShapes').click()">+ Shapes (18)</button>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Editing &amp; Insert</span>
+            </div>
+          </div>
+
+          <!-- INSERT TAB -->
+          <div id="wdRib-insert" class="ms-rib-panel">
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnWdTable" class="es-tool-btn es-tool-text">+ Table</button>
+                <button type="button" id="btnWdAddRow" class="es-tool-btn es-tool-text" title="Add Row Below">+Row</button>
+                <button type="button" id="btnWdAddCol" class="es-tool-btn es-tool-text" title="Add Column Right">+Col</button>
+                <button type="button" id="btnWdDelRow" class="es-tool-btn es-tool-text" title="Delete Active Row">-Row</button>
+                <button type="button" id="btnWdDelCol" class="es-tool-btn es-tool-text" title="Delete Active Column">-Col</button>
+                <button type="button" id="btnWdDelTable" class="es-tool-btn es-tool-text" title="Delete Entire Table">-Table</button>
+              </div>
+              <span class="ms-rib-group-label">Tables</span>
+            </div>
+
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <input type="file" id="wdImgInput" accept="image/*" hidden>
+                <button type="button" id="btnWdImage" class="es-tool-btn es-tool-text"><i data-lucide="image" style="width:14px;height:14px;"></i> Picture</button>
+                <button type="button" id="btnWdShapes" class="es-tool-btn es-tool-text" title="Insert Word Shapes, Arrows, Stars &amp; Badges (18 Shapes)">Shapes (18)</button>
+                <button type="button" id="btnWdLink" class="es-tool-btn es-tool-text"><i data-lucide="link" style="width:14px;height:14px;"></i> Link</button>
+                <button type="button" id="btnWdDateStamp" class="es-tool-btn es-tool-text">Date/Time</button>
+                <button type="button" id="btnWdSymbol" class="es-tool-btn es-tool-text" title="Insert Special Symbols">Ω Symbol</button>
+                <button type="button" id="btnWdCoverPage" class="es-tool-btn es-tool-text" title="Insert Styled Executive Cover Page">Cover Page</button>
+              </div>
+              <span class="ms-rib-group-label">Media &amp; Text</span>
+            </div>
+
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnWdInsertToc" class="es-tool-btn es-tool-text" title="Auto-Generate Table of Contents">TOC</button>
+                <button type="button" id="btnWdFootnote" class="es-tool-btn es-tool-text" title="Insert Footnote">Footnote</button>
+                <button type="button" id="btnWdEquation" class="es-tool-btn es-tool-text" title="Insert Math Formula Block">∑ Equation</button>
+                <button type="button" id="btnWdHeaderBlock" class="es-tool-btn es-tool-text">Header</button>
+                <button type="button" id="btnWdFooterBlock" class="es-tool-btn es-tool-text">Footer</button>
+                <button type="button" id="btnWdCallout" class="es-tool-btn es-tool-text">Summary Box</button>
+                <button type="button" id="btnWdDropCap" class="es-tool-btn es-tool-text" title="Format First Letter as Large Drop Cap">Drop Cap</button>
+                <button type="button" id="btnWdDivider" class="es-tool-btn es-tool-text">Line</button>
+                <button type="button" id="btnWdPageBreak" class="es-tool-btn es-tool-text">Break</button>
+              </div>
+              <span class="ms-rib-group-label">References, Header &amp; Pages</span>
+            </div>
+          </div>
+
+          <!-- LAYOUT & REVIEW TAB -->
+          <div id="wdRib-layout" class="ms-rib-panel">
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <select id="wdMarginsSelect" class="es-select-mini" title="Page Margins">
+                    <option value="52px 54px">Margins: Normal</option>
+                    <option value="24px 26px">Margins: Narrow</option>
+                    <option value="64px 82px">Margins: Wide</option>
+                  </select>
+                  <select id="wdOrientSelect" class="es-select-mini" title="Page Orientation">
+                    <option value="portrait">Portrait</option>
+                    <option value="landscape">Landscape</option>
+                  </select>
+                  <select id="wdPageSizeSelect" class="es-select-mini" title="Paper Size">
+                    <option value="a4" selected>Size: A4</option>
+                    <option value="letter">Size: US Letter</option>
+                    <option value="legal">Size: Legal</option>
+                    <option value="a5">Size: A5 Compact</option>
+                  </select>
+                  <select id="wdColsSelect" class="es-select-mini" title="Columns Layout">
+                    <option value="1">1 Column</option>
+                    <option value="2">2 Columns</option>
+                    <option value="3">3 Columns</option>
+                  </select>
+                </div>
+                <div class="ms-rib-row">
+                  <select id="wdWatermarkSelect" class="es-select-mini" title="Page Watermark">
+                    <option value="">Watermark: None</option>
+                    <option value="CONFIDENTIAL">CONFIDENTIAL</option>
+                    <option value="DRAFT">DRAFT</option>
+                    <option value="SAMPLE">SAMPLE</option>
+                  </select>
+                  <select id="wdPageBgSelect" class="es-select-mini" title="Page Paper Color">
+                    <option value="#ffffff">Paper: White</option>
+                    <option value="#fffbeb">Warm Ivory</option>
+                    <option value="#f0f9ff">Soft Ice</option>
+                    <option value="#f0fdf4">Mint Paper</option>
+                  </select>
+                  <button type="button" id="btnWdPageBorder" class="es-tool-btn es-tool-text" title="Toggle Page Border">Page Border</button>
+                  <button type="button" id="btnWdReadMode" class="es-tool-btn es-tool-text" title="Toggle Distraction-Free Read Mode">Read Mode</button>
+                  <button type="button" id="btnWdWordCountDlg" class="es-tool-btn es-tool-text">Word Count</button>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Page Setup</span>
+            </div>
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <button type="button" id="btnWdComment" class="es-tool-btn es-tool-text">+ Comment</button>
+                  <button type="button" id="btnWdTrackChanges" class="es-tool-btn es-tool-text" title="Highlight new edits">Track Changes</button>
+                </div>
+                <div class="ms-rib-row">
+                  <button type="button" id="btnWdAcceptAll" class="es-tool-btn es-tool-text" style="color:#059669;">Accept All</button>
+                  <button type="button" id="btnWdRejectAll" class="es-tool-btn es-tool-text" style="color:#dc2626;">Reject All</button>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Review &amp; Track</span>
+            </div>
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <button type="button" id="btnWdMailMerge" class="es-tool-btn es-tool-text">Mail Merge</button>
+                  <button type="button" id="btnWdExportHtml" class="es-tool-btn es-tool-text">.HTML</button>
+                </div>
+                <div class="ms-rib-row">
+                  <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnWdExportDocx').click()">.DOCX</button>
+                  <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnWdExportPdf').click()">PDF</button>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Mailings &amp; Export</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Workspace Body: A4 Paper Stage + Docked Side Assistant Pane -->
+        <div class="ms-workspace-body">
+          <div class="wd-stage-wrap">
+            <div id="wdBlockFloatBar" class="wd-float-bar" role="toolbar" aria-label="Selected Block Quick Actions"></div>
+            <div id="wdEditorPage" class="wd-page" contenteditable="true" spellcheck="true" aria-label="Word Document Canvas"></div>
+          </div>
+          <aside id="wdSidePane" class="ms-task-pane" aria-label="Word Quick Blocks">
+            <div class="ms-task-pane-head">
+              <span>Quick Insert Blocks</span>
+              <button type="button" id="btnCloseWdPane" class="es-btn es-btn-sm">Close</button>
+            </div>
+            <div id="wdSidePaneBody" class="ms-task-pane-body"></div>
+          </aside>
+        </div>
+
+        <!-- Word Bottom Status Bar (Exact MS Word Status Bar feel) -->
+        <div class="wd-statusbar">
+          <div class="wd-status-metrics">
+            <span>Pages: <strong id="wdPageCount">1</strong></span>
+            <span>Words: <strong id="wdWordCount">0</strong></span>
+            <span>Chars: <strong id="wdCharCount">0</strong></span>
+          </div>
+          <div class="wd-zoom-controls">
+            <span>Zoom:</span>
+            <select id="wdZoomSelect" class="es-select-mini" aria-label="Page Zoom">
+              <option value="80">80%</option>
+              <option value="90">90%</option>
+              <option value="100" selected>100%</option>
+              <option value="115">115%</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. FILE / BACKSTAGE HOME VIEW -->
+    <section id="view-dashboard" class="es-view">
+      <div class="es-dashboard-wrap">
+        <div class="ms-file-banner">
+          <div>
+            <h2>SOLMATES Docs (Word) — Home &amp; Recent Documents</h2>
+            <p>Start a blank document, open a .DOCX/.TXT file, or pick a ready MBA/Resume template.</p>
+          </div>
+          <div class="es-hero-actions">
+            <button type="button" id="btnDashNew" class="ms-top-btn ms-top-btn-solid"><i data-lucide="plus-circle" style="width:16px;height:16px;"></i> Blank Document</button>
+            <button type="button" id="btnDashUpload" class="ms-top-btn"><i data-lucide="upload-cloud" style="width:16px;height:16px;"></i> Open .DOCX / .TXT</button>
+            <button type="button" class="ms-top-btn" onclick="window.wdApp.switchView('editor')">Back to Document</button>
+          </div>
+        </div>
+
+        <div id="wdQuickStrip" class="ms-quick-strip"></div>
+
+        <div class="es-section-box">
+          <div class="es-section-header">
+            <h3>Recent Documents (Browser IndexedDB)</h3>
+            <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.switchView('editor')">Resume Editing</button>
+          </div>
+          <div class="es-notice-banner" id="wdStorageNotice"></div>
+          <div id="wdRecentDocsList" class="es-cards-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DOCUMENT ASSISTANT VIEW -->
+    <section id="view-assistant" class="es-view">
+      <div class="es-subpage">
+        <div class="es-subpage-header">
+          <div>
+            <h2>Word Document Assistant &amp; Block Generator</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--es-muted);">Search ready sections or generate tables, letterheads &amp; APA citations directly into your page.</p>
+          </div>
+          <div class="es-pill-tabs">
+            <button type="button" class="es-pill-tab active" data-atab="finder">Find Section by Task</button>
+            <button type="button" class="es-pill-tab" data-atab="generator">Block Generator</button>
+          </div>
+        </div>
+
+        <div id="wdSub-finder" class="wd-asub">
+          <div class="es-search-bar">
+            <input type="text" id="wdAssistantSearch" class="es-input" placeholder='Describe what you want to write (e.g. "resume", "SWOT table", "APA", "formal letter")...'>
+          </div>
+          <div id="wdAssistantGrid" class="es-cards-grid"></div>
+        </div>
+
+        <div id="wdSub-generator" class="wd-asub" style="display:none;">
+          <div id="wdGeneratorsList" class="es-cards-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TEMPLATES VIEW -->
+    <section id="view-templates" class="es-view">
+      <div class="es-subpage">
+        <div class="es-subpage-header">
+          <div>
+            <h2>Ready-Made Word &amp; 7–8 Page Work Packs (<span id="wdTplTotalCount">100</span>)</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--es-muted);">Live A4 page previews — open any 7–8 page MBA report, business plan, resume kit, legal pack, or letter and export as .DOCX / PDF.</p>
+          </div>
+        </div>
+        <div class="es-search-bar" style="margin-bottom:10px;">
+          <input type="text" id="wdTplSearch" class="es-input" placeholder='Search 100 Word templates (e.g. "resume", "offer letter", "MBA", "NDA", "case study")...'>
+        </div>
+        <div id="wdTplCats" class="es-pill-tabs" style="margin-bottom:14px;"></div>
+        <div id="wdTemplatesGrid" class="es-cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. LEARN WORD VIEW -->
+    <section id="view-learn" class="es-view">
+      <div class="es-subpage">
+        <div class="es-subpage-header">
+          <div>
+            <h2>Learn Document Writing Essentials</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--es-muted);">Structured practical lessons for students, MBA learners, and office professionals.</p>
+          </div>
+        </div>
+        <div id="wdLearnGrid" class="es-cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- 6. PRACTICE & QUIZ VIEW -->
+    <section id="view-quiz" class="es-view">
+      <div class="es-subpage">
+        <div class="es-subpage-header">
+          <div>
+            <h2>Word Practice &amp; Live Challenges</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--es-muted);">Check your Word skills locally with instant explanations and live document checks.</p>
+          </div>
+          <span class="es-pill es-pill-blue">Score: <strong id="wdQuizScore">0 / 6</strong></span>
+        </div>
+        <h3 style="margin:12px 0 8px;">Interactive Document Challenges</h3>
+        <div id="wdQuizChallenges" class="es-cards-grid" style="margin-bottom:18px;"></div>
+        <h3 style="margin:12px 0 8px;">Concept Quiz (MCQs)</h3>
+        <div id="wdQuizMcqs" class="es-cards-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="/tools/office/font-gallery.js?v=v963"></script>
+  <script src="/tools/office/shapes-gallery.js?v=v963"></script>
+  <script src="/tools/office/word/word-storage.js?v=v963"></script>
+  <script src="/tools/office/word/docx-bridge.js?v=v963"></script>
+  <script src="/tools/office/word/word-data.js?v=v963"></script>
+  <script src="/tools/office/word/word-app.js?v=v963"></script>
+</body>
+</html>

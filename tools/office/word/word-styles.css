@@ -1,0 +1,459 @@
+/* SOLMATES Word Studio Specific Styles (Extends Excel Studio shared theme) */
+
+.wd-hero {
+  background: linear-gradient(135deg, #1e3a8a, #1d4ed8 55%, #2563eb) !important;
+}
+
+.es-btn-word {
+  background: #2563eb;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+.es-btn-word:hover {
+  background: #1d4ed8;
+}
+
+/* Word Editor Layout */
+.wd-editor-shell {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  height: calc(100dvh - 68px);
+  max-height: calc(100dvh - 68px);
+  min-height: 360px;
+  overflow: hidden;
+  background: var(--es-bg);
+}
+
+.wd-stage-wrap {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #e2e8f0;
+}
+html.dark .wd-stage-wrap {
+  background: #0b1120;
+}
+
+.wd-page {
+  position: relative;
+  width: 100%;
+  max-width: 794px;
+  min-height: 920px;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 36px 48px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  outline: none;
+  font-family: 'Inter', 'Calibri', Arial, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.65;
+  transform-origin: top center;
+  transition: transform 0.15s ease;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+html.dark .wd-page {
+  background: #1e293b;
+  color: #f1f5f9;
+  border-color: #334155;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.wd-page h1 {
+  font-family: 'Outfit', 'Inter', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 12px;
+  color: #1e3a8a;
+  line-height: 1.25;
+}
+.wd-page h2 {
+  font-family: 'Outfit', 'Inter', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  margin: 18px 0 8px;
+  color: #1d4ed8;
+  border-bottom: 1.5px solid #dbeafe;
+  padding-bottom: 4px;
+}
+.wd-page h3 {
+  font-size: 15.5px;
+  font-weight: 700;
+  margin: 14px 0 6px;
+  color: #0f172a;
+}
+html.dark .wd-page h1 { color: #93c5fd; }
+html.dark .wd-page h2 { color: #60a5fa; border-bottom-color: #334155; }
+html.dark .wd-page h3 { color: #e2e8f0; }
+
+.wd-page p { margin: 0 0 10px; }
+.wd-page ul, .wd-page ol { margin: 0 0 12px; padding-left: 24px; }
+.wd-page li { margin-bottom: 4px; }
+.wd-page a { color: #2563eb; text-decoration: underline; }
+html.dark .wd-page a { color: #60a5fa; }
+.wd-page[data-watermark]::after {
+  content: attr(data-watermark);
+  position: fixed;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-32deg);
+  font-family: 'Outfit', sans-serif;
+  font-size: 64px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  color: rgba(15, 43, 70, 0.08);
+  pointer-events: none;
+  z-index: 2;
+  white-space: nowrap;
+}
+.wd-page.wd-page-bordered {
+  border: 4px double #0f2b46 !important;
+  box-shadow: inset 0 0 0 6px #ffffff, inset 0 0 0 7.5px #c0962d, 0 12px 32px rgba(15, 23, 42, 0.16) !important;
+}
+.wd-dropcap::first-letter {
+  float: left;
+  font-family: 'Georgia', serif;
+  font-size: 3.1em;
+  line-height: 0.85;
+  font-weight: 700;
+  color: #0f2b46;
+  padding-right: 8px;
+  padding-top: 4px;
+}
+.wd-fx-gradient {
+  background: linear-gradient(135deg, #0f2b46 0%, #1d4ed8 55%, #c0962d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  font-weight: 800;
+}
+.wd-fx-outline {
+  color: transparent !important;
+  -webkit-text-stroke: 1.4px #0f2b46;
+  font-weight: 800;
+}
+.wd-fx-glow {
+  color: #1d4ed8;
+  text-shadow: 0 0 10px rgba(29, 78, 216, 0.45), 0 0 2px rgba(29, 78, 216, 0.3);
+  font-weight: 700;
+}
+.wd-fx-shadow {
+  color: #0f2b46;
+  text-shadow: 2px 3px 0px #cbd5e1;
+  font-weight: 800;
+}
+.wd-fx-smallcaps {
+  font-variant: small-caps;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+.wd-fx-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: #dcfce7;
+  color: #166534;
+  font-weight: 700;
+}
+.wd-fx-codepill {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 1px 6px;
+  color: #0f172a;
+}
+body.wd-read-mode .ms-ribbon-deck,
+body.wd-read-mode .ms-rib-tabs,
+body.wd-read-mode #wdSidePane {
+  display: none !important;
+}
+body.wd-read-mode .wd-editor-shell {
+  height: calc(100dvh - 44px);
+}
+.wd-exit-read-btn {
+  position: fixed;
+  right: 18px;
+  bottom: 44px;
+  z-index: 1500;
+  display: none;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.25);
+}
+
+.wd-page blockquote, .wd-callout {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-left: 4px solid #2563eb;
+  background: #eff6ff;
+  border-radius: 0 8px 8px 0;
+  color: #1e3a8a;
+}
+html.dark .wd-page blockquote, html.dark .wd-callout {
+  background: rgba(37, 99, 235, 0.16);
+  color: #dbeafe;
+}
+
+.wd-page table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 13.5px;
+  table-layout: auto;
+}
+.wd-page th, .wd-page td {
+  border: 1px solid #cbd5e1;
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+  min-width: 50px;
+}
+.wd-page th {
+  background: #eff6ff;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+html.dark .wd-page th, html.dark .wd-page td {
+  border-color: #475569;
+}
+html.dark .wd-page th {
+  background: #0f172a;
+  color: #93c5fd;
+}
+
+.wd-page img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  margin: 8px 0;
+}
+
+.wd-page-break {
+  border: none;
+  border-top: 2px dashed #94a3b8;
+  margin: 22px 0;
+  position: relative;
+  text-align: center;
+}
+.wd-page-break::after {
+  content: '--- Page Break ---';
+  display: inline-block;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 99px;
+  transform: translateY(-10px);
+}
+html.dark .wd-page-break::after {
+  background: #0f172a;
+  color: #94a3b8;
+}
+
+.wd-stage-wrap {
+  position: relative;
+}
+
+/* Instant Context Floating Bar for Tables / Shapes / Callouts / Images / Breaks (Laptop + Phone Touch) */
+.wd-float-bar {
+  position: sticky;
+  top: 6px;
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 14px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28);
+  margin: 0 auto 10px;
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+}
+.wd-float-bar.show {
+  display: inline-flex;
+}
+.wd-float-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.wd-float-btn:hover { background: rgba(255, 255, 255, 0.28); }
+.wd-float-btn.del { background: #dc2626; }
+.wd-float-btn.del:hover { background: #b91c1c; }
+.wd-float-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  padding: 2px 7px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wd-float-color input[type="color"] {
+  width: 16px;
+  height: 16px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* TOC, Footnotes, Equations, Track Changes & Comments */
+.wd-toc-box {
+  border: 1px solid #bfdbfe;
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 12px 0;
+}
+html.dark .wd-toc-box {
+  background: #0f172a;
+  border-color: #334155;
+}
+.wd-toc-box ul { margin: 6px 0 0; padding-left: 18px; }
+.wd-footnotes-box {
+  margin-top: 28px;
+  padding-top: 10px;
+  border-top: 1.5px solid #94a3b8;
+  font-size: 12.5px;
+  color: #475569;
+}
+.wd-equation {
+  display: block;
+  margin: 10px 0;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-family: 'Cambria Math', 'Georgia', serif;
+  font-size: 15.5px;
+  text-align: center;
+}
+html.dark .wd-equation { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+.wd-comment-mark {
+  background: #fef9c3;
+  border-bottom: 2px solid #eab308;
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: #713f12;
+  font-size: 12px;
+}
+.wd-track-ins {
+  background: #dcfce7;
+  border-bottom: 2px solid #16a34a;
+  color: #166534;
+  text-decoration: none;
+}
+.wd-track-del {
+  background: #fee2e2;
+  color: #b91c1c;
+  text-decoration: line-through;
+}
+
+/* Status Bar */
+.wd-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 14px;
+  background: var(--es-surface);
+  border-top: 1px solid var(--es-border);
+  font-size: 12px;
+  color: var(--es-muted);
+  flex-wrap: wrap;
+}
+.wd-status-metrics {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.wd-status-metrics strong {
+  color: var(--es-text);
+}
+.wd-zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Mobile polish */
+@media (max-width: 768px) {
+  .wd-editor-shell {
+    height: calc(100dvh - 118px);
+  }
+  .wd-stage-wrap {
+    padding: 12px 8px 28px;
+  }
+  .wd-page {
+    padding: 20px 16px;
+    min-height: 540px;
+    font-size: 14px;
+  }
+  .wd-page h1 { font-size: 21px; }
+  .wd-page h2 { font-size: 17px; }
+  .wd-statusbar {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+}
+
+/* Print / PDF Export */
+@media print {
+  .es-topbar, .es-nav-tabs, .es-ribbon, #wdChallengeBanner, .wd-statusbar, .es-toast, .es-modal-backdrop, #view-dashboard, #view-assistant, #view-templates, #view-learn, #view-quiz {
+    display: none !important;
+  }
+  body, .es-main, #view-editor, .wd-editor-shell, .wd-stage-wrap {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .wd-page {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    min-height: auto !important;
+    padding: 12mm 14mm !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+    transform: none !important;
+  }
+  .wd-page-break {
+    page-break-after: always;
+    break-after: page;
+    border: none !important;
+    margin: 0 !important;
+  }
+  .wd-page-break::after {
+    display: none !important;
+  }
+}

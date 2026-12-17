@@ -463,6 +463,10 @@
     #grid-pdf .tool-card:hover .tool-icon { background: linear-gradient(135deg, #f43f5e, #be123c); }
     #grid-pdf .tool-card h2::after { background: linear-gradient(90deg, #be123c, #f43f5e); }
 
+    #grid-office .tool-icon { background: linear-gradient(135deg, #1d4ed8, #0f766e); }
+    #grid-office .tool-card:hover .tool-icon { background: linear-gradient(135deg, #0f766e, #1d4ed8); }
+    #grid-office .tool-card h2::after { background: linear-gradient(90deg, #1d4ed8, #0f766e); }
+
     .tool-card h2 {
       font-size: 22px;
       margin-bottom: 15px;
@@ -820,6 +824,10 @@
     #grid-pdf .tool-card:hover .tool-icon { background: linear-gradient(135deg, #f43f5e, #be123c); }
     #grid-pdf .tool-card h2::after { background: linear-gradient(90deg, #be123c, #f43f5e); }
 
+    #grid-office .tool-icon { background: linear-gradient(135deg, #1d4ed8, #0f766e); }
+    #grid-office .tool-card:hover .tool-icon { background: linear-gradient(135deg, #0f766e, #1d4ed8); }
+    #grid-office .tool-card h2::after { background: linear-gradient(90deg, #1d4ed8, #0f766e); }
+
     .tool-card h2 { font-size: 17px; margin-bottom: 10px; }
       .tool-card p { font-size: 13px; margin-bottom: 14px; }
       .tool-cta { padding: 8px 16px; font-size: 13px; }
@@ -1106,6 +1114,11 @@
           <div class="category-icon"><i class="fas fa-file-pdf"></i></div>
           <h2>PDF Tools Suite</h2>
           <p>Merge, Split, Compress, Protect, Watermark</p>
+        </div>
+        <div class="category-card" onclick="openCategory('office')">
+          <div class="category-icon"><i class="fas fa-desktop"></i></div>
+          <h2>SOLMATES Office Suite</h2>
+          <p>SOLMATES Sheets, Docs &amp; Slides Workspace</p>
         </div>
         <div class="category-card" onclick="openCategory('business')">
           <div class="category-icon"><i class="fas fa-chart-pie"></i></div>
@@ -1400,6 +1413,9 @@
       <!-- PDF Tools Sub-Grid -->
       <div class="tools-grid sub-grid" id="grid-pdf"></div>
 
+      <!-- Office Suite Sub-Grid -->
+      <div class="tools-grid sub-grid" id="grid-office"></div>
+
     </div>
   </div>
 
@@ -1481,12 +1497,13 @@
       'job': { title: '<i class="fas fa-briefcase"></i> Job & Professional Tools', desc: 'Resume Builder, Job Search, Interview Prep, Email Gen' },
       'academic': { title: '<i class="fas fa-graduation-cap"></i> Academic & Productivity', desc: 'Calculator, Cover Page, Study Planner, Converters' },
       'business': { title: '<i class="fas fa-chart-pie"></i> Business & Finance Tools', desc: 'SWOT Maker, Business Case, Ratio Calc, Break-even' },
-      'pdf': { title: '<i class="fas fa-file-pdf"></i> PDF Tools Suite', desc: 'Process, convert, and secure your documents in the browser.' }
+      'pdf': { title: '<i class="fas fa-file-pdf"></i> PDF Tools Suite', desc: 'Process, convert, and secure your documents in the browser.' },
+      'office': { title: '<i class="fas fa-desktop"></i> SOLMATES Office Suite', desc: 'Complete Microsoft-grade Word, Excel & PowerPoint workspace 100% client-side in your browser.' }
     };
 
     function checkHash() {
       const hash = window.location.hash.substring(1);
-      if (['job', 'academic', 'business', 'pdf'].includes(hash)) {
+      if (['job', 'academic', 'business', 'pdf', 'office'].includes(hash)) {
         openCategory(hash, false);
       } else {
         showCategories();
@@ -1570,6 +1587,24 @@
           <h2>${tool.title}</h2>
           <p>${tool.desc}</p>
           <a href="/tools/pdf-tools/${tool.id}" class="tool-cta"><i class="fas fa-external-link-alt"></i> Open Tool</a>
+        </div>
+        `;
+    });
+
+    const officeTools = [
+        { id: "sheets", title: "SOLMATES Sheets", icon: "fa-file-excel", desc: "Complete Microsoft Excel-grade spreadsheet workspace with 120+ formulas, Formula Finder, 100 templates, PivotTable, Goal Seek, charts & .XLSX import/export." },
+        { id: "docs", title: "SOLMATES Docs", icon: "fa-file-word", desc: "Full Microsoft Word-grade A4 document studio with TOC, Footnotes, Equations, Track Changes, Comments, 100 templates, quiz & .DOCX/PDF export." },
+        { id: "slides", title: "SOLMATES Slides", icon: "fa-file-powerpoint", desc: "Interactive 16:9 presentation studio with drag-and-drop shapes, tables, SmartArt, animations, 100 multi-slide templates, Presenter Mode & .PPTX export." }
+    ];
+
+    const officeGrid = document.getElementById('grid-office');
+    officeTools.forEach(tool => {
+        officeGrid.innerHTML += `
+        <div class="tool-card">
+          <div class="tool-icon"><i class="fas ${tool.icon}"></i></div>
+          <h2>${tool.title}</h2>
+          <p>${tool.desc}</p>
+          <a href="/tools/office/${tool.id}" class="tool-cta"><i class="fas fa-external-link-alt"></i> Open Tool</a>
         </div>
         `;
     });

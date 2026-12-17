@@ -1,0 +1,968 @@
+/* SOLMATES Workspace Suite - Original SOLMATES Shell Stylesheet
+   Shared across SOLMATES Docs, Sheets, Slides, Notes, Forms, Canvas & Planner */
+
+:root {
+  --ms-accent: #0f766e;
+  --ms-accent-hover: #115e59;
+  --ms-accent-soft: rgba(15, 118, 110, 0.12);
+  --ms-ribbon-bg: #f8fafc;
+}
+
+body.ms-app-word {
+  --ms-accent: #1d4ed8;
+  --ms-accent-hover: #1e40af;
+  --ms-accent-soft: rgba(29, 78, 216, 0.11);
+}
+
+body.ms-app-excel {
+  --ms-accent: #059669;
+  --ms-accent-hover: #047857;
+  --ms-accent-soft: rgba(5, 150, 105, 0.11);
+}
+
+body.ms-app-ppt {
+  --ms-accent: #d97706;
+  --ms-accent-hover: #b45309;
+  --ms-accent-soft: rgba(217, 119, 6, 0.12);
+}
+
+body.ms-app-notes {
+  --ms-accent: #7c3aed;
+  --ms-accent-hover: #6d28d9;
+  --ms-accent-soft: rgba(124, 58, 237, 0.12);
+}
+
+body.ms-app-forms {
+  --ms-accent: #0891b2;
+  --ms-accent-hover: #0e7490;
+  --ms-accent-soft: rgba(8, 145, 178, 0.12);
+}
+
+body.ms-app-canvas {
+  --ms-accent: #db2777;
+  --ms-accent-hover: #be185d;
+  --ms-accent-soft: rgba(219, 39, 119, 0.12);
+}
+
+body.ms-app-planner {
+  --ms-accent: #0284c7;
+  --ms-accent-hover: #0369a1;
+  --ms-accent-soft: rgba(2, 132, 199, 0.12);
+}
+
+html.dark {
+  --ms-ribbon-bg: #162032;
+}
+
+/* 1. Original SOLMATES Workspace Header Bar */
+.ms-topbar {
+  background: linear-gradient(135deg, #0f2b46 0%, #163a5c 100%);
+  border-bottom: 2px solid #c0962d;
+  color: #ffffff;
+  padding: 4px 12px;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 220;
+  box-shadow: 0 2px 8px rgba(15, 43, 70, 0.16);
+}
+
+.ms-wb-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ms-app-glyph {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 99px;
+  background: var(--ms-accent);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-family: 'Outfit', 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 0.3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.ms-topbar .es-wb-name-input {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  width: 210px;
+  min-width: 100px;
+  max-width: 45vw;
+}
+.ms-topbar .es-wb-name-input:focus {
+  background: rgba(255, 255, 255, 0.24);
+  outline: none;
+  border-color: #ffffff;
+}
+.ms-topbar .es-wb-name-input::placeholder {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.ms-topbar .es-save-badge {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.ms-topbar .es-save-badge.unsaved {
+  background: rgba(251, 191, 36, 0.92);
+  color: #111827;
+}
+
+.ms-topbar .es-wb-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ms-topbar .es-wb-controls::-webkit-scrollbar { display: none; }
+
+.ms-top-btn {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background 0.12s ease;
+}
+.ms-top-btn:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+.ms-top-btn-solid {
+  background: #ffffff;
+  color: var(--ms-accent);
+  border-color: #ffffff;
+}
+.ms-top-btn-solid:hover {
+  background: #f8fafc;
+}
+
+/* 2. Authentic MS Office Ribbon Tabs Row */
+.ms-rib-tabs {
+  background: var(--es-surface);
+  border-bottom: 1px solid var(--es-border);
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-height: 30px;
+}
+.ms-rib-tabs::-webkit-scrollbar { display: none; }
+
+.ms-rib-file {
+  background: var(--ms-accent);
+  color: #ffffff;
+  border: none;
+  padding: 4px 12px;
+  margin: 3px 6px 3px 0;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.ms-rib-file:hover, .ms-rib-file.active {
+  background: var(--ms-accent-hover);
+}
+
+.ms-rib-tab {
+  border: none;
+  background: transparent;
+  color: var(--es-muted);
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  border-bottom: 2.5px solid transparent;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+}
+.ms-rib-tab:hover {
+  color: var(--es-text);
+  background: var(--es-surface-2);
+}
+.ms-rib-tab.active {
+  color: var(--ms-accent);
+  border-bottom-color: var(--ms-accent);
+  font-weight: 700;
+}
+
+.ms-rib-spacer {
+  flex: 1;
+  min-width: 8px;
+}
+
+.ms-rib-collapse-btn {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: var(--es-muted);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  border-radius: 5px;
+}
+.ms-rib-collapse-btn:hover {
+  background: var(--es-surface-2);
+  color: var(--es-text);
+}
+body.ms-ribbon-collapsed .ms-ribbon-deck {
+  display: none !important;
+}
+
+/* 3. Grouped Office Command Ribbon — Single Horizontal Strip */
+.ms-ribbon-deck {
+  background: var(--ms-ribbon-bg);
+  border-bottom: 1px solid var(--es-border);
+  padding: 4px 10px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  flex-shrink: 0;
+}
+
+.ms-rib-panel {
+  display: none;
+  align-items: stretch;
+  gap: 5px;
+  flex-wrap: nowrap;
+  min-width: max-content;
+}
+.ms-rib-panel.active {
+  display: flex;
+}
+
+.ms-rib-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--es-surface);
+  border: 1px solid var(--es-border);
+  border-radius: 7px;
+  padding: 3px 6px 2px;
+  gap: 1px;
+  flex-shrink: 0;
+}
+.ms-rib-group-items {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: nowrap;
+}
+.ms-rib-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: center;
+}
+.ms-rib-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: nowrap;
+}
+.ms-rib-group-label {
+  font-size: 9px;
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--es-muted);
+  text-align: center;
+  letter-spacing: 0.2px;
+  user-select: none;
+}
+
+.ms-ribbon-deck .es-tool-btn {
+  height: 24px;
+  min-width: 24px;
+  padding: 0 5px;
+  font-size: 11px;
+}
+.ms-ribbon-deck .es-select-mini {
+  height: 24px;
+  font-size: 11px;
+}
+.ms-ribbon-deck .es-tool-text {
+  width: auto !important;
+  height: 24px !important;
+  padding: 0 7px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+
+.es-color-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 5px;
+  border: 1px solid var(--es-border);
+  background: var(--es-surface-2);
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--es-text);
+}
+.es-color-btn input[type="color"] {
+  width: 16px;
+  height: 16px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* 4. Backstage / Subpages / Drawers / Cards (Unified across Word, Excel, PPT) */
+.es-subpage {
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+}
+.es-subpage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  background: var(--es-surface);
+  border: 1px solid var(--es-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.es-subpage-header h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.es-pill-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.es-pill-tab {
+  padding: 7px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--es-border);
+  background: var(--es-surface-2);
+  color: var(--es-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.es-pill-tab.active {
+  background: var(--ms-accent);
+  color: #ffffff;
+  border-color: var(--ms-accent);
+}
+
+.es-search-bar {
+  margin-bottom: 14px;
+}
+.es-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--es-border-strong);
+  border-radius: 8px;
+  background: var(--es-surface);
+  color: var(--es-text);
+  font-size: 13.5px;
+  font-family: inherit;
+}
+.es-input:focus {
+  outline: none;
+  border-color: var(--ms-accent);
+}
+
+.es-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+.es-pill-green { background: rgba(16, 185, 129, 0.14); color: #059669; }
+.es-pill-blue { background: rgba(24, 90, 189, 0.14); color: #185abd; }
+.es-pill-amber { background: rgba(234, 88, 12, 0.14); color: #c43e1c; }
+html.dark .es-pill-green { color: #34d399; }
+html.dark .es-pill-blue { color: #93c5fd; }
+html.dark .es-pill-amber { color: #fdba74; }
+
+.es-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.es-card-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--es-text);
+}
+.es-card-meta {
+  font-size: 11.5px;
+  color: var(--es-muted);
+  margin-top: 2px;
+}
+.es-card-desc {
+  font-size: 12.5px;
+  color: var(--es-text);
+  margin: 0;
+  line-height: 1.5;
+}
+.es-card-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.es-notice-banner {
+  background: var(--ms-accent-soft);
+  border: 1px solid var(--es-border);
+  border-left: 4px solid var(--ms-accent);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--es-text);
+  margin-bottom: 12px;
+}
+
+.es-modal-header {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--es-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.es-modal-header h3 { margin: 0; font-size: 15.5px; }
+
+/* Backstage File Start Grid */
+.ms-file-banner {
+  background: var(--ms-accent);
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.ms-file-banner h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-family: 'Outfit', sans-serif;
+}
+.ms-file-banner p {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.92;
+}
+
+.ms-quick-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.ms-quick-tile {
+  background: var(--es-surface);
+  border: 1px solid var(--es-border);
+  border-radius: 10px;
+  padding: 14px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  transition: border-color 0.14s, transform 0.14s;
+  text-align: left;
+  color: var(--es-text);
+}
+.ms-quick-tile:hover {
+  border-color: var(--ms-accent);
+  transform: translateY(-1px);
+}
+.ms-quick-tile strong {
+  font-size: 13px;
+}
+.ms-quick-tile span {
+  font-size: 11.5px;
+  color: var(--es-muted);
+}
+
+/* Editor + Docked Right Task Pane Container */
+.ms-workspace-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.ms-task-pane {
+  width: 0;
+  overflow: hidden;
+  border-left: 0 solid var(--es-border);
+  background: var(--es-surface);
+  display: flex;
+  flex-direction: column;
+  transition: width 0.18s ease;
+  flex-shrink: 0;
+}
+.ms-task-pane.open {
+  width: 340px;
+  border-left-width: 1px;
+}
+.ms-task-pane-head {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--es-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ms-task-pane-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Mobile MS Office Shell */
+@media (max-width: 768px) {
+  .ms-topbar {
+    padding: 6px 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ms-wb-left {
+    width: 100%;
+  }
+  .ms-topbar .es-wb-name-input {
+    flex: 1;
+    width: auto;
+    max-width: none;
+  }
+  .ms-topbar .es-wb-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .ms-top-btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
+    flex: 1;
+    justify-content: center;
+  }
+  .ms-rib-tabs {
+    padding: 0 6px;
+    min-height: 32px;
+  }
+  .ms-rib-tab {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .ms-ribbon-deck {
+    padding: 4px 8px;
+  }
+  .ms-rib-group-label {
+    display: none;
+  }
+  .ms-rib-group {
+    padding: 3px 6px;
+  }
+  .ms-task-pane.open {
+    position: absolute;
+    inset: 0;
+    left: auto;
+    width: 100%;
+    z-index: 90;
+  }
+}
+
+@media (max-width: 420px) {
+  .ms-top-btn span {
+    display: none;
+  }
+}
+
+.es-no-gridlines td.grid-cell {
+  border-color: transparent !important;
+}
+
+/* Smooth 60fps scrolling for 100+ visual template galleries */
+#esTemplatesGrid .es-card,
+#wdTemplatesGrid .es-card,
+#ppTemplatesGrid .es-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 320px;
+}
+
+/* Excel Live Visual Sheet Preview inside Template Cards */
+.ms-xls-preview {
+  width: 100%;
+  border: 1px solid var(--es-border-strong);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 10px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.ms-xls-preview:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(16, 124, 65, 0.16);
+}
+.ms-xls-preview table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.ms-xls-preview th,
+.ms-xls-preview td {
+  border: 1px solid #e2e8f0;
+  padding: 3px 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.ms-xls-preview tr.ms-xls-colletters th {
+  background: #f1f5f9;
+  color: #64748b;
+  font-weight: 700;
+  text-align: center;
+  font-size: 9px;
+}
+.ms-xls-preview tr.ms-xls-hdr td {
+  font-weight: 700;
+  color: #ffffff;
+}
+.ms-xls-preview td.ms-xls-fx {
+  color: #059669;
+  font-family: 'Consolas', monospace;
+  font-weight: 600;
+}
+.ms-xls-sheetbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: #f1f5f9;
+  border-top: 1px solid #cbd5e1;
+  font-size: 9px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ms-xls-sheettab {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.ms-xls-sheettab.active {
+  background: #107c41;
+  border-color: #107c41;
+  color: #ffffff;
+}
+.wd-tpl-pagebadge {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  z-index: 3;
+  background: rgba(15, 43, 70, 0.86);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  pointer-events: none;
+}
+
+/* Word Live Visual A4 Mini-Page Preview inside Template Cards */
+.wd-tpl-preview {
+  width: 100%;
+  height: 158px;
+  border: 1px solid var(--es-border-strong);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 10px 12px;
+  cursor: pointer;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.wd-tpl-preview:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(24, 90, 189, 0.16);
+}
+.wd-tpl-preview-inner {
+  transform: scale(0.42);
+  transform-origin: top left;
+  width: 238%;
+  pointer-events: none;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.wd-tpl-preview-inner h1 { font-size: 20px; color: #185abd; margin: 0 0 6px; }
+.wd-tpl-preview-inner h2 { font-size: 15px; color: #1d4ed8; margin: 8px 0 4px; border-bottom: 1px solid #dbeafe; }
+.wd-tpl-preview-inner table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.wd-tpl-preview-inner th, .wd-tpl-preview-inner td { border: 1px solid #cbd5e1; padding: 3px 5px; font-size: 11px; }
+.wd-tpl-preview-inner th { background: #eff6ff; color: #1e3a8a; }
+.wd-tpl-preview-fade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 28px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.96));
+  pointer-events: none;
+}
+
+/* Learn & Quiz Visual Outer Previews (Shared across Sheets, Docs & Slides) */
+.sol-lq-preview {
+  width: 100%;
+  border: 1px solid var(--es-border-strong);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 3px 10px rgba(15, 43, 70, 0.08);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  cursor: pointer;
+}
+.sol-lq-preview:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(15, 43, 70, 0.15);
+}
+.sol-lq-winbar {
+  background: linear-gradient(135deg, #0f2b46 0%, #163a5c 100%);
+  border-bottom: 1.5px solid #c0962d;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.sol-lq-dots {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.sol-lq-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  font-style: normal;
+}
+.sol-lq-stage {
+  padding: 8px 10px;
+  font-size: 11px;
+  line-height: 1.4;
+  background: #f8fafc;
+}
+.sol-lq-fxbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-family: 'Consolas', monospace;
+  font-size: 10.5px;
+  color: #047857;
+  font-weight: 700;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sol-lq-grid {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  font-size: 10px;
+}
+.sol-lq-grid th, .sol-lq-grid td {
+  border: 1px solid #e2e8f0;
+  padding: 2px 6px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sol-lq-grid th {
+  background: #e2e8f0;
+  color: #475569;
+  font-weight: 700;
+  text-align: center;
+}
+.sol-chal-target {
+  background: #dcfce7 !important;
+  color: #166534 !important;
+  font-weight: 700;
+  outline: 1.5px solid #16a34a;
+}
+.sol-lq-docmini {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 7px 9px;
+  min-height: 76px;
+  display: grid;
+  gap: 4px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+.sol-lq-slidemini {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+.sol-quiz-bar-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--es-surface-2);
+  border: 1px solid var(--es-border);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.sol-quiz-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ms-accent), #c0962d);
+  border-radius: 99px;
+  transition: width 0.25s ease;
+}
+.sol-mcq-btn {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  white-space: normal !important;
+  padding: 7px 10px !important;
+}
+.sol-mcq-letter {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--es-surface-2);
+  border: 1px solid var(--es-border-strong);
+  color: var(--es-text);
+  font-weight: 700;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Live Visible MS Word Quick Styles Ribbon Gallery */
+.wd-styles-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--es-surface-2);
+  border: 1px solid var(--es-border);
+  border-radius: 6px;
+  padding: 2px 3px;
+  max-width: 310px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wd-styles-strip::-webkit-scrollbar { display: none; }
+.wd-style-tile {
+  border: 1px solid var(--es-border);
+  background: var(--es-surface);
+  color: var(--es-text);
+  border-radius: 4px;
+  padding: 1px 5px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 28px;
+  flex-shrink: 0;
+  transition: border-color 0.12s, background 0.12s;
+}
+.wd-style-tile:hover {
+  border-color: var(--ms-accent);
+  background: var(--ms-accent-soft);
+}
+.wd-style-sample {
+  font-size: 12px;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.wd-style-lbl {
+  font-size: 9px;
+  color: var(--es-muted);
+  white-space: nowrap;
+}
