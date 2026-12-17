@@ -191,9 +191,15 @@
         } else if (el.type === 'chart') {
           const labels = el.labels || ['Q1', 'Q2', 'Q3', 'Q4'];
           const values = (el.values || [24, 38, 31, 49]).map(Number);
+          const cTypeKey = String(el.chartType || 'column').toLowerCase();
+          const cType = cTypeKey === 'line' ? pptx.ChartType.line
+            : (cTypeKey === 'pie' ? pptx.ChartType.pie
+              : (cTypeKey === 'doughnut' ? pptx.ChartType.doughnut : pptx.ChartType.bar));
           try {
-            s.addChart(pptx.ChartType.bar, [{ name: el.title || 'Series 1', labels, values }], {
-              x, y, w, h, showTitle: true, title: el.title || 'Chart', showValue: true, chartColors: ['0F2B46']
+            s.addChart(cType, [{ name: el.title || 'Series 1', labels, values }], {
+              x, y, w, h, showTitle: true, title: el.title || 'Chart', showValue: true,
+              barDir: cTypeKey === 'bar' ? 'bar' : 'col',
+              chartColors: ['0F2B46', '1D4ED8', '059669', 'EA580C', '7C3AED']
             });
           } catch (_) {
             s.addTable([[el.title || 'Category', 'Value']].concat(labels.map((l, i) => [l, String(values[i] || 0)])), { x, y, w });

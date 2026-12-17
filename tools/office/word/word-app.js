@@ -1427,7 +1427,108 @@
       state.zoom = Number(e.target.value) || 100;
       const page = getEditorEl();
       if (page) page.style.transform = state.zoom === 100 ? 'none' : `scale(${state.zoom / 100})`;
+      const vz = document.getElementById('wdViewZoomSelect');
+      if (vz) vz.value = String(state.zoom);
     };
+    if (document.getElementById('wdViewZoomSelect')) {
+      document.getElementById('wdViewZoomSelect').onchange = (e) => {
+        const zs = document.getElementById('wdZoomSelect');
+        if (zs) { zs.value = e.target.value; zs.dispatchEvent(new Event('change')); }
+      };
+    }
+
+    // Design Themes (Live H1/H2/Table/Callout palette transform)
+    function applyWordTheme(primary, accent, soft) {
+      const ed = getEditorEl();
+      if (!ed) return;
+      ed.querySelectorAll('h1').forEach((h) => { h.style.color = primary; });
+      ed.querySelectorAll('h2').forEach((h) => { h.style.color = accent; h.style.borderBottomColor = soft; });
+      ed.querySelectorAll('th').forEach((th) => { th.style.background = soft; th.style.color = primary; });
+      ed.querySelectorAll('.wd-callout').forEach((c) => { c.style.borderLeftColor = accent; c.style.background = soft; });
+      onEditorInput();
+      toast('Applied document color theme.');
+    }
+    if (document.getElementById('btnWdThemeNavy')) document.getElementById('btnWdThemeNavy').onclick = () => applyWordTheme('#0f2b46', '#1d4ed8', '#eff6ff');
+    if (document.getElementById('btnWdThemeEmerald')) document.getElementById('btnWdThemeEmerald').onclick = () => applyWordTheme('#064e3b', '#059669', '#ecfdf5');
+    if (document.getElementById('btnWdThemeCrimson')) document.getElementById('btnWdThemeCrimson').onclick = () => applyWordTheme('#881337', '#be123c', '#fff1f2');
+    if (document.getElementById('btnWdThemeIndigo')) document.getElementById('btnWdThemeIndigo').onclick = () => applyWordTheme('#312e81', '#4f46e5', '#eef2ff');
+
+    if (document.getElementById('wdParaSpaceSelect')) {
+      document.getElementById('wdParaSpaceSelect').onchange = (e) => {
+        getEditorEl().querySelectorAll('p, li').forEach((p) => { p.style.marginBottom = e.target.value; });
+        onEditorInput();
+        toast('Updated paragraph spacing.');
+      };
+    }
+
+    if (document.getElementById('btnWdApaCite')) {
+      document.getElementById('btnWdApaCite').onclick = () => {
+        showModal('Insert APA 7th Reference', `<div style="display:grid;gap:8px;">
+          <input type="text" id="wdApaAuthor" class="es-input" placeholder="Author (e.g. Sharma, R.)" value="Sharma, R.">
+          <input type="text" id="wdApaYear" class="es-input" placeholder="Year (e.g. 2026)" value="2026">
+          <input type="text" id="wdApaTitle" class="es-input" placeholder="Book / Article Title" value="Digital Strategy & Productivity">
+          <input type="text" id="wdApaSource" class="es-input" placeholder="Publisher / Journal" value="Harvard Business Review">
+          <button type="button" class="es-btn es-btn-word" id="wdBtnAddApaNow">Insert Reference</button>
+        </div>`);
+        document.getElementById('wdBtnAddApaNow').onclick = () => {
+          const a = document.getElementById('wdApaAuthor').value.trim() || 'Author, A.';
+          const y = document.getElementById('wdApaYear').value.trim() || '2026';
+          const t = document.getElementById('wdApaTitle').value.trim() || 'Work Title';
+          const s = document.getElementById('wdApaSource').value.trim() || 'Journal';
+          closeModal();
+          insertHtmlAtCursor(`<p>${esc(a)} (${esc(y)}). <em>${esc(t)}</em>. ${esc(s)}.</p>`);
+          toast('Inserted APA 7th reference.');
+        };
+      };
+    }
+
+    if (document.getElementById('wdRulerMarginRange')) {
+      document.getElementById('wdRulerMarginRange').oninput = (e) => {
+        const px = Number(e.target.value) || 48;
+        getEditorEl().style.padding = `${Math.max(20, Math.round(px * 0.75))}px ${px}px`;
+      };
+    }
+    if (document.getElementById('btnWdToggleRuler')) {
+      document.getElementById('btnWdToggleRuler').onclick = (e) => {
+        const r = document.getElementById('wdRulerBar');
+        if (!r) return;
+        const show = r.style.display === 'none';
+        r.style.display = show ? 'flex' : 'none';
+        e.currentTarget.classList.toggle('active', show);
+      };
+    }
+    if (document.getElementById('btnWdViewPrint') && document.getElementById('btnWdViewWeb')) {
+      document.getElementById('btnWdViewPrint').onclick = () => {
+        getEditorEl().classList.remove('wd-web-layout');
+        document.getElementById('btnWdViewPrint').classList.add('active');
+        document.getElementById('btnWdViewWeb').classList.remove('active');
+      };
+      document.getElementById('btnWdViewWeb').onclick = () => {
+        getEditorEl().classList.add('wd-web-layout');
+        document.getElementById('btnWdViewWeb').classList.add('active');
+        document.getElementById('btnWdViewPrint').classList.remove('active');
+      };
+    }
+    if (document.getElementById('btnWdOutlinePane')) {
+      document.getElementById('btnWdOutlinePane').onclick = () => {
+        const sidePane = document.getElementById('wdSidePane');
+        const body = document.getElementById('wdSidePaneBody');
+        const titleEl = sidePane?.querySelector('.ms-task-pane-head span');
+        if (!sidePane || !body) return;
+        if (titleEl) titleEl.textContent = 'Navigation Outline';
+        const headings = Array.from(getEditorEl().querySelectorAll('h1, h2, h3'));
+        body.innerHTML = headings.length
+          ? headings.map((h, i) => `<button type="button" class="es-btn es-btn-sm" style="justify-content:flex-start;text-align:left;padding-left:${h.tagName === 'H1' ? 8 : (h.tagName === 'H2' ? 18 : 28)}px;" data-hdjump="${i}">${esc(h.innerText.trim() || 'Heading')}</button>`).join('')
+          : '<p style="font-size:12px;color:var(--es-muted);">Add Heading 1/2/3 inside your document to jump quickly here.</p>';
+        body.querySelectorAll('[data-hdjump]').forEach((b) => {
+          b.onclick = () => {
+            const target = headings[Number(b.dataset.hdjump)];
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          };
+        });
+        sidePane.classList.add('open');
+      };
+    }
 
     const searchInput = document.getElementById('wdAssistantSearch');
     if (searchInput) searchInput.addEventListener('input', () => renderAssistantFinder(searchInput.value));
@@ -1437,6 +1538,8 @@
     const sidePane = document.getElementById('wdSidePane');
     if (paneBtn && sidePane) {
       paneBtn.onclick = () => {
+        const titleEl = sidePane.querySelector('.ms-task-pane-head span');
+        if (titleEl) titleEl.textContent = 'Quick Insert Blocks';
         renderSidePane('');
         sidePane.classList.toggle('open');
       };

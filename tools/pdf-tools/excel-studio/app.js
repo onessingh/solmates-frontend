@@ -162,11 +162,25 @@
     const numFmtEl = document.getElementById('esNumFormat');
     if (numFmtEl) numFmtEl.value = fmt;
 
+    const protectBtn = document.getElementById('btnProtectSheet');
+    if (protectBtn) {
+      const isProt = Boolean(controller.activeSheet && controller.activeSheet.protected);
+      protectBtn.classList.toggle('active', isProt);
+      protectBtn.textContent = isProt ? '🔒 Unprotect Sheet' : 'Protect Sheet';
+    }
+
     renderSheetTabs();
     // Auto-refresh active live chart if open
     if (activeChartConfig && document.getElementById('esSideDrawer')?.classList.contains('open') && document.getElementById('esChartCanvas')) {
       try {
         ChartsMgr.renderChart(document.getElementById('esChartCanvas'), activeChartConfig, (si, r, c) => controller.getEvaluatedValue(si, r, c), document.documentElement.classList.contains('dark'));
+      } catch (_) {}
+    }
+    const floatBox = document.getElementById('esFloatChartBox');
+    const floatCanvas = document.getElementById('esFloatChartCanvas');
+    if (floatBox && floatBox.classList.contains('open') && floatCanvas && activeChartConfig) {
+      try {
+        ChartsMgr.renderChart(floatCanvas, activeChartConfig, (si, r, c) => controller.getEvaluatedValue(si, r, c), document.documentElement.classList.contains('dark'));
       } catch (_) {}
     }
   }
@@ -1109,6 +1123,7 @@
             <option value="between">Between (Min and Max)</option>
             <option value="contains">Text Contains</option>
             <option value="duplicates">Highlight Duplicate Values</option>
+            <option value="databar">Data Bars (Visual Bar Fill)</option>
           </select>
         </label>
         <div style="display:flex; gap:8px;">
@@ -1117,9 +1132,10 @@
         </div>
         <label style="font-size:12.5px; font-weight:600;">Highlight Style
           <select id="cfStylePreset" class="es-select-mini" style="width:100%; height:34px; margin-top:4px;">
-            <option value="green">Green Fill (Success / Pass)</option>
-            <option value="red">Red Fill (Alert / Low / Duplicate)</option>
-            <option value="amber">Amber Fill (Warning)</option>
+            <option value="green">Green Fill / Bar</option>
+            <option value="red">Red Fill / Alert</option>
+            <option value="amber">Amber Fill / Warning</option>
+            <option value="blue">Blue Data Bar</option>
           </select>
         </label>
         <div style="display:flex; gap:8px;">
@@ -1129,14 +1145,21 @@
       </div>
     `);
     document.getElementById('cfType').onchange = (e) => {
-      document.getElementById('cfV2').style.display = e.target.value === 'between' ? 'block' : 'none';
-      document.getElementById('cfV1').style.display = e.target.value === 'duplicates' ? 'none' : 'block';
+      const val = e.target.value;
+      document.getElementById('cfV2').style.display = val === 'between' ? 'block' : 'none';
+      document.getElementById('cfV1').style.display = (val === 'duplicates' || val === 'databar') ? 'none' : 'block';
     };
     document.getElementById('btnAddCf').onclick = () => {
+      const cfType = document.getElementById('cfType').value;
       const preset = document.getElementById('cfStylePreset').value;
-      const colors = preset === 'green' ? { bg: '#dcfce7', color: '#166534' } : (preset === 'amber' ? { bg: '#fef3c7', color: '#92400e' } : { bg: '#fee2e2', color: '#991b1b' });
+      let colors;
+      if (cfType === 'databar') {
+        colors = preset === 'blue' ? { bg: 'rgba(37,99,235,0.28)', color: '' } : (preset === 'amber' ? { bg: 'rgba(245,158,11,0.32)', color: '' } : { bg: 'rgba(16,185,129,0.28)', color: '' });
+      } else {
+        colors = preset === 'green' ? { bg: '#dcfce7', color: '#166534' } : (preset === 'amber' ? { bg: '#fef3c7', color: '#92400e' } : (preset === 'blue' ? { bg: '#dbeafe', color: '#1e40af' } : { bg: '#fee2e2', color: '#991b1b' }));
+      }
       controller.addConditionalRule({
-        type: document.getElementById('cfType').value,
+        type: cfType,
         v1: document.getElementById('cfV1').value,
         v2: document.getElementById('cfV2').value,
         bg: colors.bg,
@@ -1150,6 +1173,158 @@
       closeModal();
       showToast('Conditional rules cleared.');
     };
+  }
+
+  function openFormatCellsModal() {
+    const sel = controller.getNormSel();
+    const k = `${sel.activeR}:${sel.activeC}`;
+    const st = controller.activeSheet.styles[k] || {};
+    const fmt = controller.activeSheet.formats[k] || 'general';
+    showModal(`Format Cells (${controller.getSelectionRefStr()}) — Ctrl+1`, `
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <label style="font-size:12px; font-weight:600;">Number Category
+          <select id="fcNumFmt" class="es-select-mini" style="width:100%; height:34px; margin-top:4px;">
+            <option value="general" ${fmt==='general'?'selected':''}>General</option>
+            <option value="number" ${fmt==='number'?'selected':''}>Number (0.00)</option>
+            <option value="inr" ${fmt==='inr'?'selected':''}>Currency (₹)</option>
+            <option value="accounting" ${fmt==='accounting'?'selected':''}>Accounting (₹)</option>
+            <option value="usd" ${fmt==='usd'?'selected':''}>Currency ($)</option>
+            <option value="percent" ${fmt==='percent'?'selected':''}>Percentage (%)</option>
+            <option value="date" ${fmt==='date'?'selected':''}>Date (DD-MMM-YYYY)</option>
+            <option value="time" ${fmt==='time'?'selected':''}>Time (HH:MM)</option>
+            <option value="text" ${fmt==='text'?'selected':''}>Text (@)</option>
+          </select>
+        </label>
+        <label style="font-size:12px; font-weight:600;">Decimal Places (0–6)
+          <input id="fcDecimals" type="number" min="0" max="6" class="es-search-input" style="padding:7px; margin-top:4px;" value="${typeof st.decimals === 'number' ? st.decimals : 2}">
+        </label>
+        <label style="font-size:12px; font-weight:600;">Horizontal Alignment
+          <select id="fcAlignH" class="es-select-mini" style="width:100%; height:34px; margin-top:4px;">
+            <option value="">Auto</option>
+            <option value="left" ${st.align==='left'?'selected':''}>Left</option>
+            <option value="center" ${st.align==='center'?'selected':''}>Center</option>
+            <option value="right" ${st.align==='right'?'selected':''}>Right</option>
+          </select>
+        </label>
+        <label style="font-size:12px; font-weight:600;">Vertical Alignment
+          <select id="fcAlignV" class="es-select-mini" style="width:100%; height:34px; margin-top:4px;">
+            <option value="middle" ${st.vAlign==='middle'?'selected':''}>Middle</option>
+            <option value="top" ${st.vAlign==='top'?'selected':''}>Top</option>
+            <option value="bottom" ${st.vAlign==='bottom'?'selected':''}>Bottom</option>
+          </select>
+        </label>
+        <label style="font-size:12px; font-weight:600;">Borders
+          <select id="fcBorder" class="es-select-mini" style="width:100%; height:34px; margin-top:4px;">
+            <option value="">Keep Current</option>
+            <option value="all" ${st.border==='all'?'selected':''}>All Borders</option>
+            <option value="outer" ${st.border==='outer'?'selected':''}>Outer Border</option>
+            <option value="thick-box" ${st.border==='thick-box'?'selected':''}>Thick Box Border</option>
+            <option value="top" ${st.border==='top'?'selected':''}>Top Border</option>
+            <option value="bottom" ${st.border==='bottom'?'selected':''}>Bottom Border</option>
+            <option value="thick-bottom" ${st.border==='thick-bottom'?'selected':''}>Double Bottom</option>
+            <option value="none">No Borders</option>
+          </select>
+        </label>
+        <label style="font-size:12px; font-weight:600; display:flex; align-items:center; gap:6px; margin-top:20px;">
+          <input type="checkbox" id="fcWrap" ${st.wrap ? 'checked' : ''}> Wrap Text inside Cell
+        </label>
+      </div>
+      <div style="margin-top:14px; display:flex; gap:8px; justify-content:flex-end;">
+        <button class="es-btn" onclick="document.getElementById('esModalClose').click()">Cancel</button>
+        <button class="es-btn es-btn-green" id="btnApplyFc">Apply Formatting</button>
+      </div>
+    `);
+    document.getElementById('btnApplyFc').onclick = () => {
+      const fmtVal = document.getElementById('fcNumFmt').value;
+      controller.applyNumberFormat(fmtVal);
+      const patch = {
+        decimals: Math.max(0, Math.min(6, parseInt(document.getElementById('fcDecimals').value, 10) || 0)),
+        vAlign: document.getElementById('fcAlignV').value,
+        wrap: document.getElementById('fcWrap').checked
+      };
+      const ah = document.getElementById('fcAlignH').value;
+      if (ah) patch.align = ah;
+      const bd = document.getElementById('fcBorder').value;
+      if (bd) patch.border = bd === 'none' ? '' : bd;
+      controller.applyStyle(patch);
+      closeModal();
+      showToast('Cell formatting updated.');
+    };
+  }
+
+  function openPasteSpecialModal() {
+    if (!controller.clipboard) {
+      showToast('Copy a cell or range first (Ctrl+C), then use Paste Special.', true);
+      return;
+    }
+    showModal('Paste Special', `
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="es-btn" data-ps="all">Paste All</button>
+        <button class="es-btn es-btn-green" data-ps="values">Values Only (123)</button>
+        <button class="es-btn" data-ps="formulas">Formulas Only (fx)</button>
+        <button class="es-btn" data-ps="formats">Formats Only (Brush)</button>
+        <button class="es-btn" data-ps="transpose" style="grid-column:1 / -1;">Transpose (Swap Rows &amp; Columns)</button>
+      </div>
+    `);
+    document.getElementById('esModalBody').querySelectorAll('[data-ps]').forEach((b) => {
+      b.onclick = () => {
+        controller.pasteSpecial(b.dataset.ps);
+        closeModal();
+      };
+    });
+  }
+
+  function openCellCommentModal() {
+    const sel = controller.getNormSel();
+    const k = `${sel.activeR}:${sel.activeC}`;
+    const existing = (controller.activeSheet.comments && controller.activeSheet.comments[k]) || '';
+    showModal(`Cell Note (${G.addrToStr(sel.activeR, sel.activeC)}) — Shift+F2`, `
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <textarea id="esCommentTxt" class="es-search-input" rows="4" style="padding:10px; font-size:13px;" placeholder="Write a cell note or audit comment...">${esc(existing)}</textarea>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="es-btn es-btn-danger" id="btnSaveCommentClear">Delete Note</button>
+          <button class="es-btn es-btn-green" id="btnSaveCommentOk">Save Note</button>
+        </div>
+      </div>
+    `);
+    document.getElementById('btnSaveCommentOk').onclick = () => {
+      controller.setCellComment(sel.activeR, sel.activeC, document.getElementById('esCommentTxt').value);
+      closeModal();
+      showToast('Cell note saved.');
+    };
+    document.getElementById('btnSaveCommentClear').onclick = () => {
+      controller.setCellComment(sel.activeR, sel.activeC, '');
+      closeModal();
+      showToast('Cell note deleted.');
+    };
+  }
+
+  function toggleFloatingSheetChart(forceOpen) {
+    const box = document.getElementById('esFloatChartBox');
+    const canvas = document.getElementById('esFloatChartCanvas');
+    if (!box || !canvas) return;
+    const willOpen = typeof forceOpen === 'boolean' ? forceOpen : !box.classList.contains('open');
+    if (!willOpen) {
+      box.classList.remove('open');
+      return;
+    }
+    const selRef = controller.getSelectionRefStr();
+    const defRange = selRef.includes(':') ? selRef : 'A1:B6';
+    const typeSel = document.getElementById('esFloatChartType');
+    activeChartConfig = Object.assign({}, activeChartConfig || {}, {
+      type: (typeSel && typeSel.value) || 'column',
+      range: (activeChartConfig && activeChartConfig.range && !selRef.includes(':')) ? activeChartConfig.range : defRange,
+      sheetIndex: controller.workbook.activeSheetIndex,
+      title: (activeChartConfig && activeChartConfig.title) || 'Sheet Live Chart',
+      showLegend: true
+    });
+    box.classList.add('open');
+    try {
+      ChartsMgr.renderChart(canvas, activeChartConfig, (si, r, c) => controller.getEvaluatedValue(si, r, c), document.documentElement.classList.contains('dark'));
+      controller.workbook.charts = [activeChartConfig];
+    } catch (err) {
+      showToast(err.message, true);
+    }
   }
 
   function openTextToColsModal() {
@@ -1389,6 +1564,8 @@
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'x') { e.preventDefault(); controller.copySelection(true); }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') { e.preventDefault(); controller.pasteSelection(); }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); openFindReplaceModal(); }
+      else if ((e.ctrlKey || e.metaKey) && e.key === '1') { e.preventDefault(); openFormatCellsModal(); }
+      else if (e.key === 'F2' && e.shiftKey) { e.preventDefault(); openCellCommentModal(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); controller.moveSelection(-1, 0, e.shiftKey); }
       else if (e.key === 'ArrowDown') { e.preventDefault(); controller.moveSelection(1, 0, e.shiftKey); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); controller.moveSelection(0, -1, e.shiftKey); }
@@ -1460,6 +1637,78 @@
     document.getElementById('btnCut').onclick = () => controller.copySelection(true);
     document.getElementById('btnCopy').onclick = () => controller.copySelection(false);
     document.getElementById('btnPaste').onclick = () => controller.pasteSelection();
+    document.getElementById('btnPasteSpecial').onclick = openPasteSpecialModal;
+    document.getElementById('btnFormatCellsModal').onclick = openFormatCellsModal;
+    document.getElementById('btnPinChartToSheet').onclick = () => toggleFloatingSheetChart();
+    document.getElementById('btnFloatChartClose').onclick = () => toggleFloatingSheetChart(false);
+    document.getElementById('esFloatChartType').onchange = (e) => {
+      if (activeChartConfig) {
+        activeChartConfig.type = e.target.value;
+        toggleFloatingSheetChart(true);
+      }
+    };
+    const floatBoxEl = document.getElementById('esFloatChartBox');
+    const floatHdrEl = document.getElementById('esFloatChartHdr');
+    if (floatBoxEl && floatHdrEl) {
+      let fcDrag = null;
+      floatHdrEl.addEventListener('mousedown', (ev) => {
+        if (ev.target.closest('select,button')) return;
+        const rect = floatBoxEl.getBoundingClientRect();
+        const pRect = floatBoxEl.parentElement.getBoundingClientRect();
+        fcDrag = { sx: ev.clientX, sy: ev.clientY, left: rect.left - pRect.left, top: rect.top - pRect.top };
+        const onMove = (mv) => {
+          if (!fcDrag) return;
+          floatBoxEl.style.right = 'auto';
+          floatBoxEl.style.bottom = 'auto';
+          floatBoxEl.style.left = Math.max(4, fcDrag.left + (mv.clientX - fcDrag.sx)) + 'px';
+          floatBoxEl.style.top = Math.max(4, fcDrag.top + (mv.clientY - fcDrag.sy)) + 'px';
+        };
+        const onUp = () => { fcDrag = null; document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+    }
+    document.getElementById('btnCellComment').onclick = openCellCommentModal;
+    document.getElementById('btnReviewComment').onclick = openCellCommentModal;
+    document.getElementById('btnDelComment').onclick = () => {
+      const sel = controller.getNormSel();
+      controller.setCellComment(sel.activeR, sel.activeC, '');
+      showToast('Deleted note from active cell.');
+    };
+    document.getElementById('btnProtectSheet').onclick = () => {
+      controller.toggleProtectSheet();
+      updateSelectionBar();
+    };
+    document.getElementById('btnShowFormulas').onclick = (e) => {
+      const shown = controller.toggleShowFormulas();
+      e.currentTarget.classList.toggle('active', shown);
+    };
+    document.getElementById('btnRecalcNow').onclick = () => {
+      controller.rebuildEngine();
+      controller.render();
+      updateSelectionBar();
+      showToast('Workbook formulas recalculated.');
+    };
+    document.getElementById('btnRibAutoSum').onclick = () => {
+      const f = controller.autoSum('SUM');
+      updateSelectionBar();
+      showToast('Inserted ' + f);
+    };
+    document.getElementById('esPageOrient').onchange = (e) => {
+      controller.activeSheet.pageSetup = Object.assign({}, controller.activeSheet.pageSetup || {}, { orientation: e.target.value });
+      scheduleAutoSave();
+      showToast(`Print orientation set to ${e.target.value}`);
+    };
+    document.getElementById('esPageMargin').onchange = (e) => {
+      controller.activeSheet.pageSetup = Object.assign({}, controller.activeSheet.pageSetup || {}, { margins: e.target.value });
+      scheduleAutoSave();
+      showToast(`Print margins set to ${e.target.value}`);
+    };
+    document.getElementById('btnAutoFitCol').onclick = () => {
+      const fitW = controller.autoFitColumn(controller.selection.activeC);
+      showToast(`Auto-fitted column to ${fitW}px`);
+    };
+    document.getElementById('btnPrintSheetLayout').onclick = () => window.print();
     document.getElementById('btnFormatPainter').onclick = (e) => {
       const sel = controller.getNormSel();
       const s = controller.activeSheet;
@@ -1738,7 +1987,12 @@
         ['copy', 'Copy', 'Ctrl+C'],
         ['paste', 'Paste', 'Ctrl+V'],
         ['pasteVal', 'Paste Values Only', ''],
+        ['pasteSpecial', 'Paste Special...', ''],
         ['fillDown', 'Fill Down Series', 'Ctrl+D'],
+        'sep',
+        ['fmtCells', 'Format Cells...', 'Ctrl+1'],
+        ['cellComment', 'Insert / Edit Note', 'Shift+F2'],
+        ['autoFit', 'Auto-Fit Column Width', ''],
         'sep',
         ['insRow', 'Insert Row Above', ''],
         ['delRow', 'Delete Row', ''],
@@ -1763,7 +2017,11 @@
         else if (a === 'copy') controller.copySelection(false);
         else if (a === 'paste') controller.pasteSelection();
         else if (a === 'pasteVal') controller.pasteValuesOnly();
+        else if (a === 'pasteSpecial') openPasteSpecialModal();
         else if (a === 'fillDown') controller.fillDownSelection();
+        else if (a === 'fmtCells') openFormatCellsModal();
+        else if (a === 'cellComment') openCellCommentModal();
+        else if (a === 'autoFit') { const w = controller.autoFitColumn(controller.selection.activeC); showToast(`Auto-fitted column to ${w}px`); }
         else if (a === 'insRow') controller.insertRowAt(false);
         else if (a === 'delRow') controller.deleteActiveRow();
         else if (a === 'insCol') controller.insertColAt(false);

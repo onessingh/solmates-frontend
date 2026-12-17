@@ -72,6 +72,9 @@
       freeze: { row: 0, col: 0 },
       conditionalFormats: [],
       dataValidations: {},
+      comments: {},
+      protected: false,
+      pageSetup: { orientation: 'landscape', margins: 'normal', printGridlines: true },
       filters: {} // colIdx -> Set/Array of allowed display values
     };
   }
@@ -94,6 +97,9 @@
     s.freeze = s.freeze || { row: 0, col: 0 };
     s.conditionalFormats = Array.isArray(s.conditionalFormats) ? s.conditionalFormats : [];
     s.dataValidations = s.dataValidations || {};
+    s.comments = s.comments || {};
+    s.protected = Boolean(s.protected);
+    s.pageSetup = s.pageSetup || { orientation: 'landscape', margins: 'normal', printGridlines: true };
     s.filters = s.filters || {};
     return s;
   }
@@ -193,6 +199,7 @@
       this.undoStack = [];
       this.redoStack = [];
       this.clipboard = null;
+      this.showFormulas = false;
       this.selection = { r1: 0, c1: 0, r2: 0, c2: 0, activeR: 0, activeC: 0 };
       this.activeContainer = null;
       this.editingCell = null;
@@ -204,6 +211,61 @@
 
     get activeSheet() {
       return this.workbook.sheets[this.workbook.activeSheetIndex] || this.workbook.sheets[0];
+    }
+
+    _isProtectedBlock() {
+      if (this.activeSheet && this.activeSheet.protected) {
+        this.onStatus('Sheet is protected. Turn off Protect Sheet in Review tab to edit.', true);
+        return true;
+      }
+      return false;
+    }
+
+    toggleShowFormulas() {
+      this.showFormulas = !this.showFormulas;
+      this.render();
+      this.onStatus(this.showFormulas ? 'Showing raw formulas on grid.' : 'Showing calculated values.');
+      return this.showFormulas;
+    }
+
+    toggleProtectSheet() {
+      const s = this.activeSheet;
+      s.protected = !s.protected;
+      this.render();
+      this.onChange('protect');
+      this.onStatus(s.protected ? `Sheet "${s.name}" is now Protected (Read-Only).` : `Sheet "${s.name}" unprotected.`);
+      return s.protected;
+    }
+
+    setCellComment(r, c, text) {
+      if (this._isProtectedBlock()) return false;
+      const s = this.activeSheet;
+      this.pushUndo();
+      if (!s.comments) s.comments = {};
+      const clean = String(text || '').trim();
+      if (!clean) delete s.comments[`${r}:${c}`];
+      else s.comments[`${r}:${c}`] = clean;
+      this.render();
+      this.onChange('comment');
+      return true;
+    }
+
+    autoFitColumn(c) {
+      const s = this.activeSheet;
+      const sIdx = this.workbook.activeSheetIndex;
+      if (c < 0 || c >= (s.data[0]?.length || 0)) return 105;
+      let maxChars = 6;
+      for (let r = 0; r < s.data.length; r++) {
+        const val = this.getEvaluatedValue(sIdx, r, c);
+        const disp = formatCellValue(val, s.formats[`${r}:${c}`], (s.styles[`${r}:${c}`] || {}).decimals);
+        const len = String(disp || '').length;
+        if (len > maxChars) maxChars = len;
+      }
+      const fitW = Math.max(76, Math.min(340, Math.round(maxChars * 7.8 + 26)));
+      s.colWidths[c] = fitW;
+      this.render();
+      this.onChange('resize');
+      return fitW;
     }
 
     loadWorkbook(wb) {
@@ -243,6 +305,9 @@
           freeze: Object.assign({}, s.freeze),
           conditionalFormats: (s.conditionalFormats || []).slice(),
           dataValidations: Object.assign({}, s.dataValidations),
+          comments: Object.assign({}, s.comments || {}),
+          protected: Boolean(s.protected),
+          pageSetup: Object.assign({}, s.pageSetup || { orientation: 'landscape', margins: 'normal', printGridlines: true }),
           filters: Object.assign({}, s.filters)
         }))
       };
@@ -322,6 +387,7 @@
     }
 
     setCellRaw(r, c, inputStr, skipUndo = false) {
+      if (this._isProtectedBlock()) return false;
       const sheet = this.activeSheet;
       if (r < 0 || c < 0) return false;
       this.ensureSize(r + 1, c + 1);
@@ -398,6 +464,7 @@
     }
 
     insertRowAt(below = false) {
+      if (this._isProtectedBlock()) return;
       const s = this.activeSheet;
       const idx = this.selection.activeR + (below ? 1 : 0);
       this.pushUndo();
@@ -406,12 +473,14 @@
       s.styles = this._remapCellDict(s.styles, true, idx, 1);
       s.formats = this._remapCellDict(s.formats, true, idx, 1);
       s.dataValidations = this._remapCellDict(s.dataValidations, true, idx, 1);
+      s.comments = this._remapCellDict(s.comments || {}, true, idx, 1);
       this.rebuildEngine();
       this.render();
       this.onChange('row_insert');
     }
 
     deleteActiveRow() {
+      if (this._isProtectedBlock()) return false;
       const s = this.activeSheet;
       if (s.data.length <= 2) return false;
       const idx = this.selection.activeR;
@@ -420,6 +489,7 @@
       s.styles = this._remapCellDict(s.styles, true, idx, -1);
       s.formats = this._remapCellDict(s.formats, true, idx, -1);
       s.dataValidations = this._remapCellDict(s.dataValidations, true, idx, -1);
+      s.comments = this._remapCellDict(s.comments || {}, true, idx, -1);
       if (this.selection.activeR >= s.data.length) this.selection.activeR = s.data.length - 1;
       this.selection.r1 = this.selection.r2 = this.selection.activeR;
       this.rebuildEngine();
@@ -429,6 +499,7 @@
     }
 
     insertColAt(right = false) {
+      if (this._isProtectedBlock()) return;
       const s = this.activeSheet;
       const idx = this.selection.activeC + (right ? 1 : 0);
       this.pushUndo();
@@ -436,12 +507,14 @@
       s.styles = this._remapCellDict(s.styles, false, idx, 1);
       s.formats = this._remapCellDict(s.formats, false, idx, 1);
       s.dataValidations = this._remapCellDict(s.dataValidations, false, idx, 1);
+      s.comments = this._remapCellDict(s.comments || {}, false, idx, 1);
       this.rebuildEngine();
       this.render();
       this.onChange('col_insert');
     }
 
     deleteActiveCol() {
+      if (this._isProtectedBlock()) return false;
       const s = this.activeSheet;
       if (!s.data[0] || s.data[0].length <= 2) return false;
       const idx = this.selection.activeC;
@@ -450,6 +523,7 @@
       s.styles = this._remapCellDict(s.styles, false, idx, -1);
       s.formats = this._remapCellDict(s.formats, false, idx, -1);
       s.dataValidations = this._remapCellDict(s.dataValidations, false, idx, -1);
+      s.comments = this._remapCellDict(s.comments || {}, false, idx, -1);
       if (this.selection.activeC >= s.data[0].length) this.selection.activeC = s.data[0].length - 1;
       this.selection.c1 = this.selection.c2 = this.selection.activeC;
       this.rebuildEngine();
@@ -808,32 +882,115 @@
     }
 
     pasteValuesOnly() {
-      if (!this.clipboard) return;
+      return this.pasteSpecial('values');
+    }
+
+    pasteSpecial(mode = 'values') {
+      if (!this.clipboard || this._isProtectedBlock()) return false;
       const s = this.activeSheet;
       const targetR = this.selection.activeR;
       const targetC = this.selection.activeC;
       const sIdx = this.workbook.activeSheetIndex;
       const { originR, originC, matrix } = this.clipboard;
+      const srcRows = matrix.length;
+      const srcCols = matrix[0] ? matrix[0].length : 1;
       this.pushUndo();
-      this.ensureSize(targetR + matrix.length, targetC + (matrix[0] ? matrix[0].length : 1));
-      for (let r = 0; r < matrix.length; r++) {
-        for (let c = 0; c < matrix[r].length; c++) {
-          const item = matrix[r][c];
-          let val = item.raw;
-          if (typeof val === 'string' && val.startsWith('=')) {
-            const ev = this.getEvaluatedValue(sIdx, originR + r, originC + c);
-            val = (ev && typeof ev === 'object' && ev.value) ? ev.value : (ev ?? '');
+
+      if (mode === 'transpose') {
+        this.ensureSize(targetR + srcCols, targetC + srcRows);
+        for (let r = 0; r < srcRows; r++) {
+          for (let c = 0; c < srcCols; c++) {
+            const item = matrix[r][c];
+            const tr = targetR + c, tc = targetC + r;
+            s.data[tr][tc] = (typeof item.raw === 'string' && item.raw.startsWith('='))
+              ? shiftFormulaRefs(item.raw, tr - (originR + r), tc - (originC + c))
+              : item.raw;
+            if (item.style) s.styles[`${tr}:${tc}`] = Object.assign({}, item.style);
+            if (item.fmt) s.formats[`${tr}:${tc}`] = item.fmt;
           }
-          s.data[targetR + r][targetC + c] = val;
+        }
+      } else {
+        this.ensureSize(targetR + srcRows, targetC + srcCols);
+        const dRow = targetR - originR;
+        const dCol = targetC - originC;
+        for (let r = 0; r < srcRows; r++) {
+          for (let c = 0; c < srcCols; c++) {
+            const item = matrix[r][c];
+            const tr = targetR + r, tc = targetC + c;
+            if (mode === 'values') {
+              let val = item.raw;
+              if (typeof val === 'string' && val.startsWith('=')) {
+                const ev = this.getEvaluatedValue(sIdx, originR + r, originC + c);
+                val = (ev && typeof ev === 'object' && ev.value) ? ev.value : (ev ?? '');
+              }
+              s.data[tr][tc] = val;
+            } else if (mode === 'formulas') {
+              s.data[tr][tc] = (typeof item.raw === 'string' && item.raw.startsWith('='))
+                ? shiftFormulaRefs(item.raw, dRow, dCol)
+                : item.raw;
+            } else if (mode === 'formats') {
+              if (item.style) s.styles[`${tr}:${tc}`] = Object.assign({}, item.style);
+              if (item.fmt) s.formats[`${tr}:${tc}`] = item.fmt;
+            } else {
+              s.data[tr][tc] = (typeof item.raw === 'string' && item.raw.startsWith('='))
+                ? shiftFormulaRefs(item.raw, dRow, dCol)
+                : item.raw;
+              if (item.style) s.styles[`${tr}:${tc}`] = Object.assign({}, item.style);
+              if (item.fmt) s.formats[`${tr}:${tc}`] = item.fmt;
+            }
+          }
         }
       }
       this.rebuildEngine();
       this.render();
-      this.onChange('paste_values');
-      this.onStatus('Pasted evaluated values only');
+      this.onChange('paste_special');
+      this.onStatus(`Paste Special (${mode}) applied`);
+      return true;
+    }
+
+    _smartFillValue(seed0, seed1, offset) {
+      // offset >= 1 relative to srcR1
+      if (typeof seed0 === 'number' && typeof seed1 === 'number') {
+        const step = seed1 - seed0;
+        return Math.round((seed0 + step * offset) * 1e9) / 1e9;
+      }
+      if (typeof seed0 === 'string' && seed0.startsWith('=')) {
+        return shiftFormulaRefs(seed0, offset, 0);
+      }
+      const str0 = typeof seed0 === 'string' ? seed0.trim() : '';
+      const str1 = typeof seed1 === 'string' ? seed1.trim() : '';
+      const lists = [
+        ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+        ['Q1', 'Q2', 'Q3', 'Q4']
+      ];
+      for (const list of lists) {
+        const idx0 = list.findIndex((it) => it.toLowerCase() === str0.toLowerCase());
+        if (idx0 !== -1) {
+          const idx1 = str1 ? list.findIndex((it) => it.toLowerCase() === str1.toLowerCase()) : -1;
+          const step = idx1 !== -1 ? ((idx1 - idx0 + list.length) % list.length || 1) : 1;
+          const res = list[(idx0 + step * offset) % list.length];
+          return str0 === str0.toUpperCase() ? res.toUpperCase() : res;
+        }
+      }
+      const m0 = str0.match(/^(.*?)(\d+)$/);
+      if (m0) {
+        const prefix = m0[1];
+        const baseNum = parseInt(m0[2], 10);
+        const m1 = str1 ? str1.match(/^(.*?)(\d+)$/) : null;
+        const step = (m1 && m1[1] === prefix) ? (parseInt(m1[2], 10) - baseNum) : 1;
+        return `${prefix}${baseNum + step * offset}`;
+      }
+      if (typeof seed0 === 'number') {
+        return seed0;
+      }
+      return seed0;
     }
 
     fillSeriesRange(srcR1, srcC1, destR2, destC2) {
+      if (this._isProtectedBlock()) return false;
       const s = this.activeSheet;
       const rEnd = Math.max(srcR1, destR2);
       const cEnd = Math.max(srcC1, destC2);
@@ -842,20 +999,14 @@
       this.ensureSize(rEnd + 1, cEnd + 1);
       for (let c = srcC1; c <= cEnd; c++) {
         const seed0 = s.data[srcR1][c];
-        const seed1 = srcR1 + 1 <= rEnd ? s.data[srcR1 + 1][c] : '';
-        const isNumPair = typeof seed0 === 'number' && typeof seed1 === 'number';
-        const step = isNumPair ? (seed1 - seed0) : 0;
-        const startLoop = isNumPair ? srcR1 + 2 : srcR1 + 1;
+        const seed1 = (srcR1 + 1 <= rEnd) ? s.data[srcR1 + 1][c] : '';
+        const hasExplicitSecondSeed = (seed1 !== '' && seed1 !== undefined && seed1 !== null) && (
+          (typeof seed0 === 'number' && typeof seed1 === 'number') ||
+          (typeof seed0 === 'string' && typeof seed1 === 'string' && seed1 !== '')
+        );
+        const startLoop = hasExplicitSecondSeed ? srcR1 + 2 : srcR1 + 1;
         for (let r = startLoop; r <= rEnd; r++) {
-          if (isNumPair) {
-            s.data[r][c] = Math.round((seed0 + step * (r - srcR1)) * 1e9) / 1e9;
-          } else if (typeof seed0 === 'string' && seed0.startsWith('=')) {
-            s.data[r][c] = shiftFormulaRefs(seed0, r - srcR1, 0);
-          } else if (typeof seed0 === 'number') {
-            s.data[r][c] = seed0;
-          } else {
-            s.data[r][c] = seed0;
-          }
+          s.data[r][c] = this._smartFillValue(seed0, hasExplicitSecondSeed ? seed1 : '', r - srcR1);
           if (s.styles[`${srcR1}:${c}`]) s.styles[`${r}:${c}`] = Object.assign({}, s.styles[`${srcR1}:${c}`]);
           if (s.formats[`${srcR1}:${c}`]) s.formats[`${r}:${c}`] = s.formats[`${srcR1}:${c}`];
         }
@@ -1118,6 +1269,22 @@
         if (evalVal === '' || evalVal === null || evalVal === undefined) continue;
         let match = false;
         const num = typeof evalVal === 'number' ? evalVal : Number(evalVal);
+        if (rule.type === 'databar' && Number.isFinite(num)) {
+          let minV = Infinity, maxV = -Infinity;
+          for (let rr = rule.r1; rr <= rule.r2; rr++) {
+            for (let cc = rule.c1; cc <= rule.c2; cc++) {
+              const v = Number(this.getEvaluatedValue(sIdx, rr, cc));
+              if (Number.isFinite(v)) {
+                if (v < minV) minV = v;
+                if (v > maxV) maxV = v;
+              }
+            }
+          }
+          const baseMin = Math.min(0, minV);
+          const span = maxV > baseMin ? (maxV - baseMin) : 1;
+          const pct = Math.max(4, Math.min(100, Math.round(((num - baseMin) / span) * 100)));
+          return { databarPct: pct, databarColor: rule.bg || 'rgba(16, 185, 129, 0.28)' };
+        }
         if (rule.type === 'gt' && Number.isFinite(num)) match = num > Number(rule.v1);
         else if (rule.type === 'lt' && Number.isFinite(num)) match = num < Number(rule.v1);
         else if (rule.type === 'between' && Number.isFinite(num)) match = num >= Number(rule.v1) && num <= Number(rule.v2);
@@ -1327,11 +1494,16 @@
           if (st.fontSize) td.style.fontSize = st.fontSize + 'px';
           if (cfStyle && cfStyle.color) td.style.color = cfStyle.color;
           else if (st.color) td.style.color = st.color;
-          if (cfStyle && cfStyle.bg) td.style.backgroundColor = cfStyle.bg;
-          else if (st.bg) td.style.backgroundColor = st.bg;
+          if (cfStyle && cfStyle.databarPct !== undefined) {
+            td.style.backgroundImage = `linear-gradient(90deg, ${cfStyle.databarColor} ${cfStyle.databarPct}%, transparent ${cfStyle.databarPct}%)`;
+          } else if (cfStyle && cfStyle.bg) {
+            td.style.backgroundColor = cfStyle.bg;
+          } else if (st.bg) {
+            td.style.backgroundColor = st.bg;
+          }
 
           if (st.align) td.style.textAlign = st.align;
-          else if (typeof evalVal === 'number') td.style.textAlign = 'right';
+          else if (!this.showFormulas && typeof evalVal === 'number') td.style.textAlign = 'right';
 
           if (st.vAlign) td.style.verticalAlign = st.vAlign;
           if (st.wrap) {
@@ -1350,12 +1522,25 @@
             td.title = evalVal.message || 'Formula Error';
           }
 
+          const commentTxt = s.comments && s.comments[k];
+          if (commentTxt) {
+            td.classList.add('es-has-comment');
+            td.dataset.comment = commentTxt;
+            td.title = (td.title ? td.title + ' | ' : '') + 'Note: ' + commentTxt;
+          }
+
           const dv = s.dataValidations[k];
           if (dv && dv.type === 'list') {
             td.classList.add('has-validation-list');
           }
 
-          td.textContent = display;
+          if (this.showFormulas && typeof raw === 'string' && raw.startsWith('=')) {
+            td.textContent = raw;
+            td.style.fontFamily = "'Consolas', monospace";
+            td.style.color = '#0369a1';
+          } else {
+            td.textContent = display;
+          }
           if (isActive && dv && dv.type === 'list' && Array.isArray(dv.items)) {
             const selDrop = document.createElement('select');
             selDrop.className = 'cell-dv-select';
@@ -1533,6 +1718,14 @@
       };
 
       table.ondblclick = (e) => {
+        const colRes = e.target.closest('.col-resizer');
+        if (colRes) {
+          e.preventDefault();
+          const c = parseInt(colRes.dataset.resizeCol, 10);
+          const fitW = this.autoFitColumn(c);
+          this.onStatus(`Auto-fitted column ${colToLetter(c)} (${fitW}px)`);
+          return;
+        }
         const td = e.target.closest('td.grid-cell');
         if (!td) return;
         this.startCellEdit(parseInt(td.dataset.r, 10), parseInt(td.dataset.c, 10));
@@ -1550,6 +1743,7 @@
     }
 
     startCellEdit(r, c, initialChar = null) {
+      if (this._isProtectedBlock()) return;
       const container = this.activeContainer;
       if (!container) return;
       const td = container.querySelector(`td[data-r="${r}"][data-c="${c}"]`);

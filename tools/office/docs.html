@@ -66,9 +66,9 @@
   })();
   </script>
 
-  <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v963">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v963">
-  <link rel="stylesheet" href="/tools/office/word/word-styles.css?v=v963">
+  <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v965">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v965">
+  <link rel="stylesheet" href="/tools/office/word/word-styles.css?v=v965">
 
   <!-- Client-Side Icons & DOCX Libraries -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -100,9 +100,13 @@
     <button type="button" class="ms-rib-file es-nav-tab" data-view="dashboard" title="Backstage: New, Open &amp; Recent Files">File</button>
     <button type="button" class="ms-rib-tab es-nav-tab active" data-view="editor" data-ribtab="home">Home</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="insert">Insert</button>
-    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="layout">Layout &amp; Review</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="design">Design</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="layout">Layout</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="references">References</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="review">Review</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="view">View</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="assistant">Assistant</button>
-    <button type="button" class="ms-rib-tab es-nav-tab" data-view="templates" id="wdTabTemplatesBtn">Templates (100)</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="templates" id="wdTabTemplatesBtn">Templates (107)</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="learn">Learn</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="quiz">Quiz</button>
     <button type="button" class="ms-rib-collapse-btn" title="Collapse or expand command ribbon" onclick="document.body.classList.toggle('ms-ribbon-collapsed');this.textContent=document.body.classList.contains('ms-ribbon-collapsed')?'▼ Ribbon':'▲ Ribbon';">▲ Ribbon</button>
@@ -288,98 +292,160 @@
 
             <div class="ms-rib-group">
               <div class="ms-rib-group-items">
-                <button type="button" id="btnWdInsertToc" class="es-tool-btn es-tool-text" title="Auto-Generate Table of Contents">TOC</button>
-                <button type="button" id="btnWdFootnote" class="es-tool-btn es-tool-text" title="Insert Footnote">Footnote</button>
-                <button type="button" id="btnWdEquation" class="es-tool-btn es-tool-text" title="Insert Math Formula Block">∑ Equation</button>
                 <button type="button" id="btnWdHeaderBlock" class="es-tool-btn es-tool-text">Header</button>
                 <button type="button" id="btnWdFooterBlock" class="es-tool-btn es-tool-text">Footer</button>
                 <button type="button" id="btnWdCallout" class="es-tool-btn es-tool-text">Summary Box</button>
                 <button type="button" id="btnWdDropCap" class="es-tool-btn es-tool-text" title="Format First Letter as Large Drop Cap">Drop Cap</button>
                 <button type="button" id="btnWdDivider" class="es-tool-btn es-tool-text">Line</button>
-                <button type="button" id="btnWdPageBreak" class="es-tool-btn es-tool-text">Break</button>
+                <button type="button" id="btnWdPageBreak" class="es-tool-btn es-tool-text">Page Break</button>
               </div>
-              <span class="ms-rib-group-label">References, Header &amp; Pages</span>
+              <span class="ms-rib-group-label">Header, Footer &amp; Pages</span>
             </div>
           </div>
 
-          <!-- LAYOUT & REVIEW TAB -->
+          <!-- DESIGN TAB -->
+          <div id="wdRib-design" class="ms-rib-panel">
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnWdThemeNavy" class="es-tool-btn es-tool-text" style="border-left:4px solid #0f2b46;">Corporate Navy</button>
+                <button type="button" id="btnWdThemeEmerald" class="es-tool-btn es-tool-text" style="border-left:4px solid #059669;">Modern Emerald</button>
+                <button type="button" id="btnWdThemeCrimson" class="es-tool-btn es-tool-text" style="border-left:4px solid #be123c;">Executive Crimson</button>
+                <button type="button" id="btnWdThemeIndigo" class="es-tool-btn es-tool-text" style="border-left:4px solid #4f46e5;">Royal Indigo</button>
+              </div>
+              <span class="ms-rib-group-label">Document Themes</span>
+            </div>
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <select id="wdWatermarkSelect" class="es-select-mini" title="Page Watermark">
+                  <option value="">Watermark: None</option>
+                  <option value="CONFIDENTIAL">CONFIDENTIAL</option>
+                  <option value="DRAFT">DRAFT</option>
+                  <option value="SAMPLE">SAMPLE</option>
+                </select>
+                <select id="wdPageBgSelect" class="es-select-mini" title="Page Paper Color">
+                  <option value="#ffffff">Paper: White</option>
+                  <option value="#fffbeb">Warm Ivory</option>
+                  <option value="#f0f9ff">Soft Ice</option>
+                  <option value="#f0fdf4">Mint Paper</option>
+                </select>
+                <button type="button" id="btnWdPageBorder" class="es-tool-btn es-tool-text" title="Toggle Page Border">Page Border</button>
+              </div>
+              <span class="ms-rib-group-label">Page Background</span>
+            </div>
+          </div>
+
+          <!-- LAYOUT TAB -->
           <div id="wdRib-layout" class="ms-rib-panel">
             <div class="ms-rib-group">
-              <div class="ms-rib-rows">
-                <div class="ms-rib-row">
-                  <select id="wdMarginsSelect" class="es-select-mini" title="Page Margins">
-                    <option value="52px 54px">Margins: Normal</option>
-                    <option value="24px 26px">Margins: Narrow</option>
-                    <option value="64px 82px">Margins: Wide</option>
-                  </select>
-                  <select id="wdOrientSelect" class="es-select-mini" title="Page Orientation">
-                    <option value="portrait">Portrait</option>
-                    <option value="landscape">Landscape</option>
-                  </select>
-                  <select id="wdPageSizeSelect" class="es-select-mini" title="Paper Size">
-                    <option value="a4" selected>Size: A4</option>
-                    <option value="letter">Size: US Letter</option>
-                    <option value="legal">Size: Legal</option>
-                    <option value="a5">Size: A5 Compact</option>
-                  </select>
-                  <select id="wdColsSelect" class="es-select-mini" title="Columns Layout">
-                    <option value="1">1 Column</option>
-                    <option value="2">2 Columns</option>
-                    <option value="3">3 Columns</option>
-                  </select>
-                </div>
-                <div class="ms-rib-row">
-                  <select id="wdWatermarkSelect" class="es-select-mini" title="Page Watermark">
-                    <option value="">Watermark: None</option>
-                    <option value="CONFIDENTIAL">CONFIDENTIAL</option>
-                    <option value="DRAFT">DRAFT</option>
-                    <option value="SAMPLE">SAMPLE</option>
-                  </select>
-                  <select id="wdPageBgSelect" class="es-select-mini" title="Page Paper Color">
-                    <option value="#ffffff">Paper: White</option>
-                    <option value="#fffbeb">Warm Ivory</option>
-                    <option value="#f0f9ff">Soft Ice</option>
-                    <option value="#f0fdf4">Mint Paper</option>
-                  </select>
-                  <button type="button" id="btnWdPageBorder" class="es-tool-btn es-tool-text" title="Toggle Page Border">Page Border</button>
-                  <button type="button" id="btnWdReadMode" class="es-tool-btn es-tool-text" title="Toggle Distraction-Free Read Mode">Read Mode</button>
-                  <button type="button" id="btnWdWordCountDlg" class="es-tool-btn es-tool-text">Word Count</button>
-                </div>
+              <div class="ms-rib-group-items">
+                <select id="wdMarginsSelect" class="es-select-mini" title="Page Margins">
+                  <option value="36px 48px">Margins: Normal</option>
+                  <option value="20px 24px">Margins: Narrow</option>
+                  <option value="54px 78px">Margins: Wide</option>
+                </select>
+                <select id="wdOrientSelect" class="es-select-mini" title="Page Orientation">
+                  <option value="portrait">Portrait</option>
+                  <option value="landscape">Landscape</option>
+                </select>
+                <select id="wdPageSizeSelect" class="es-select-mini" title="Paper Size">
+                  <option value="a4" selected>Size: A4</option>
+                  <option value="letter">Size: US Letter</option>
+                  <option value="legal">Size: Legal</option>
+                  <option value="a5">Size: A5 Compact</option>
+                </select>
+                <select id="wdColsSelect" class="es-select-mini" title="Columns Layout">
+                  <option value="1">1 Column</option>
+                  <option value="2">2 Columns</option>
+                  <option value="3">3 Columns</option>
+                </select>
+                <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnWdPageBreak').click()">Breaks</button>
               </div>
               <span class="ms-rib-group-label">Page Setup</span>
             </div>
             <div class="ms-rib-group">
-              <div class="ms-rib-rows">
-                <div class="ms-rib-row">
-                  <button type="button" id="btnWdComment" class="es-tool-btn es-tool-text">+ Comment</button>
-                  <button type="button" id="btnWdTrackChanges" class="es-tool-btn es-tool-text" title="Highlight new edits">Track Changes</button>
-                </div>
-                <div class="ms-rib-row">
-                  <button type="button" id="btnWdAcceptAll" class="es-tool-btn es-tool-text" style="color:#059669;">Accept All</button>
-                  <button type="button" id="btnWdRejectAll" class="es-tool-btn es-tool-text" style="color:#dc2626;">Reject All</button>
-                </div>
+              <div class="ms-rib-group-items">
+                <select id="wdParaSpaceSelect" class="es-select-mini" title="Paragraph Spacing">
+                  <option value="8px">Space: Tight</option>
+                  <option value="11px" selected>Space: Standard</option>
+                  <option value="16px">Space: Relaxed</option>
+                  <option value="22px">Space: Double</option>
+                </select>
+                <button type="button" class="es-tool-btn es-tool-text" data-cmd="indent" title="Increase Left Indent">+ Indent</button>
+                <button type="button" class="es-tool-btn es-tool-text" data-cmd="outdent" title="Decrease Left Indent">- Outdent</button>
               </div>
-              <span class="ms-rib-group-label">Review &amp; Track</span>
+              <span class="ms-rib-group-label">Paragraph</span>
+            </div>
+          </div>
+
+          <!-- REFERENCES TAB -->
+          <div id="wdRib-references" class="ms-rib-panel">
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnWdInsertToc" class="es-tool-btn es-tool-text" title="Auto-Generate Table of Contents">Table of Contents</button>
+                <button type="button" id="btnWdFootnote" class="es-tool-btn es-tool-text" title="Insert Footnote">Insert Footnote</button>
+                <button type="button" id="btnWdApaCite" class="es-tool-btn es-tool-text" title="Insert APA 7th Reference">APA Citation</button>
+                <button type="button" id="btnWdEquation" class="es-tool-btn es-tool-text" title="Insert Math Formula Block">∑ Equation</button>
+              </div>
+              <span class="ms-rib-group-label">Table of Contents, Citations &amp; Equations</span>
+            </div>
+          </div>
+
+          <!-- REVIEW & MAILINGS TAB -->
+          <div id="wdRib-review" class="ms-rib-panel">
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnWdWordCountDlg" class="es-tool-btn es-tool-text">Word Count</button>
+                <button type="button" id="btnWdComment" class="es-tool-btn es-tool-text">+ Comment</button>
+                <button type="button" id="btnWdTrackChanges" class="es-tool-btn es-tool-text" title="Highlight new edits">Track Changes</button>
+                <button type="button" id="btnWdAcceptAll" class="es-tool-btn es-tool-text" style="color:#059669;">Accept All</button>
+                <button type="button" id="btnWdRejectAll" class="es-tool-btn es-tool-text" style="color:#dc2626;">Reject All</button>
+              </div>
+              <span class="ms-rib-group-label">Proofing &amp; Tracking</span>
             </div>
             <div class="ms-rib-group">
-              <div class="ms-rib-rows">
-                <div class="ms-rib-row">
-                  <button type="button" id="btnWdMailMerge" class="es-tool-btn es-tool-text">Mail Merge</button>
-                  <button type="button" id="btnWdExportHtml" class="es-tool-btn es-tool-text">.HTML</button>
-                </div>
-                <div class="ms-rib-row">
-                  <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnWdExportDocx').click()">.DOCX</button>
-                  <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnWdExportPdf').click()">PDF</button>
-                </div>
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnWdMailMerge" class="es-tool-btn es-tool-text">Mail Merge</button>
+                <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnWdExportDocx').click()">.DOCX</button>
+                <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnWdExportPdf').click()">PDF</button>
+                <button type="button" id="btnWdExportHtml" class="es-tool-btn es-tool-text">.HTML</button>
               </div>
               <span class="ms-rib-group-label">Mailings &amp; Export</span>
             </div>
           </div>
+
+          <!-- VIEW TAB -->
+          <div id="wdRib-view" class="ms-rib-panel">
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnWdViewPrint" class="es-tool-btn es-tool-text active">Print Layout</button>
+                <button type="button" id="btnWdViewWeb" class="es-tool-btn es-tool-text">Web Layout</button>
+                <button type="button" id="btnWdReadMode" class="es-tool-btn es-tool-text" title="Toggle Distraction-Free Read Mode">Read Mode</button>
+              </div>
+              <span class="ms-rib-group-label">Views</span>
+            </div>
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnWdToggleRuler" class="es-tool-btn es-tool-text active">Ruler</button>
+                <button type="button" id="btnWdOutlinePane" class="es-tool-btn es-tool-text">Navigation Outline</button>
+                <select id="wdViewZoomSelect" class="es-select-mini" title="Page Zoom">
+                  <option value="80">Zoom: 80%</option>
+                  <option value="90">Zoom: 90%</option>
+                  <option value="100" selected>Zoom: 100%</option>
+                  <option value="115">Zoom: 115%</option>
+                </select>
+              </div>
+              <span class="ms-rib-group-label">Show &amp; Zoom</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Workspace Body: A4 Paper Stage + Docked Side Assistant Pane -->
+        <!-- Workspace Body: A4 Ruler + Paper Stage + Docked Side Assistant/Outline Pane -->
         <div class="ms-workspace-body">
           <div class="wd-stage-wrap">
+            <div id="wdRulerBar" class="wd-ruler-bar" aria-label="Document Margin Ruler">
+              <span class="wd-ruler-ticks">0 &nbsp;&nbsp; 2 &nbsp;&nbsp; 4 &nbsp;&nbsp; 6 &nbsp;&nbsp; 8 &nbsp;&nbsp; 10 &nbsp;&nbsp; 12 &nbsp;&nbsp; 14 &nbsp;&nbsp; 16 &nbsp;&nbsp; 18 &nbsp;&nbsp; 20 cm</span>
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;">Margin:<input type="range" id="wdRulerMarginRange" min="18" max="86" value="48" style="width:82px;accent-color:#1d4ed8;cursor:pointer;"></label>
+            </div>
             <div id="wdBlockFloatBar" class="wd-float-bar" role="toolbar" aria-label="Selected Block Quick Actions"></div>
             <div id="wdEditorPage" class="wd-page" contenteditable="true" spellcheck="true" aria-label="Word Document Canvas"></div>
           </div>
@@ -516,11 +582,11 @@
 
   </main>
 
-  <script src="/tools/office/font-gallery.js?v=v963"></script>
-  <script src="/tools/office/shapes-gallery.js?v=v963"></script>
-  <script src="/tools/office/word/word-storage.js?v=v963"></script>
-  <script src="/tools/office/word/docx-bridge.js?v=v963"></script>
-  <script src="/tools/office/word/word-data.js?v=v963"></script>
-  <script src="/tools/office/word/word-app.js?v=v963"></script>
+  <script src="/tools/office/font-gallery.js?v=v965"></script>
+  <script src="/tools/office/shapes-gallery.js?v=v965"></script>
+  <script src="/tools/office/word/word-storage.js?v=v965"></script>
+  <script src="/tools/office/word/docx-bridge.js?v=v965"></script>
+  <script src="/tools/office/word/word-data.js?v=v965"></script>
+  <script src="/tools/office/word/word-app.js?v=v965"></script>
 </body>
 </html>

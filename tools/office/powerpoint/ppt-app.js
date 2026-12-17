@@ -213,7 +213,80 @@
     });
   }
 
-  function buildElementNode(el, interactive) {
+  function renderSlideChartMarkup(el) {
+    const labels = Array.isArray(el.labels) && el.labels.length ? el.labels : ['Q1', 'Q2', 'Q3', 'Q4'];
+    const values = (Array.isArray(el.values) && el.values.length ? el.values : [24, 38, 31, 49]).map((v) => Number(v) || 0);
+    const maxVal = Math.max(1, ...values);
+    const cols = ['#0f2b46', '#1d4ed8', '#059669', '#ea580c', '#7c3aed', '#0891b2'];
+    const cType = String(el.chartType || 'column').toLowerCase();
+    const hdr = `<div style="font-size:12px;font-weight:700;color:#0f2b46;margin-bottom:4px;text-align:center;">${esc(el.title || 'Performance Chart')}</div>`;
+
+    if (cType === 'bar') {
+      return `${hdr}<div style="flex:1;display:flex;flex-direction:column;justify-content:space-around;width:100%;height:78%;padding:4px 8px;border-left:1.5px solid #94a3b8;">
+        ${labels.map((lb, idx) => {
+          const v = values[idx] || 0;
+          const pct = Math.max(8, Math.round((v / maxVal) * 100));
+          return `<div style="display:flex;align-items:center;gap:6px;">
+            <span style="width:46px;font-size:10px;color:#475569;font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis;">${esc(lb)}</span>
+            <div style="flex:1;background:#f1f5f9;border-radius:4px;height:14px;overflow:hidden;">
+              <div style="width:${pct}%;height:100%;background:${cols[idx % cols.length]};border-radius:4px;"></div>
+            </div>
+            <span style="font-size:10px;font-weight:700;color:#334155;min-width:26px;">${esc(v)}</span>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
+    if (cType === 'line') {
+      const n = Math.max(2, values.length);
+      const pts = values.map((v, i) => {
+        const x = 18 + (i / (n - 1)) * 224;
+        const y = 92 - (v / maxVal) * 74;
+        return { x: Math.round(x), y: Math.round(y), v, lb: labels[i] || '' };
+      });
+      const poly = pts.map((p) => `${p.x},${p.y}`).join(' ');
+      return `${hdr}<div style="flex:1;width:100%;height:78%;display:flex;flex-direction:column;justify-content:space-between;">
+        <svg viewBox="0 0 260 112" style="width:100%;height:82%;overflow:visible;">
+          <line x1="14" y1="94" x2="246" y2="94" stroke="#94a3b8" stroke-width="1.5"/>
+          <polyline fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${poly}"/>
+          ${pts.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#ea580c" stroke="#fff" stroke-width="1.5"/><text x="${p.x}" y="${Math.max(11, p.y - 7)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2b46">${esc(p.v)}</text>`).join('')}
+        </svg>
+        <div style="display:flex;justify-content:space-between;padding:0 10px;font-size:10px;color:#475569;font-weight:600;">
+          ${labels.map((lb) => `<span>${esc(lb)}</span>`).join('')}
+        </div>
+      </div>`;
+    }
+    if (cType === 'pie' || cType === 'doughnut') {
+      const total = Math.max(1, values.reduce((a, b) => a + Math.max(0, b), 0));
+      let acc = 0;
+      const stops = values.map((v, idx) => {
+        const start = (acc / total) * 360;
+        acc += Math.max(0, v);
+        const end = (acc / total) * 360;
+        return `${cols[idx % cols.length]} ${start.toFixed(1)}deg ${end.toFixed(1)}deg`;
+      }).join(', ');
+      return `${hdr}<div style="flex:1;width:100%;height:78%;display:flex;align-items:center;justify-content:center;gap:14px;padding:4px;">
+        <div style="width:108px;height:108px;border-radius:50%;background:conic-gradient(${stops});position:relative;flex-shrink:0;box-shadow:0 2px 8px rgba(15,23,42,0.12);">
+          ${cType === 'doughnut' ? '<div style="position:absolute;inset:28%;border-radius:50%;background:#ffffff;"></div>' : ''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;font-size:10.5px;">
+          ${labels.map((lb, idx) => `<div style="display:flex;align-items:center;gap:5px;"><span style="width:9px;height:9px;border-radius:2px;background:${cols[idx % cols.length]};display:inline-block;"></span><strong style="color:#0f172a;">${esc(lb)}:</strong> <span>${esc(values[idx] || 0)}</span></div>`).join('')}
+        </div>
+      </div>`;
+    }
+    return `${hdr}<div style="flex:1;display:flex;align-items:flex-end;gap:8px;width:100%;height:78%;padding:4px 6px;border-bottom:1.5px solid #94a3b8;">
+      ${labels.map((lb, idx) => {
+        const v = values[idx] || 0;
+        const pct = Math.max(8, Math.round((v / maxVal) * 100));
+        return `<div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;">
+          <span style="font-size:10px;font-weight:700;color:#334155;">${esc(v)}</span>
+          <div style="width:72%;height:${pct}%;background:${cols[idx % cols.length]};border-radius:4px 4px 0 0;"></div>
+          <span style="font-size:10px;color:#475569;font-weight:600;">${esc(lb)}</span>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  function buildElementNode(el, interactive, animOrderMap) {
     const div = document.createElement('div');
     div.className = 'pp-el' + (interactive && el.id === state.selectedElId ? ' selected' : '');
     div.style.left = el.x + '%';
@@ -304,29 +377,22 @@
       img.alt = 'Slide image';
       div.appendChild(img);
     } else if (el.type === 'chart') {
-      const labels = el.labels || ['Q1', 'Q2', 'Q3', 'Q4'];
-      const values = el.values || [24, 38, 31, 49];
-      const maxVal = Math.max(1, ...values.map(Number));
-      const cols = ['#0f2b46', '#1d4ed8', '#059669', '#ea580c', '#7c3aed'];
       div.style.background = '#ffffff';
       div.style.border = '1px solid #cbd5e1';
       div.style.borderRadius = '8px';
       div.style.padding = '8px 10px';
-      div.innerHTML = `<div style="font-size:12px;font-weight:700;color:#0f2b46;margin-bottom:4px;text-align:center;">${esc(el.title || 'Performance Chart')}</div>
-        <div style="flex:1;display:flex;align-items:flex-end;gap:8px;width:100%;height:78%;padding:4px 6px;border-bottom:1.5px solid #94a3b8;">
-          ${labels.map((lb, idx) => {
-            const v = Number(values[idx] || 0);
-            const pct = Math.max(8, Math.round((v / maxVal) * 100));
-            return `<div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;">
-              <span style="font-size:10px;font-weight:700;color:#334155;">${esc(v)}</span>
-              <div style="width:72%;height:${pct}%;background:${cols[idx % cols.length]};border-radius:4px 4px 0 0;"></div>
-              <span style="font-size:10px;color:#475569;font-weight:600;">${esc(lb)}</span>
-            </div>`;
-          }).join('')}
-        </div>`;
+      div.innerHTML = renderSlideChartMarkup(el);
     }
 
     if (interactive) {
+      if (el.anim && animOrderMap && animOrderMap.has(el.id)) {
+        const badge = document.createElement('div');
+        badge.className = 'pp-anim-badge';
+        badge.title = 'Animation order: ' + el.anim;
+        badge.textContent = String(animOrderMap.get(el.id));
+        div.appendChild(badge);
+      }
+
       const actions = document.createElement('div');
       actions.className = 'pp-el-actions';
       const dupBtn = document.createElement('button');
@@ -365,23 +431,48 @@
       actions.appendChild(delBtn);
       div.appendChild(actions);
 
-      const resizeHandle = document.createElement('div');
-      resizeHandle.className = 'pp-el-resize';
-      div.appendChild(resizeHandle);
-      attachDragAndResize(div, resizeHandle, el);
+      const rotateKnob = document.createElement('div');
+      rotateKnob.className = 'pp-el-rotate-knob';
+      rotateKnob.title = 'Drag to rotate element';
+      div.appendChild(rotateKnob);
+
+      const dirs = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+      const handles = dirs.map((dir) => {
+        const h = document.createElement('div');
+        h.className = `pp-resize-h ${dir}` + (dir === 'se' ? ' pp-el-resize' : '');
+        h.dataset.dir = dir;
+        div.appendChild(h);
+        return h;
+      });
+      attachDragAndResize(div, handles, rotateKnob, el);
     }
 
     return div;
   }
 
-  function attachDragAndResize(elDiv, resizeHandle, el) {
+  function showSnapLines(canvas, snapX, snapY) {
+    canvas.querySelectorAll('.pp-snap-line-v,.pp-snap-line-h').forEach((n) => n.remove());
+    if (snapX !== null) {
+      const v = document.createElement('div');
+      v.className = 'pp-snap-line-v';
+      v.style.left = snapX + '%';
+      canvas.appendChild(v);
+    }
+    if (snapY !== null) {
+      const h = document.createElement('div');
+      h.className = 'pp-snap-line-h';
+      h.style.top = snapY + '%';
+      canvas.appendChild(h);
+    }
+  }
+
+  function attachDragAndResize(elDiv, handles, rotateKnob, el) {
     elDiv.addEventListener('pointerdown', (e) => {
-      if (e.target === resizeHandle || (e.target.closest && e.target.closest('.pp-el-actions'))) return;
+      if (e.target.closest && (e.target.closest('.pp-resize-h') || e.target.closest('.pp-el-rotate-knob') || e.target.closest('.pp-el-actions'))) return;
       state.selectedElId = el.id;
       document.querySelectorAll('#ppCanvas .pp-el').forEach((n) => n.classList.toggle('selected', n === elDiv));
       syncRibbonWithSelection();
 
-      // Only drag if clicking outer frame or non-focused text or image
       const canvas = document.getElementById('ppCanvas');
       const rect = canvas.getBoundingClientRect();
       const startX = e.clientX;
@@ -393,37 +484,87 @@
       function onMove(ev) {
         const dx = ev.clientX - startX;
         const dy = ev.clientY - startY;
-        if (!moved && Math.hypot(dx, dy) < 6) return;
+        if (!moved && Math.hypot(dx, dy) < 5) return;
         moved = true;
-        el.x = Math.max(0, Math.min(96 - el.w, Math.round((origX + (dx / rect.width) * 100) * 10) / 10));
-        el.y = Math.max(0, Math.min(96 - el.h, Math.round((origY + (dy / rect.height) * 100) * 10) / 10));
+        let nx = Math.max(0, Math.min(98 - el.w, origX + (dx / rect.width) * 100));
+        let ny = Math.max(0, Math.min(98 - el.h, origY + (dy / rect.height) * 100));
+        let snapX = null, snapY = null;
+        if (Math.abs((nx + el.w / 2) - 50) < 1.5) { nx = 50 - el.w / 2; snapX = 50; }
+        else if (Math.abs(nx - 6) < 1.2) { nx = 6; snapX = 6; }
+        if (Math.abs((ny + el.h / 2) - 50) < 1.5) { ny = 50 - el.h / 2; snapY = 50; }
+        else if (Math.abs(ny - 6) < 1.2) { ny = 6; snapY = 6; }
+        el.x = Math.round(nx * 10) / 10;
+        el.y = Math.round(ny * 10) / 10;
         elDiv.style.left = el.x + '%';
         elDiv.style.top = el.y + '%';
+        showSnapLines(canvas, snapX, snapY);
       }
       function onUp() {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
+        showSnapLines(canvas, null, null);
         if (moved) markDirty();
       }
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
     });
 
-    resizeHandle.addEventListener('pointerdown', (e) => {
+    handles.forEach((hEl) => {
+      hEl.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        const dir = hEl.dataset.dir;
+        const canvas = document.getElementById('ppCanvas');
+        const rect = canvas.getBoundingClientRect();
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origX = el.x, origY = el.y, origW = el.w, origH = el.h;
+        function onMove(ev) {
+          const dx = ((ev.clientX - startX) / rect.width) * 100;
+          const dy = ((ev.clientY - startY) / rect.height) * 100;
+          let nx = origX, ny = origY, nw = origW, nh = origH;
+          if (dir.includes('e')) nw = Math.max(8, Math.min(98 - origX, origW + dx));
+          if (dir.includes('s')) nh = Math.max(6, Math.min(98 - origY, origH + dy));
+          if (dir.includes('w')) {
+            const clampedDx = Math.min(origW - 8, Math.max(-origX, dx));
+            nx = origX + clampedDx;
+            nw = origW - clampedDx;
+          }
+          if (dir.includes('n')) {
+            const clampedDy = Math.min(origH - 6, Math.max(-origY, dy));
+            ny = origY + clampedDy;
+            nh = origH - clampedDy;
+          }
+          el.x = Math.round(nx * 10) / 10;
+          el.y = Math.round(ny * 10) / 10;
+          el.w = Math.round(nw * 10) / 10;
+          el.h = Math.round(nh * 10) / 10;
+          elDiv.style.left = el.x + '%';
+          elDiv.style.top = el.y + '%';
+          elDiv.style.width = el.w + '%';
+          elDiv.style.height = el.h + '%';
+        }
+        function onUp() {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          markDirty();
+        }
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+    });
+
+    rotateKnob.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
-      const canvas = document.getElementById('ppCanvas');
-      const rect = canvas.getBoundingClientRect();
-      const startX = e.clientX;
-      const startY = e.clientY;
-      const origW = el.w;
-      const origH = el.h;
+      const boxRect = elDiv.getBoundingClientRect();
+      const cx = boxRect.left + boxRect.width / 2;
+      const cy = boxRect.top + boxRect.height / 2;
       function onMove(ev) {
-        const dw = ((ev.clientX - startX) / rect.width) * 100;
-        const dh = ((ev.clientY - startY) / rect.height) * 100;
-        el.w = Math.max(10, Math.min(98 - el.x, Math.round((origW + dw) * 10) / 10));
-        el.h = Math.max(8, Math.min(98 - el.y, Math.round((origH + dh) * 10) / 10));
-        elDiv.style.width = el.w + '%';
-        elDiv.style.height = el.h + '%';
+        let deg = Math.round((Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI + 90);
+        if (ev.shiftKey) deg = Math.round(deg / 15) * 15;
+        el.rotate = deg;
+        elDiv.style.transform = `rotate(${deg}deg)`;
+        const rotSel = document.getElementById('ppElRotate');
+        if (rotSel) rotSel.value = String(deg);
       }
       function onUp() {
         window.removeEventListener('pointermove', onMove);
@@ -439,10 +580,17 @@
     const el = getSelectedEl();
     const slide = getActiveSlide();
     document.getElementById('ppSlideBgColor').value = /^#[0-9a-f]{6}$/i.test(slide.bg || '') ? slide.bg : '#ffffff';
+    if (document.getElementById('ppTransitionSelect')) {
+      document.getElementById('ppTransitionSelect').value = slide.transition || state.deck.transition || 'fade';
+    }
+    if (document.getElementById('ppTransDuration')) {
+      document.getElementById('ppTransDuration').value = String(slide.transDuration || state.deck.transDuration || '0.45');
+    }
     if (!el) return;
     if (el.fontFamily && document.getElementById('ppFontFamily')) document.getElementById('ppFontFamily').value = el.fontFamily;
     if (el.fontSize) document.getElementById('ppFontSize').value = String(el.fontSize);
     if (document.getElementById('ppElRotate')) document.getElementById('ppElRotate').value = String(el.rotate || 0);
+    if (document.getElementById('ppElAnimSelect')) document.getElementById('ppElAnimSelect').value = el.anim || '';
     if (el.color && /^#[0-9a-f]{6}$/i.test(el.color)) document.getElementById('ppElTextColor').value = el.color;
     if (el.bg && /^#[0-9a-f]{6}$/i.test(el.bg)) document.getElementById('ppElBgColor').value = el.bg;
     document.getElementById('btnElBold')?.classList.toggle('active', !!el.bold);
@@ -456,6 +604,8 @@
     document.getElementById('btnElAlignR')?.classList.toggle('active', el.align === 'right');
     renderQuickActionBar(el);
   }
+
+  let openChartModalFn = null;
 
   function renderQuickActionBar(optEl) {
     const bar = document.getElementById('ppQuickActionBar');
@@ -473,6 +623,8 @@
       html += `<button type="button" class="pp-qbar-btn" data-pq="delRow">-Row</button>`;
       html += `<button type="button" class="pp-qbar-btn" data-pq="addCol">+Col</button>`;
       html += `<button type="button" class="pp-qbar-btn" data-pq="delCol">-Col</button>`;
+    } else if (el.type === 'chart') {
+      html += `<button type="button" class="pp-qbar-btn" data-pq="editChart">Edit Chart / Type</button>`;
     } else if (el.type === 'shape' || el.type === 'text') {
       const bgHex = (el.bg && /^#[0-9a-f]{6}$/i.test(el.bg)) ? el.bg : '#ea580c';
       const fgHex = (el.color && /^#[0-9a-f]{6}$/i.test(el.color)) ? el.color : '#0f172a';
@@ -497,6 +649,7 @@
       btn.onclick = () => {
         const a = btn.dataset.pq;
         if (['addRow', 'delRow', 'addCol', 'delCol'].includes(a)) mutateSlideTable(el, a);
+        else if (a === 'editChart' && openChartModalFn) openChartModalFn(el);
         else if (a === 'border') document.getElementById('btnElBorder')?.click();
         else if (a === 'front') document.getElementById('btnBringFront')?.click();
         else if (a === 'back') document.getElementById('btnSendBack')?.click();
@@ -514,13 +667,21 @@
     canvas.dataset.ratio = state.deck.slideSize === '4:3' ? '4:3' : '16:9';
     canvas.style.background = slide.bg || '#ffffff';
     canvas.innerHTML = '';
+    const animOrderMap = new Map();
+    let animSeq = 1;
     (slide.elements || []).forEach((el) => {
-      canvas.appendChild(buildElementNode(el, true));
+      if (el.anim && el.anim !== 'none') animOrderMap.set(el.id, animSeq++);
+    });
+    (slide.elements || []).forEach((el) => {
+      canvas.appendChild(buildElementNode(el, true, animOrderMap));
     });
     const notesEl = document.getElementById('ppNotesInput');
     if (notesEl) notesEl.value = slide.notes || '';
+    const countText = `Slide ${state.activeSlideIdx + 1} / ${state.deck.slides.length}`;
     const countBadge = document.getElementById('ppSlideCounterBadge');
-    if (countBadge) countBadge.textContent = `Slide ${state.activeSlideIdx + 1} / ${state.deck.slides.length}`;
+    if (countBadge) countBadge.textContent = countText;
+    const statusCount = document.getElementById('ppStatusSlideCount');
+    if (statusCount) statusCount.textContent = `${countText} • ${state.deck.slideSize || '16:9'}`;
     syncRibbonWithSelection();
     renderQuickActionBar();
   }
@@ -1189,26 +1350,49 @@
       markDirty();
       toast('Slide size: ' + e.target.value);
     };
-    document.getElementById('btnAddSlideChart').onclick = () => {
-      showModal('Insert Editable Slide Chart', `<div style="display:grid;gap:10px;">
-        <div><label style="font-size:12px;font-weight:600;">Chart Title</label><input type="text" id="ppChTitle" class="es-input" value="Quarterly Revenue (₹ Lakhs)"></div>
-        <div><label style="font-size:12px;font-weight:600;">Labels (comma separated)</label><input type="text" id="ppChLabels" class="es-input" value="Q1, Q2, Q3, Q4"></div>
-        <div><label style="font-size:12px;font-weight:600;">Values (comma separated numbers)</label><input type="text" id="ppChValues" class="es-input" value="24, 38, 31, 49"></div>
-        <button type="button" class="es-btn es-btn-ppt" id="ppBtnInsChartNow">Insert Chart on Slide</button>
+    const openChartModal = (editEl = null) => {
+      const curType = (editEl && editEl.chartType) || 'column';
+      const curTitle = (editEl && editEl.title) || 'Quarterly Revenue (₹ Lakhs)';
+      const curLabels = (editEl && Array.isArray(editEl.labels)) ? editEl.labels.join(', ') : 'Q1, Q2, Q3, Q4';
+      const curValues = (editEl && Array.isArray(editEl.values)) ? editEl.values.join(', ') : '24, 38, 31, 49';
+      showModal(editEl ? 'Edit Slide Chart' : 'Insert Editable Slide Chart', `<div style="display:grid;gap:10px;">
+        <div><label style="font-size:12px;font-weight:600;">Chart Type</label>
+          <select id="ppChType" class="es-select-mini" style="width:100%;height:34px;margin-top:4px;">
+            <option value="column" ${curType==='column'?'selected':''}>Column Chart (Vertical Bars)</option>
+            <option value="bar" ${curType==='bar'?'selected':''}>Bar Chart (Horizontal)</option>
+            <option value="line" ${curType==='line'?'selected':''}>Line Trend Chart</option>
+            <option value="pie" ${curType==='pie'?'selected':''}>Pie Share Chart</option>
+            <option value="doughnut" ${curType==='doughnut'?'selected':''}>Doughnut Chart</option>
+          </select>
+        </div>
+        <div><label style="font-size:12px;font-weight:600;">Chart Title</label><input type="text" id="ppChTitle" class="es-input" value="${esc(curTitle)}"></div>
+        <div><label style="font-size:12px;font-weight:600;">Labels (comma separated)</label><input type="text" id="ppChLabels" class="es-input" value="${esc(curLabels)}"></div>
+        <div><label style="font-size:12px;font-weight:600;">Values (comma separated numbers)</label><input type="text" id="ppChValues" class="es-input" value="${esc(curValues)}"></div>
+        <button type="button" class="es-btn es-btn-ppt" id="ppBtnInsChartNow">${editEl ? 'Update Chart' : 'Insert Chart on Slide'}</button>
       </div>`);
       document.getElementById('ppBtnInsChartNow').onclick = () => {
+        const chartType = document.getElementById('ppChType').value;
         const title = document.getElementById('ppChTitle').value.trim() || 'Performance Chart';
         const labels = document.getElementById('ppChLabels').value.split(',').map((s) => s.trim()).filter(Boolean);
         const values = document.getElementById('ppChValues').value.split(',').map((s) => parseFloat(s.trim()) || 0);
-        const id = 'ch_' + Date.now();
-        getActiveSlide().elements.push({ id, type: 'chart', x: 14, y: 24, w: 72, h: 60, title, labels, values });
-        state.selectedElId = id;
+        if (editEl) {
+          editEl.chartType = chartType;
+          editEl.title = title;
+          editEl.labels = labels;
+          editEl.values = values;
+        } else {
+          const id = 'ch_' + Date.now();
+          getActiveSlide().elements.push({ id, type: 'chart', chartType, x: 14, y: 24, w: 72, h: 60, title, labels, values });
+          state.selectedElId = id;
+        }
         closeModal();
         renderEditor();
         markDirty();
-        toast('Inserted chart onto active slide.');
+        toast(editEl ? 'Updated chart.' : `Inserted ${chartType} chart onto slide.`);
       };
     };
+    openChartModalFn = openChartModal;
+    document.getElementById('btnAddSlideChart').onclick = () => openChartModal(null);
     document.getElementById('btnAddSlideTable').onclick = () => {
       const id = 'tb_' + Date.now();
       getActiveSlide().elements.push({ id, type: 'table', x: 8, y: 30, w: 84, h: 36, rows: [['Metric', 'Q1', 'Q2'], ['Revenue', '₹24L', '₹31L'], ['Growth', '+12%', '+29%']] });
@@ -1340,17 +1524,128 @@
       markDirty();
       toast('Applied theme "' + th.name + '" to all slides.');
     };
+    document.getElementById('ppSlideGradSelect').onchange = (e) => {
+      if (!e.target.value) return;
+      getActiveSlide().bg = e.target.value;
+      renderEditor();
+      markDirty();
+      toast('Applied gradient slide background.');
+      e.target.value = '';
+    };
     document.getElementById('ppTransitionSelect').onchange = (e) => {
       state.deck.transition = e.target.value;
+      getActiveSlide().transition = e.target.value;
       markDirty();
-      toast('Presenter transition: ' + e.target.value);
+      toast('Slide transition: ' + e.target.value);
+    };
+    document.getElementById('ppTransDuration').onchange = (e) => {
+      state.deck.transDuration = e.target.value;
+      getActiveSlide().transDuration = e.target.value;
+      markDirty();
+      toast(`Transition duration: ${e.target.value}s`);
+    };
+    document.getElementById('btnApplyTransAll').onclick = () => {
+      const tr = document.getElementById('ppTransitionSelect').value;
+      const dur = document.getElementById('ppTransDuration').value;
+      state.deck.transition = tr;
+      state.deck.transDuration = dur;
+      state.deck.slides.forEach((s) => { s.transition = tr; s.transDuration = dur; });
+      markDirty();
+      toast(`Applied "${tr}" transition (${dur}s) to all ${state.deck.slides.length} slides.`);
+    };
+    document.getElementById('btnPreviewTransition').onclick = () => {
+      const canvas = document.getElementById('ppCanvas');
+      const tr = document.getElementById('ppTransitionSelect').value;
+      const dur = document.getElementById('ppTransDuration').value;
+      if (!canvas || tr === 'none') { toast('Select Fade, Slide, or Zoom transition to preview.'); return; }
+      canvas.classList.remove('pp-trans-fade', 'pp-trans-slide', 'pp-trans-zoom');
+      void canvas.offsetWidth;
+      canvas.style.animationDuration = dur + 's';
+      canvas.classList.add('pp-trans-' + tr);
     };
     document.getElementById('ppElAnimSelect').onchange = (e) => {
       const el = getSelectedEl();
       if (!el) { toast('Select a box on the slide first.'); e.target.value = ''; return; }
       el.anim = e.target.value;
+      renderSlideCanvas();
       markDirty();
       toast('Box animation: ' + (e.target.value || 'None'));
+    };
+    document.getElementById('btnPreviewAnim').onclick = () => {
+      const slide = getActiveSlide();
+      const canvas = document.getElementById('ppCanvas');
+      if (!canvas) return;
+      const nodes = Array.from(canvas.querySelectorAll('.pp-el'));
+      let count = 0;
+      (slide.elements || []).forEach((el, idx) => {
+        if (!el.anim || el.anim === 'none' || !nodes[idx]) return;
+        const n = nodes[idx];
+        n.classList.remove('pp-anim-fade', 'pp-anim-fly', 'pp-anim-zoom');
+        void n.offsetWidth;
+        n.style.animationDelay = (count * 0.25) + 's';
+        n.classList.add('pp-anim-' + el.anim);
+        count++;
+      });
+      if (!count) toast('Add an animation (Fade In / Fly / Zoom) to a box first.');
+    };
+    document.getElementById('btnClearSlideAnims').onclick = () => {
+      const slide = getActiveSlide();
+      (slide.elements || []).forEach((el) => delete el.anim);
+      renderSlideCanvas();
+      markDirty();
+      toast('Cleared box animations on active slide.');
+    };
+    const toggleNotesPane = () => {
+      const bar = document.getElementById('ppNotesBar');
+      if (!bar) return;
+      const hidden = bar.style.display === 'none';
+      bar.style.display = hidden ? 'flex' : 'none';
+      document.getElementById('btnViewNotesToggle')?.classList.toggle('active', hidden);
+      document.getElementById('btnStatusNotes')?.classList.toggle('active', hidden);
+    };
+    document.getElementById('btnViewNotesToggle').onclick = toggleNotesPane;
+    document.getElementById('btnStatusNotes').onclick = toggleNotesPane;
+    document.getElementById('btnStatusSorter').onclick = () => document.getElementById('btnSlideSorter').click();
+    document.getElementById('btnStatusPresent').onclick = () => openPresenter(state.activeSlideIdx);
+    document.getElementById('btnReviewNotes').onclick = () => {
+      const bar = document.getElementById('ppNotesBar');
+      if (bar) bar.style.display = 'flex';
+      document.getElementById('ppNotesInput')?.focus();
+    };
+    document.getElementById('btnDeckReviewCheck').onclick = () => {
+      const slides = state.deck.slides || [];
+      const totalEls = slides.reduce((acc, s) => acc + (s.elements ? s.elements.length : 0), 0);
+      const withNotes = slides.filter((s) => s.notes && s.notes.trim()).length;
+      const emptySlides = slides.filter((s) => !s.elements || !s.elements.length).length;
+      showModal('Deck Audit & Review Summary', `<div style="display:grid;gap:8px;font-size:13px;">
+        <div><strong>Deck Title:</strong> ${esc(state.deck.name)}</div>
+        <div><strong>Total Slides:</strong> ${slides.length} (${state.deck.slideSize || '16:9'})</div>
+        <div><strong>Total Slide Objects:</strong> ${totalEls}</div>
+        <div><strong>Slides with Speaker Notes:</strong> ${withNotes} / ${slides.length}</div>
+        <div><strong>Blank Slides:</strong> ${emptySlides}</div>
+      </div>`);
+    };
+    document.getElementById('btnDeckTidy').onclick = () => {
+      let removed = 0;
+      state.deck.slides.forEach((s) => {
+        const before = (s.elements || []).length;
+        s.elements = (s.elements || []).filter((e) => e.type !== 'text' || (e.text && e.text.trim()));
+        removed += before - s.elements.length;
+      });
+      renderEditor();
+      markDirty();
+      toast(removed ? `Removed ${removed} empty text box(es).` : 'Deck is already clean (no empty boxes).');
+    };
+    document.getElementById('btnPpToggleGuides').onclick = (e) => {
+      const canvas = document.getElementById('ppCanvas');
+      if (!canvas) return;
+      const on = canvas.classList.toggle('pp-show-guides');
+      e.currentTarget.classList.toggle('active', on);
+      toast(on ? 'Slide alignment gridlines ON' : 'Slide alignment gridlines OFF');
+    };
+    document.getElementById('ppCanvasZoom').onchange = (e) => {
+      const canvas = document.getElementById('ppCanvas');
+      if (canvas) canvas.style.zoom = e.target.value;
     };
     document.getElementById('btnSmartArt').onclick = () => {
       showModal('Insert SmartArt Graphic', `<div style="display:grid;gap:8px;">
@@ -1645,6 +1940,7 @@
   global.ppApp = {
     switchView,
     setAssistantTab,
+    openChartEditor: (el) => openChartModalFn && openChartModalFn(el),
     openPresenterFromStart: () => openPresenter(0),
     loadDeck: async (id) => {
       const deck = await global.PptStorage.getDeck(id);

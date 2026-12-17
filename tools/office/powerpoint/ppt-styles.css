@@ -159,20 +159,121 @@ html.dark .pp-stage-area {
   word-break: break-word;
   white-space: pre-wrap;
 }
-.pp-el-resize {
+.pp-el-resize,
+.pp-resize-h {
   position: absolute;
-  right: -4px;
-  bottom: -4px;
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   border-radius: 2px;
   background: #ea580c;
   border: 1.5px solid #ffffff;
-  cursor: nwse-resize;
   display: none;
+  z-index: 30;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
 }
-.pp-el.selected .pp-el-resize {
+.pp-el.selected .pp-el-resize,
+.pp-el.selected .pp-resize-h {
   display: block;
+}
+.pp-resize-h.nw { left: -5px; top: -5px; cursor: nwse-resize; }
+.pp-resize-h.n  { left: 50%; top: -5px; transform: translateX(-50%); cursor: ns-resize; }
+.pp-resize-h.ne { right: -5px; top: -5px; cursor: nesw-resize; }
+.pp-resize-h.e  { right: -5px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+.pp-resize-h.se { right: -5px; bottom: -5px; cursor: nwse-resize; }
+.pp-resize-h.s  { left: 50%; bottom: -5px; transform: translateX(-50%); cursor: ns-resize; }
+.pp-resize-h.sw { left: -5px; bottom: -5px; cursor: nesw-resize; }
+.pp-resize-h.w  { left: -5px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+
+.pp-el-rotate-knob {
+  position: absolute;
+  left: 50%;
+  top: -24px;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 99px;
+  background: #c43e1c;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  cursor: grab;
+  display: none;
+  z-index: 32;
+}
+.pp-el-rotate-knob::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: 1.5px;
+  height: 10px;
+  background: #c43e1c;
+  transform: translateX(-50%);
+}
+.pp-el.selected .pp-el-rotate-knob {
+  display: block;
+}
+
+.pp-snap-line-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  border-left: 1.5px dashed #ea580c;
+  pointer-events: none;
+  z-index: 80;
+}
+.pp-snap-line-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  border-top: 1.5px dashed #ea580c;
+  pointer-events: none;
+  z-index: 80;
+}
+
+.pp-anim-badge {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  z-index: 31;
+  pointer-events: none;
+}
+
+.pp-slide-canvas.pp-show-guides {
+  background-image: linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 10% 10%;
+}
+
+.pp-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 12px;
+  background: var(--es-surface);
+  border-top: 1px solid var(--es-border);
+  font-size: 11.5px;
+  color: var(--es-muted);
+  flex-shrink: 0;
+}
+.pp-status-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .pp-el-actions {
   position: absolute;

@@ -17,6 +17,7 @@
   ];
 
   let _chartInstance = null;
+  const _canvasCharts = new WeakMap();
 
   function parseRangeStr(rangeStr) {
     const clean = String(rangeStr || 'A1:B6').trim().toUpperCase();
@@ -113,9 +114,10 @@
     if (typeof Chart === 'undefined') {
       throw new Error('Chart.js failed to load.');
     }
-    if (_chartInstance) {
-      _chartInstance.destroy();
-      _chartInstance = null;
+    const prev = _canvasCharts.get(canvasEl);
+    if (prev) {
+      prev.destroy();
+      _canvasCharts.delete(canvasEl);
     }
 
     const extracted = extractChartDataset(config, getValFn);
@@ -162,7 +164,7 @@
       };
     }
 
-    _chartInstance = new Chart(canvasEl.getContext('2d'), {
+    const inst = new Chart(canvasEl.getContext('2d'), {
       type: chartJsType,
       data: {
         labels: extracted.labels,
@@ -170,11 +172,17 @@
       },
       options: opts
     });
-
-    return _chartInstance;
+    _canvasCharts.set(canvasEl, inst);
+    _chartInstance = inst;
+    return inst;
   }
 
-  function destroyChart() {
+  function destroyChart(canvasEl) {
+    if (canvasEl && _canvasCharts.has(canvasEl)) {
+      _canvasCharts.get(canvasEl).destroy();
+      _canvasCharts.delete(canvasEl);
+      return;
+    }
     if (_chartInstance) {
       _chartInstance.destroy();
       _chartInstance = null;

@@ -66,9 +66,9 @@
   })();
   </script>
 
-  <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v963">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v963">
-  <link rel="stylesheet" href="/tools/office/powerpoint/ppt-styles.css?v=v963">
+  <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v965">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v965">
+  <link rel="stylesheet" href="/tools/office/powerpoint/ppt-styles.css?v=v965">
 
   <!-- Client-Side Icons & PPTX Libraries -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -101,8 +101,13 @@
     <button type="button" class="ms-rib-file es-nav-tab" data-view="dashboard" title="Backstage: New, Open &amp; Recent Decks">File</button>
     <button type="button" class="ms-rib-tab es-nav-tab active" data-view="editor" data-ribtab="home">Home</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="insert">Insert</button>
-    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="design">Design &amp; Show</button>
-    <button type="button" class="ms-rib-tab es-nav-tab" data-view="assistant">Slide Assistant</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="design">Design</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="transitions">Transitions</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="animations">Animations</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="slideshow">Slide Show</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="review">Review</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="view">View</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="assistant">Assistant</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="templates" id="ppTabTemplatesBtn">Templates (100)</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="learn">Learn</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="quiz">Quiz</button>
@@ -292,41 +297,124 @@
               <div class="ms-rib-group-items">
                 <select id="ppThemeSelect" class="es-select-mini" title="Apply Slide Theme"></select>
                 <button type="button" id="btnApplyThemeAll" class="es-tool-btn es-tool-text">Apply To All</button>
+              </div>
+              <span class="ms-rib-group-label">Themes</span>
+            </div>
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
                 <select id="ppSlideSizeSelect" class="es-select-mini" title="Slide Aspect Size">
                   <option value="16:9" selected>Size: 16:9 Wide</option>
                   <option value="4:3">Size: 4:3 Standard</option>
                 </select>
                 <label class="es-color-btn" title="Slide Background Color">Slide BG<input type="color" id="ppSlideBgColor" value="#ffffff"></label>
-                <button type="button" id="btnSlideFooter" class="es-tool-btn es-tool-text" title="Add Footer & Slide Numbers to All Slides">Header/Footer</button>
+                <select id="ppSlideGradSelect" class="es-select-mini" title="Slide Background Gradient">
+                  <option value="">Gradient BG...</option>
+                  <option value="linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)">Midnight Navy</option>
+                  <option value="linear-gradient(135deg, #ffffff 0%, #e0f2fe 100%)">Soft Sky Light</option>
+                  <option value="linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)">Warm Sunrise</option>
+                  <option value="linear-gradient(135deg, #064e3b 0%, #0f766e 100%)">Emerald Executive</option>
+                </select>
+                <button type="button" id="btnSlideFooter" class="es-tool-btn es-tool-text" title="Add Footer &amp; Slide Numbers to All Slides">Header/Footer</button>
               </div>
-              <span class="ms-rib-group-label">Themes &amp; Master</span>
+              <span class="ms-rib-group-label">Customize &amp; Background</span>
+            </div>
+          </div>
+
+          <!-- TRANSITIONS TAB -->
+          <div id="ppRib-transitions" class="ms-rib-panel">
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnPreviewTransition" class="es-tool-btn es-tool-text" title="Preview Slide Transition Right Now">▶ Preview</button>
+                <select id="ppTransitionSelect" class="es-select-mini" title="Presenter Transition Effect">
+                  <option value="none">None</option>
+                  <option value="fade" selected>Fade</option>
+                  <option value="slide">Push / Slide</option>
+                  <option value="zoom">Zoom</option>
+                </select>
+              </div>
+              <span class="ms-rib-group-label">Transition to This Slide</span>
             </div>
             <div class="ms-rib-group">
               <div class="ms-rib-group-items">
-                <select id="ppTransitionSelect" class="es-select-mini" title="Presenter Transition Effect">
-                  <option value="none">Transition: None</option>
-                  <option value="fade" selected>Transition: Fade</option>
-                  <option value="slide">Transition: Slide</option>
-                  <option value="zoom">Transition: Zoom</option>
+                <select id="ppTransDuration" class="es-select-mini" title="Transition Duration">
+                  <option value="0.25">Speed: Fast (0.25s)</option>
+                  <option value="0.45" selected>Speed: Medium (0.45s)</option>
+                  <option value="0.9">Speed: Slow (0.90s)</option>
                 </select>
+                <button type="button" id="btnApplyTransAll" class="es-tool-btn es-tool-text" title="Apply Transition &amp; Duration to Entire Deck">Apply To All</button>
+              </div>
+              <span class="ms-rib-group-label">Timing</span>
+            </div>
+          </div>
+
+          <!-- ANIMATIONS TAB -->
+          <div id="ppRib-animations" class="ms-rib-panel">
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnPreviewAnim" class="es-tool-btn es-tool-text" title="Preview Box Entrance Animations">▶ Preview Anim</button>
                 <select id="ppElAnimSelect" class="es-select-mini" title="Selected Box Entrance Animation">
                   <option value="">Anim: None</option>
-                  <option value="fade">Anim: Fade In</option>
-                  <option value="fly">Anim: Fly Left</option>
-                  <option value="zoom">Anim: Zoom In</option>
+                  <option value="fade">Fade In</option>
+                  <option value="fly">Fly In (Slide)</option>
+                  <option value="zoom">Zoom In</option>
                 </select>
+                <button type="button" id="btnClearSlideAnims" class="es-tool-btn es-tool-text" title="Remove Animations from Active Slide">Clear Slide Anims</button>
               </div>
-              <span class="ms-rib-group-label">Animations &amp; Transitions</span>
+              <span class="ms-rib-group-label">Box Entrance Animation</span>
             </div>
+          </div>
+
+          <!-- SLIDE SHOW TAB -->
+          <div id="ppRib-slideshow" class="ms-rib-panel">
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnShowFromStart" class="es-tool-btn es-tool-text" onclick="window.ppApp.openPresenterFromStart()">▶ From Beginning</button>
+                <button type="button" id="btnPpPresentCur" class="es-tool-btn es-tool-text" title="Present From Active Slide">▶ From Current Slide</button>
+              </div>
+              <span class="ms-rib-group-label">Start Slide Show</span>
+            </div>
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnPpExportPptx').click()">Export .PPTX</button>
+                <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnPpExportPdf').click()">Print Handouts</button>
+              </div>
+              <span class="ms-rib-group-label">Export &amp; Handouts</span>
+            </div>
+          </div>
+
+          <!-- REVIEW TAB -->
+          <div id="ppRib-review" class="ms-rib-panel">
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnReviewNotes" class="es-tool-btn es-tool-text" title="Focus / Toggle Speaker Notes">Speaker Notes</button>
+                <button type="button" id="btnDeckReviewCheck" class="es-tool-btn es-tool-text" title="Audit Slide Titles, Notes &amp; Element Count">Deck Audit Check</button>
+                <button type="button" id="btnDeckTidy" class="es-tool-btn es-tool-text" title="Remove Blank Placeholder Text Boxes">Clean Empty Boxes</button>
+              </div>
+              <span class="ms-rib-group-label">Comments &amp; Deck Audit</span>
+            </div>
+          </div>
+
+          <!-- VIEW TAB -->
+          <div id="ppRib-view" class="ms-rib-panel">
             <div class="ms-rib-group">
               <div class="ms-rib-group-items">
                 <button type="button" id="btnSlideSorter" class="es-tool-btn es-tool-text">Slide Sorter</button>
-                <button type="button" class="es-tool-btn es-tool-text" onclick="window.ppApp.openPresenterFromStart()">From Start</button>
-                <button type="button" id="btnPpPresentCur" class="es-tool-btn es-tool-text" title="Present From Active Slide">From Current</button>
-                <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnPpExportPptx').click()">Download .PPTX</button>
-                <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnPpExportPdf').click()">Print / PDF</button>
+                <button type="button" id="btnViewNotesToggle" class="es-tool-btn es-tool-text active">Notes Pane</button>
+                <button type="button" id="btnPpToggleGuides" class="es-tool-btn es-tool-text" title="Show/Hide 10% Alignment Grid Overlay">Gridlines</button>
               </div>
-              <span class="ms-rib-group-label">Slide Show &amp; Export</span>
+              <span class="ms-rib-group-label">Presentation Views &amp; Show</span>
+            </div>
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <select id="ppCanvasZoom" class="es-select-mini" title="Stage Canvas Zoom">
+                  <option value="0.75">Zoom 75%</option>
+                  <option value="0.9">Zoom 90%</option>
+                  <option value="1" selected>Zoom 100%</option>
+                  <option value="1.15">Zoom 115%</option>
+                  <option value="1.3">Zoom 130%</option>
+                </select>
+              </div>
+              <span class="ms-rib-group-label">Zoom</span>
             </div>
           </div>
         </div>
@@ -350,11 +438,19 @@
                 <div id="ppSidePaneBody" class="ms-task-pane-body"></div>
               </aside>
             </div>
-            <div class="pp-notes-bar">
+            <div id="ppNotesBar" class="pp-notes-bar">
               <div class="pp-notes-header">
                 <span>Click to add Speaker Notes (Synced to Presenter Mode &amp; .PPTX)</span>
               </div>
               <textarea id="ppNotesInput" class="pp-notes-input" placeholder="Write talking points for this slide..."></textarea>
+            </div>
+            <div id="ppStatusBar" class="pp-status-bar">
+              <span id="ppStatusSlideCount">Slide 1 of 1</span>
+              <div class="pp-status-right">
+                <button type="button" id="btnStatusNotes" class="es-btn es-btn-sm">Notes</button>
+                <button type="button" id="btnStatusSorter" class="es-btn es-btn-sm">Sorter View</button>
+                <button type="button" id="btnStatusPresent" class="es-btn es-btn-sm es-btn-ppt">Present</button>
+              </div>
             </div>
           </div>
         </div>
@@ -487,11 +583,11 @@
     <div id="ppLaserDot" class="pp-laser-dot"></div>
   </div>
 
-  <script src="/tools/office/font-gallery.js?v=v963"></script>
-  <script src="/tools/office/shapes-gallery.js?v=v963"></script>
-  <script src="/tools/office/powerpoint/ppt-storage.js?v=v963"></script>
-  <script src="/tools/office/powerpoint/pptx-bridge.js?v=v963"></script>
-  <script src="/tools/office/powerpoint/ppt-data.js?v=v963"></script>
-  <script src="/tools/office/powerpoint/ppt-app.js?v=v963"></script>
+  <script src="/tools/office/font-gallery.js?v=v965"></script>
+  <script src="/tools/office/shapes-gallery.js?v=v965"></script>
+  <script src="/tools/office/powerpoint/ppt-storage.js?v=v965"></script>
+  <script src="/tools/office/powerpoint/pptx-bridge.js?v=v965"></script>
+  <script src="/tools/office/powerpoint/ppt-data.js?v=v965"></script>
+  <script src="/tools/office/powerpoint/ppt-app.js?v=v965"></script>
 </body>
 </html>
