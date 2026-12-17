@@ -3680,20 +3680,22 @@ ${sessionsBlock}
           ? `*📍MBA IN HEALTHCARE Semester ${semOrdinal} (${year}) ${baseSubject} Online Class${headerTeacher}*`
           : `*📍MBA Semester ${semOrdinal} (${year}) ${baseSubject} Online Class${headerTeacher}*`;
 
-        const sessionsBlock = groupSessions.map((sess, idx) => {
+        const sessionsBlock = groupSessions.map((sess) => {
+          const sd = new Date(sess.scheduledAt || sess.date || d);
+          const sYear = isNaN(sd.getTime()) ? year : sd.getFullYear();
+          const sDD = isNaN(sd.getTime()) ? dd : String(sd.getDate()).padStart(2, '0');
+          const sMM = isNaN(sd.getTime()) ? mm : String(sd.getMonth() + 1).padStart(2, '0');
           const sTime = formatTimeRangeNotice(sess.displayTime || sess._displayTime || sess.class_time || '', 'to');
           const sUrl = sess.link || '';
           const sTeacher = extractTeacherFromNotice(sess);
           const extraTeacher = (teachers.length > 1 && sTeacher) ? ` (${sTeacher})` : '';
-          return `*(Session ${idx + 1})${extraTeacher}*⤵️
-*⏰Class Time:- ${sTime}*
+          return `*🗓Date:- ${sDD}/${sMM}/${sYear}*
+*⏰Class Time:- ${sTime}${extraTeacher}*
 *🔗Class Link⤵️:-*
 ${sUrl}`;
         }).join('\n\n');
 
         let msg = `${headerPrefix}
-
-*🗓Date:- ${dd}/${mm}/${year}*
 
 ${sessionsBlock}
 
