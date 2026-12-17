@@ -511,6 +511,7 @@
 
     handles.forEach((hEl) => {
       hEl.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
         e.stopPropagation();
         const dir = hEl.dataset.dir;
         const canvas = document.getElementById('ppCanvas');
@@ -554,6 +555,7 @@
     });
 
     rotateKnob.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
       e.stopPropagation();
       const boxRect = elDiv.getBoundingClientRect();
       const cx = boxRect.left + boxRect.width / 2;
@@ -632,6 +634,7 @@
       html += `<label class="pp-qbar-color" title="Text Color">Text <input type="color" id="ppQbarFg" value="${fgHex}"></label>`;
       html += `<button type="button" class="pp-qbar-btn" data-pq="border">Border</button>`;
     }
+    html += `<button type="button" class="pp-qbar-btn" data-pq="rot15" title="Rotate +15°">↻15°</button>`;
     html += `<button type="button" class="pp-qbar-btn" data-pq="front">Front</button>`;
     html += `<button type="button" class="pp-qbar-btn" data-pq="back">Back</button>`;
     html += `<button type="button" class="pp-qbar-btn" data-pq="dup">⧉</button>`;
@@ -650,6 +653,7 @@
         const a = btn.dataset.pq;
         if (['addRow', 'delRow', 'addCol', 'delCol'].includes(a)) mutateSlideTable(el, a);
         else if (a === 'editChart' && openChartModalFn) openChartModalFn(el);
+        else if (a === 'rot15') { el.rotate = ((Number(el.rotate) || 0) + 15) % 360; renderSlideCanvas(); markDirty(); }
         else if (a === 'border') document.getElementById('btnElBorder')?.click();
         else if (a === 'front') document.getElementById('btnBringFront')?.click();
         else if (a === 'back') document.getElementById('btnSendBack')?.click();
@@ -1812,6 +1816,20 @@
           renderQuickActionBar(null);
         }
       });
+      let ppLongPress = null;
+      canvasEl.addEventListener('touchstart', (ev) => {
+        if (ev.touches.length !== 1) return;
+        const t = ev.touches[0];
+        const target = ev.target;
+        clearTimeout(ppLongPress);
+        ppLongPress = setTimeout(() => {
+          target.dispatchEvent(new MouseEvent('contextmenu', {
+            bubbles: true, cancelable: true, clientX: t.clientX, clientY: t.clientY
+          }));
+        }, 540);
+      }, { passive: true });
+      canvasEl.addEventListener('touchmove', () => clearTimeout(ppLongPress), { passive: true });
+      canvasEl.addEventListener('touchend', () => clearTimeout(ppLongPress), { passive: true });
       let ppMenu = document.getElementById('ppCtxMenu');
       if (!ppMenu) {
         ppMenu = document.createElement('div');

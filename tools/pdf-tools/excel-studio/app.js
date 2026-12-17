@@ -1649,24 +1649,63 @@
     };
     const floatBoxEl = document.getElementById('esFloatChartBox');
     const floatHdrEl = document.getElementById('esFloatChartHdr');
+    const floatGripEl = document.getElementById('esFloatChartGrip');
     if (floatBoxEl && floatHdrEl) {
       let fcDrag = null;
-      floatHdrEl.addEventListener('mousedown', (ev) => {
+      floatHdrEl.addEventListener('pointerdown', (ev) => {
         if (ev.target.closest('select,button')) return;
+        ev.preventDefault();
         const rect = floatBoxEl.getBoundingClientRect();
         const pRect = floatBoxEl.parentElement.getBoundingClientRect();
-        fcDrag = { sx: ev.clientX, sy: ev.clientY, left: rect.left - pRect.left, top: rect.top - pRect.top };
+        fcDrag = { sx: ev.clientX, sy: ev.clientY, left: rect.left - pRect.left, top: rect.top - pRect.top, maxL: Math.max(4, pRect.width - rect.width - 4), maxT: Math.max(4, pRect.height - 44) };
         const onMove = (mv) => {
           if (!fcDrag) return;
           floatBoxEl.style.right = 'auto';
           floatBoxEl.style.bottom = 'auto';
-          floatBoxEl.style.left = Math.max(4, fcDrag.left + (mv.clientX - fcDrag.sx)) + 'px';
-          floatBoxEl.style.top = Math.max(4, fcDrag.top + (mv.clientY - fcDrag.sy)) + 'px';
+          floatBoxEl.style.left = Math.max(4, Math.min(fcDrag.maxL, fcDrag.left + (mv.clientX - fcDrag.sx))) + 'px';
+          floatBoxEl.style.top = Math.max(4, Math.min(fcDrag.maxT, fcDrag.top + (mv.clientY - fcDrag.sy))) + 'px';
         };
-        const onUp = () => { fcDrag = null; document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
-        document.addEventListener('mousemove', onMove);
-        document.addEventListener('mouseup', onUp);
+        const onUp = () => { fcDrag = null; document.removeEventListener('pointermove', onMove); document.removeEventListener('pointerup', onUp); };
+        document.addEventListener('pointermove', onMove);
+        document.addEventListener('pointerup', onUp);
       });
+    }
+    if (floatBoxEl && floatGripEl) {
+      floatGripEl.addEventListener('pointerdown', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const rect = floatBoxEl.getBoundingClientRect();
+        const pRect = floatBoxEl.parentElement.getBoundingClientRect();
+        const sx = ev.clientX, sy = ev.clientY, sw = rect.width, sh = rect.height;
+        const onMove = (mv) => {
+          const nw = Math.max(220, Math.min(pRect.width - 16, sw + (mv.clientX - sx)));
+          const nh = Math.max(165, Math.min(pRect.height - 16, sh + (mv.clientY - sy)));
+          floatBoxEl.style.width = Math.round(nw) + 'px';
+          floatBoxEl.style.height = Math.round(nh) + 'px';
+        };
+        const onUp = () => { document.removeEventListener('pointermove', onMove); document.removeEventListener('pointerup', onUp); };
+        document.addEventListener('pointermove', onMove);
+        document.addEventListener('pointerup', onUp);
+      });
+    }
+    const mobileRangeBtn = document.getElementById('btnMobileRangeMode');
+    if (mobileRangeBtn) {
+      mobileRangeBtn.onclick = () => {
+        const on = controller.toggleRangeSelectMode();
+        mobileRangeBtn.classList.toggle('active', on);
+      };
+    }
+    const mobileActBtn = document.getElementById('btnMobileActions');
+    if (mobileActBtn) {
+      mobileActBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        const menu = document.getElementById('esCtxMenu');
+        if (!menu) return;
+        const bRect = mobileActBtn.getBoundingClientRect();
+        menu.style.left = Math.max(8, Math.min(window.innerWidth - 205, bRect.right - 190)) + 'px';
+        menu.style.top = Math.min(window.innerHeight - 360, bRect.bottom + 4) + 'px';
+        menu.classList.toggle('open');
+      };
     }
     document.getElementById('btnCellComment').onclick = openCellCommentModal;
     document.getElementById('btnReviewComment').onclick = openCellCommentModal;
@@ -1787,13 +1826,42 @@
         rmBtn.onclick = (ev) => { ev.stopPropagation(); badge.remove(); };
         tools.appendChild(colIn);
         tools.appendChild(rmBtn);
+        const shRes = document.createElement('div');
+        shRes.className = 'es-shape-resize';
+        shRes.title = 'Drag corner to resize shape';
+        shRes.onpointerdown = (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const sx = ev.clientX, sy = ev.clientY, sw = badge.offsetWidth, sh = badge.offsetHeight;
+          const mv = (m) => {
+            badge.style.width = Math.max(88, sw + (m.clientX - sx)) + 'px';
+            badge.style.height = Math.max(40, sh + (m.clientY - sy)) + 'px';
+          };
+          const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); };
+          document.addEventListener('pointermove', mv);
+          document.addEventListener('pointerup', up);
+        };
         badge.appendChild(fillLayer);
         badge.appendChild(span);
         badge.appendChild(tools);
+        badge.appendChild(shRes);
         badge.onpointerdown = (ev) => {
-          if (ev.target.tagName === 'BUTTON' || ev.target.tagName === 'INPUT' || ev.target.isContentEditable) return;
-          const sx = ev.clientX - badge.offsetLeft, sy = ev.clientY - badge.offsetTop;
-          const mv = (m) => { badge.style.left = Math.max(0, m.clientX - sx) + 'px'; badge.style.top = Math.max(0, m.clientY - sy) + 'px'; badge.style.right = 'auto'; };
+          if (ev.target.tagName === 'BUTTON' || ev.target.tagName === 'INPUT' || ev.target.closest('.es-shape-resize')) return;
+          const startX = ev.clientX, startY = ev.clientY;
+          const origL = badge.offsetLeft, origT = badge.offsetTop;
+          let moved = false;
+          const mv = (m) => {
+            const dx = m.clientX - startX, dy = m.clientY - startY;
+            if (!moved && Math.hypot(dx, dy) < 4) return;
+            if (!moved) {
+              moved = true;
+              if (document.activeElement === span) span.blur();
+              if (window.getSelection) window.getSelection().removeAllRanges();
+            }
+            badge.style.left = Math.max(0, origL + dx) + 'px';
+            badge.style.top = Math.max(0, origT + dy) + 'px';
+            badge.style.right = 'auto';
+          };
           const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); };
           document.addEventListener('pointermove', mv);
           document.addEventListener('pointerup', up);

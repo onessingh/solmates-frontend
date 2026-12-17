@@ -200,6 +200,8 @@
       this.redoStack = [];
       this.clipboard = null;
       this.showFormulas = false;
+      this.rangeSelectMode = false;
+      this._selKind = 'cell';
       this.selection = { r1: 0, c1: 0, r2: 0, c2: 0, activeR: 0, activeC: 0 };
       this.activeContainer = null;
       this.editingCell = null;
@@ -226,6 +228,14 @@
       this.render();
       this.onStatus(this.showFormulas ? 'Showing raw formulas on grid.' : 'Showing calculated values.');
       return this.showFormulas;
+    }
+
+    toggleRangeSelectMode(force) {
+      this.rangeSelectMode = typeof force === 'boolean' ? force : !this.rangeSelectMode;
+      this.onStatus(this.rangeSelectMode
+        ? 'Range Select ON: tap another cell, row, or column header to select multiple.'
+        : 'Range Select OFF.');
+      return this.rangeSelectMode;
     }
 
     toggleProtectSheet() {
@@ -1405,7 +1415,13 @@
         th.innerHTML = `<span class="col-label">${colToLetter(c)}</span><button type="button" class="col-filter-btn ${hasFilter ? 'active' : ''}" data-filter-col="${c}" title="Filter / Sort Column">&#9662;</button><div class="col-resizer" data-resize-col="${c}"></div>`;
         th.onclick = (e) => {
           if (e.target.closest('.col-resizer') || e.target.closest('.col-filter-btn')) return;
-          this.selection = { r1: 0, c1: c, r2: rows - 1, c2: c, activeR: 0, activeC: c };
+          if (e.shiftKey || (this.rangeSelectMode && this._selKind === 'col')) {
+            const anchorC = this.selection.activeC;
+            this.selection = { r1: 0, c1: anchorC, r2: rows - 1, c2: c, activeR: 0, activeC: anchorC };
+          } else {
+            this.selection = { r1: 0, c1: c, r2: rows - 1, c2: c, activeR: 0, activeC: c };
+          }
+          this._selKind = 'col';
           this.render();
           this.onSelectionChange(this.selection);
         };
@@ -1434,7 +1450,13 @@
         }
         rTh.onclick = (e) => {
           if (e.target.closest('.row-resizer')) return;
-          this.selection = { r1: r, c1: 0, r2: r, c2: cols - 1, activeR: r, activeC: 0 };
+          if (e.shiftKey || (this.rangeSelectMode && this._selKind === 'row')) {
+            const anchorR = this.selection.activeR;
+            this.selection = { r1: anchorR, c1: 0, r2: r, c2: cols - 1, activeR: anchorR, activeC: 0 };
+          } else {
+            this.selection = { r1: r, c1: 0, r2: r, c2: cols - 1, activeR: r, activeC: 0 };
+          }
+          this._selKind = 'row';
           this.render();
           this.onSelectionChange(this.selection);
         };
@@ -1572,6 +1594,16 @@
             td.appendChild(handle);
           }
 
+          if (r === sel.r2 && c === sel.c2) {
+            td.classList.add('cell-sel-end');
+            const extH = document.createElement('div');
+            extH.className = 'es-sel-extend-handle';
+            extH.title = 'Drag corner to select multiple rows & columns';
+            extH.dataset.r = r;
+            extH.dataset.c = c;
+            td.appendChild(extH);
+          }
+
           tr.appendChild(td);
         }
         if (isFrozenRow) topStickyOffset += rH;
@@ -1589,12 +1621,15 @@
       let wasAlreadyActive = false;
       let startR = 0, startC = 0;
 
-      table.onmousedown = (e) => {
+      // Unified Pointer Events for Touch + Mouse Dragging on Resizers, Fill Handle & Range Extend Handle
+      table.onpointerdown = (e) => {
         if (e.target.closest('input.grid-inline-editor')) return;
-        // Resize columns
+
+        // Resize columns (mouse or touch)
         const colRes = e.target.closest('.col-resizer');
         if (colRes) {
           e.preventDefault();
+          e.stopPropagation();
           const c = parseInt(colRes.dataset.resizeCol, 10);
           const startX = e.clientX;
           const startW = this.activeSheet.colWidths[c] || 105;
@@ -1605,19 +1640,20 @@
             if (colsEl[c + 1]) colsEl[c + 1].style.width = newW + 'px';
           };
           const onUp = () => {
-            document.removeEventListener('mousemove', onMove);
-            document.removeEventListener('mouseup', onUp);
+            document.removeEventListener('pointermove', onMove);
+            document.removeEventListener('pointerup', onUp);
             this.onChange('resize');
           };
-          document.addEventListener('mousemove', onMove);
-          document.addEventListener('mouseup', onUp);
+          document.addEventListener('pointermove', onMove);
+          document.addEventListener('pointerup', onUp);
           return;
         }
 
-        // Resize rows
+        // Resize rows (mouse or touch)
         const rowRes = e.target.closest('.row-resizer');
         if (rowRes) {
           e.preventDefault();
+          e.stopPropagation();
           const r = parseInt(rowRes.dataset.resizeRow, 10);
           const startY = e.clientY;
           const startH = this.activeSheet.rowHeights[r] || 26;
@@ -1626,31 +1662,33 @@
             this.activeSheet.rowHeights[r] = newH;
           };
           const onUp = () => {
-            document.removeEventListener('mousemove', onMove);
-            document.removeEventListener('mouseup', onUp);
+            document.removeEventListener('pointermove', onMove);
+            document.removeEventListener('pointerup', onUp);
             this.render();
             this.onChange('resize');
           };
-          document.addEventListener('mousemove', onMove);
-          document.addEventListener('mouseup', onUp);
+          document.addEventListener('pointermove', onMove);
+          document.addEventListener('pointerup', onUp);
           return;
         }
 
-        // Drag Fill Handle (auto-fill down)
+        // Drag Fill Handle (auto-fill down via mouse or touch)
         const fillH = e.target.closest('.es-fill-handle');
         if (fillH) {
           e.preventDefault();
+          e.stopPropagation();
           const originR = this.getNormSel().r1;
           const c1 = this.getNormSel().c1;
           const c2 = this.getNormSel().c2;
           let targetR = parseInt(fillH.dataset.r, 10);
           const onFillMove = (mv) => {
-            const overTd = mv.target.closest && mv.target.closest('td.grid-cell');
+            const hit = document.elementFromPoint(mv.clientX, mv.clientY);
+            const overTd = hit && hit.closest && hit.closest('td.grid-cell');
             if (overTd) targetR = Math.max(originR, parseInt(overTd.dataset.r, 10));
           };
           const onFillUp = () => {
-            document.removeEventListener('mousemove', onFillMove);
-            document.removeEventListener('mouseup', onFillUp);
+            document.removeEventListener('pointermove', onFillMove);
+            document.removeEventListener('pointerup', onFillUp);
             if (targetR > originR) {
               this.fillSeriesRange(originR, c1, targetR, c2);
               this.selection = { r1: originR, c1, r2: targetR, c2, activeR: originR, activeC: c1 };
@@ -1658,23 +1696,78 @@
               this.onSelectionChange(this.selection);
             }
           };
-          document.addEventListener('mousemove', onFillMove);
-          document.addEventListener('mouseup', onFillUp);
+          document.addEventListener('pointermove', onFillMove);
+          document.addEventListener('pointerup', onFillUp);
           return;
         }
+
+        // Drag Touch Range Selection Extend Handle across multiple rows & columns
+        const extH = e.target.closest('.es-sel-extend-handle');
+        if (extH) {
+          e.preventDefault();
+          e.stopPropagation();
+          const onExtMove = (mv) => {
+            const hit = document.elementFromPoint(mv.clientX, mv.clientY);
+            const overTd = hit && hit.closest && hit.closest('td.grid-cell');
+            if (overTd) {
+              const r = parseInt(overTd.dataset.r, 10);
+              const c = parseInt(overTd.dataset.c, 10);
+              if (this.selection.r2 !== r || this.selection.c2 !== c) {
+                this.selection.r2 = r;
+                this.selection.c2 = c;
+                this._updateSelectionHighlight(table);
+                this.onSelectionChange(this.selection);
+              }
+            }
+          };
+          const onExtUp = () => {
+            document.removeEventListener('pointermove', onExtMove);
+            document.removeEventListener('pointerup', onExtUp);
+            this.render();
+          };
+          document.addEventListener('pointermove', onExtMove);
+          document.addEventListener('pointerup', onExtUp);
+          return;
+        }
+      };
+
+      // Long-press on mobile touch opens context menu on cell / row / col header
+      let longPressTimer = null;
+      table.addEventListener('touchstart', (ev) => {
+        if (ev.touches.length !== 1) return;
+        const t = ev.touches[0];
+        const target = ev.target;
+        clearTimeout(longPressTimer);
+        longPressTimer = setTimeout(() => {
+          const rectTarget = target.closest && target.closest('td.grid-cell, th.grid-row-th, th.grid-col-th');
+          if (rectTarget) {
+            rectTarget.dispatchEvent(new MouseEvent('contextmenu', {
+              bubbles: true, cancelable: true, clientX: t.clientX, clientY: t.clientY
+            }));
+          }
+        }, 520);
+      }, { passive: true });
+      table.addEventListener('touchmove', () => clearTimeout(longPressTimer), { passive: true });
+      table.addEventListener('touchend', () => clearTimeout(longPressTimer), { passive: true });
+
+      table.onmousedown = (e) => {
+        if (e.target.closest('input.grid-inline-editor')) return;
+        if (e.target.closest('.col-resizer, .row-resizer, .es-fill-handle, .es-sel-extend-handle')) return;
 
         const td = e.target.closest('td.grid-cell');
         if (!td || e.target.closest('.cell-dv-select')) return;
         const r = parseInt(td.dataset.r, 10);
         const c = parseInt(td.dataset.c, 10);
 
-        if (e.shiftKey) {
+        if (e.shiftKey || (this.rangeSelectMode && this._selKind === 'cell')) {
           this.selection.r2 = r;
           this.selection.c2 = c;
+          this._selKind = 'cell';
           this.render();
           this.onSelectionChange(this.selection);
           return;
         }
+        this._selKind = 'cell';
 
         isDragging = true;
         dragMoved = false;
@@ -1708,7 +1801,7 @@
       };
 
       const stopDrag = () => {
-        const shouldOpenTapEdit = isDragging && wasAlreadyActive && !dragMoved && !this.editingCell;
+        const shouldOpenTapEdit = isDragging && wasAlreadyActive && !dragMoved && !this.editingCell && !this.rangeSelectMode;
         isDragging = false;
         dragMoved = false;
         wasAlreadyActive = false;
@@ -1734,12 +1827,43 @@
 
     _updateSelectionHighlight(table) {
       const sel = this.getNormSel();
+      let activeTd = null;
+      let endTd = null;
       table.querySelectorAll('td.grid-cell').forEach(td => {
         const r = parseInt(td.dataset.r, 10);
         const c = parseInt(td.dataset.c, 10);
+        const isAct = r === sel.activeR && c === sel.activeC;
+        const isEnd = r === sel.r2 && c === sel.c2;
         td.classList.toggle('cell-selected', r >= sel.r1 && r <= sel.r2 && c >= sel.c1 && c <= sel.c2);
-        td.classList.toggle('cell-active', r === sel.activeR && c === sel.activeC);
+        td.classList.toggle('cell-active', isAct);
+        td.classList.toggle('cell-sel-end', isEnd);
+        if (isAct) activeTd = td;
+        if (isEnd) endTd = td;
       });
+      if (!this.editingCell) {
+        if (activeTd && !activeTd.classList.contains('cell-error')) {
+          let fh = table.querySelector('.es-fill-handle');
+          if (!fh) {
+            fh = document.createElement('div');
+            fh.className = 'es-fill-handle';
+            fh.title = 'Drag down to fill series / formulas';
+          }
+          fh.dataset.r = sel.activeR;
+          fh.dataset.c = sel.activeC;
+          if (fh.parentNode !== activeTd) activeTd.appendChild(fh);
+        }
+        if (endTd) {
+          let eh = table.querySelector('.es-sel-extend-handle');
+          if (!eh) {
+            eh = document.createElement('div');
+            eh.className = 'es-sel-extend-handle';
+            eh.title = 'Drag corner to select multiple rows & columns';
+          }
+          eh.dataset.r = sel.r2;
+          eh.dataset.c = sel.c2;
+          if (eh.parentNode !== endTd) endTd.appendChild(eh);
+        }
+      }
     }
 
     startCellEdit(r, c, initialChar = null) {

@@ -893,6 +893,23 @@
       ed.addEventListener('keyup', () => { saveSelection(); syncWordRibbonState(); updateBlockFloatBar(); });
       ed.addEventListener('mouseup', () => { saveSelection(); syncWordRibbonState(); updateBlockFloatBar(); });
       ed.addEventListener('click', (ev) => updateBlockFloatBar(ev.target));
+      ed.addEventListener('touchend', (ev) => {
+        setTimeout(() => { saveSelection(); syncWordRibbonState(); updateBlockFloatBar(ev.target); }, 30);
+      }, { passive: true });
+      let wdLongPress = null;
+      ed.addEventListener('touchstart', (ev) => {
+        if (ev.touches.length !== 1) return;
+        const t = ev.touches[0];
+        const tgt = ev.target;
+        clearTimeout(wdLongPress);
+        wdLongPress = setTimeout(() => {
+          tgt.dispatchEvent(new MouseEvent('contextmenu', {
+            bubbles: true, cancelable: true, clientX: t.clientX, clientY: t.clientY
+          }));
+        }, 560);
+      }, { passive: true });
+      ed.addEventListener('touchmove', () => clearTimeout(wdLongPress), { passive: true });
+      ed.addEventListener('touchend', () => clearTimeout(wdLongPress), { passive: true });
       ed.addEventListener('blur', saveSelection);
       setupWordContextMenu(ed);
     }

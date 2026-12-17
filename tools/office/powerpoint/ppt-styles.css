@@ -149,6 +149,7 @@ html.dark .pp-stage-area {
   border: 2px solid #ea580c;
   z-index: 40;
   overflow: visible;
+  touch-action: none;
 }
 .pp-el-content {
   width: 100%;
@@ -170,6 +171,7 @@ html.dark .pp-stage-area {
   display: none;
   z-index: 30;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  touch-action: none;
 }
 .pp-el.selected .pp-el-resize,
 .pp-el.selected .pp-resize-h {
@@ -198,6 +200,7 @@ html.dark .pp-stage-area {
   cursor: grab;
   display: none;
   z-index: 32;
+  touch-action: none;
 }
 .pp-el-rotate-knob::after {
   content: '';
@@ -603,10 +606,49 @@ html.dark .pp-stage-area {
     padding: 4px;
   }
   .pp-stage-area {
-    padding: 8px;
+    padding: 6px;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pp-quick-bar.show {
+    position: static;
+    transform: none;
+    left: auto;
+    top: auto;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 10px;
+    padding: 5px 6px;
+  }
+  .pp-qbar-btn { padding: 5px 9px; font-size: 11.5px; }
+  .pp-resize-h {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+  }
+  .pp-resize-h.nw { left: -8px; top: -8px; }
+  .pp-resize-h.n  { top: -8px; }
+  .pp-resize-h.ne { right: -8px; top: -8px; }
+  .pp-resize-h.e  { right: -8px; }
+  .pp-resize-h.se { right: -8px; bottom: -8px; }
+  .pp-resize-h.s  { bottom: -8px; }
+  .pp-resize-h.sw { left: -8px; bottom: -8px; }
+  .pp-resize-h.w  { left: -8px; }
+  .pp-el-rotate-knob {
+    width: 22px;
+    height: 22px;
+    top: -32px;
+  }
+  .pp-el-rotate-knob::after {
+    top: 18px;
+    height: 12px;
   }
   .pp-notes-bar {
-    padding: 6px 8px;
+    padding: 5px 8px;
+  }
+  .pp-status-bar {
+    padding: 4px 8px;
+    font-size: 11px;
   }
 }
 

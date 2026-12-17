@@ -606,14 +606,32 @@ html.dark .es-pill-amber { color: #fdba74; }
   }
   .ms-rib-tabs {
     padding: 0 6px;
-    min-height: 32px;
+    min-height: 36px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
   }
+  .ms-rib-tabs::-webkit-scrollbar { display: none; }
   .ms-rib-tab {
-    padding: 6px 8px;
+    padding: 6px 10px;
     font-size: 12px;
+    min-height: 34px;
+    flex-shrink: 0;
   }
   .ms-ribbon-deck {
     padding: 4px 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .es-tool-btn, .es-select-mini {
+    min-height: 32px;
+  }
+  .es-modal {
+    width: 96vw;
+    max-width: 96vw;
+    max-height: 86dvh;
+    border-radius: 14px;
   }
   .ms-rib-group-label {
     display: none;
