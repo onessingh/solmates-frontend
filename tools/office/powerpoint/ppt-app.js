@@ -345,6 +345,7 @@
       }
       div.appendChild(content);
     } else if (el.type === 'table') {
+      div.classList.add('pp-el-table');
       const tbl = document.createElement('table');
       tbl.className = 'pp-slide-tbl';
       (el.rows || [['Col 1', 'Col 2'], ['A', 'B']]).forEach((row, rIdx) => {
