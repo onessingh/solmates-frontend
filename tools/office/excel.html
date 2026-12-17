@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q6GVS9XX1M"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Q6GVS9XX1M');
+</script>
+
+<script>
+(function(){
+  var m=document.getElementById('theme-color-meta');
+  if(!m){m=document.createElement('meta');m.name='theme-color';m.id='theme-color-meta';document.head.appendChild(m);}
+  function setOsColor(){m.setAttribute('content',window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'#0f172a':'#ffffff');}
+  setOsColor();
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setOsColor);
+})();
+</script>
+
+  <meta name="color-scheme" content="only light">
+  <meta name="supported-color-schemes" content="only light">
+  <meta name="google" content="notranslate">
+  <link rel="stylesheet" href="/css/global-lockdown.css?v=v956">
+  <script src="/js/site-lock-guard.js?v=v956"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.ico?v=v956" type="image/x-icon">
+  <link rel="shortcut icon" href="/favicon.ico?v=v956" type="image/x-icon">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=v956">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=v956">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=v956">
+
+  <title>SOLMATES Sheets — Online Spreadsheet &amp; Formula Workspace</title>
+  <meta name="description" content="SOLMATES Sheets: Learn spreadsheets, create live formulas, PivotTables, Goal Seek, charts, upload/edit .XLSX & CSV files, and export workbooks 100% in your browser.">
+  <link rel="manifest" href="/manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@600&family=Crimson+Pro:wght@400;600;700&family=Dancing+Script:wght@600;700&family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Lato:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;600;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600;700&family=Nunito:wght@400;700&family=Open+Sans:wght@400;600;700&family=Oswald:wght@500;700&family=Outfit:wght@600;700&family=PT+Serif:wght@400;700&family=Pacifico&family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@500;700&family=Poppins:wght@400;600;700&family=Raleway:wght@500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script src="/js/webview-fix.js?v=v956"></script>
+  <script src="/js/sol-cache.js?v=v956"></script>
+
+  <script id="color-scheme-sync">
+  (function() {
+    function updateMetaColorScheme() {
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      var theme = localStorage.getItem('solmates_theme') || 'light';
+      if (theme === 'dark') {
+        if (meta) meta.setAttribute('content', 'dark only');
+        document.documentElement.style.colorScheme = 'dark';
+        document.documentElement.classList.add('dark');
+      } else {
+        if (meta) meta.setAttribute('content', 'only light');
+        document.documentElement.style.colorScheme = 'light';
+        document.documentElement.classList.remove('dark');
+      }
+    }
+    updateMetaColorScheme();
+    window.addEventListener('storage', function(e) {
+      if (e.key === 'solmates_theme') updateMetaColorScheme();
+    });
+  })();
+  </script>
+
+  <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v963">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v963">
+
+  <!-- Client-Side Spreadsheet, Formula, Chart & Icon Libraries -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hyperformula@2.7.0/dist/hyperformula.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body class="es-body ms-app-excel">
+
+  <!-- SOLMATES Sheets Workspace Bar -->
+  <header class="ms-topbar">
+    <div class="ms-wb-left">
+      <span class="ms-app-glyph" title="SOLMATES Sheets"><i data-lucide="table-2" style="width:14px;height:14px;"></i> Sheets</span>
+      <input type="text" id="esWbNameInput" class="es-wb-name-input" value="Untitled Workbook" aria-label="Workbook Name">
+      <span id="esSaveStatus" class="es-save-badge">Ready</span>
+    </div>
+
+    <div class="es-wb-controls">
+      <input type="file" id="esFileInput" accept=".xlsx,.xls,.csv,.xlsm" hidden>
+      <button type="button" id="btnNewWb" class="ms-top-btn" title="New Blank Workbook"><i data-lucide="file-plus" style="width:14px;height:14px;"></i> <span>New</span></button>
+      <button type="button" id="btnUploadFile" class="ms-top-btn" title="Open XLSX / XLS / CSV"><i data-lucide="folder-open" style="width:14px;height:14px;"></i> <span>Open</span></button>
+      <button type="button" id="btnSaveWb" class="ms-top-btn" title="Save Locally"><i data-lucide="save" style="width:14px;height:14px;"></i> <span>Save</span></button>
+      <button type="button" id="btnExportXlsx" class="ms-top-btn ms-top-btn-solid" title="Download .XLSX"><i data-lucide="download" style="width:14px;height:14px;"></i> <span>.XLSX</span></button>
+      <button type="button" id="btnExportCsv" class="ms-top-btn" title="Export .CSV"><i data-lucide="file-text" style="width:14px;height:14px;"></i> <span>.CSV</span></button>
+      <button type="button" id="btnPrintSheet" class="ms-top-btn" title="Print / Save PDF"><i data-lucide="printer" style="width:14px;height:14px;"></i> <span>PDF</span></button>
+    </div>
+  </header>
+
+  <!-- Authentic Microsoft Excel Ribbon Tabs -->
+  <nav class="ms-rib-tabs" aria-label="Excel Ribbon Sections">
+    <button type="button" class="ms-rib-file es-nav-tab" data-view="dashboard" title="Backstage: New, Open &amp; Recent Files">File</button>
+    <button type="button" class="ms-rib-tab es-nav-tab active" data-view="editor" data-ribtab="home">Home</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="insert">Insert</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="data">Data &amp; View</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="formulas">Formulas</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="templates" id="esTabTemplatesBtn">Templates (100)</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="learn">Learn</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="quiz">Quiz</button>
+    <button type="button" class="ms-rib-collapse-btn" title="Collapse or expand command ribbon" onclick="document.body.classList.toggle('ms-ribbon-collapsed');this.textContent=document.body.classList.contains('ms-ribbon-collapsed')?'▼ Ribbon':'▲ Ribbon';">▲ Ribbon</button>
+  </nav>
+
+  <main class="es-main">
+
+    <!-- 1. FILE / BACKSTAGE VIEW -->
+    <section id="view-dashboard" class="es-view">
+      <div class="es-dashboard-wrap">
+        <div class="ms-file-banner">
+          <div>
+            <h2>SOLMATES Sheets (Excel) — Home &amp; Recent Files</h2>
+            <p>Open a blank sheet, import an existing .XLSX / .CSV file, or resume recent local workbooks.</p>
+          </div>
+          <div class="es-hero-actions">
+            <button type="button" id="btnDashNew" class="ms-top-btn ms-top-btn-solid"><i data-lucide="plus-circle" style="width:16px;height:16px;"></i> Blank Workbook</button>
+            <button type="button" id="btnDashUpload" class="ms-top-btn"><i data-lucide="upload-cloud" style="width:16px;height:16px;"></i> Open .XLSX / .CSV</button>
+            <button type="button" class="ms-top-btn" onclick="window.esApp.switchView('editor')">Back to Sheet</button>
+          </div>
+        </div>
+
+        <div class="es-dash-grid">
+          <div class="es-dash-card" onclick="window.esApp.switchView('formulas'); window.esApp.setFormulaTab('finder');">
+            <div class="es-dash-card-icon" style="background:linear-gradient(135deg,#10b981,#059669);"><i data-lucide="search-check"></i></div>
+            <h3>Find Formula by Task</h3>
+            <p>Don't remember formula names? Describe your work (e.g. "Profit", "GST", "Attendance") and insert the right formula directly.</p>
+          </div>
+          <div class="es-dash-card" onclick="window.esApp.switchView('formulas'); window.esApp.setFormulaTab('generator');">
+            <div class="es-dash-card-icon" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);"><i data-lucide="wand-2"></i></div>
+            <h3>Formula Generator</h3>
+            <p>Enter your cell references to auto-generate error-safe formulas for Percentage, Profit/Loss, EMI, GST, Salary, Rank &amp; more.</p>
+          </div>
+          <div class="es-dash-card" onclick="window.esApp.switchView('formulas'); window.esApp.setFormulaTab('library');">
+            <div class="es-dash-card-icon" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);"><i data-lucide="library"></i></div>
+            <h3>Formula Library &amp; Explainer</h3>
+            <p>124+ Excel functions across 12 categories with syntax, arguments, sample tables, error fixes, and live compatibility status.</p>
+          </div>
+          <div class="es-dash-card" onclick="window.esApp.switchView('templates');">
+            <div class="es-dash-card-icon" style="background:linear-gradient(135deg,#ea580c,#c2410c);"><i data-lucide="file-spreadsheet"></i></div>
+            <h3>Excel Templates</h3>
+            <p>Open ready-made Marks Sheets, P&amp;L, GST Invoice, Salary Payroll, Inventory &amp; Budget planners with working formulas.</p>
+          </div>
+          <div class="es-dash-card" onclick="window.esApp.switchView('learn');">
+            <div class="es-dash-card-icon" style="background:linear-gradient(135deg,#0891b2,#0e7490);"><i data-lucide="graduation-cap"></i></div>
+            <h3>Learn Excel</h3>
+            <p>10 structured lessons from Beginners and Shortcuts to MBA Finance, Business Analytics, and Office MIS workflows.</p>
+          </div>
+          <div class="es-dash-card" onclick="window.esApp.switchView('quiz');">
+            <div class="es-dash-card-icon" style="background:linear-gradient(135deg,#db2777,#be185d);"><i data-lucide="award"></i></div>
+            <h3>Practice &amp; Quiz</h3>
+            <p>Test your knowledge with Beginner-to-Advanced MCQs and live interactive spreadsheet challenges auto-graded by HyperFormula.</p>
+          </div>
+        </div>
+
+        <div class="es-section-box">
+          <div class="es-section-header">
+            <h3>Recent Workbooks (Browser IndexedDB)</h3>
+            <button type="button" class="es-btn es-btn-sm es-btn-primary" onclick="window.esApp.switchView('editor')">Open Active Editor</button>
+          </div>
+          <div class="es-notice-banner" id="esStorageNotice"></div>
+          <div id="esRecentWorkbooksList" class="es-cards-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SPREADSHEET EDITOR VIEW (Default Start View like MS Excel) -->
+    <section id="view-editor" class="es-view active">
+      <div class="es-editor-shell">
+        <!-- Challenge Bar (hidden unless launched from Quiz) -->
+        <div id="esChallengeBanner" style="display:none; background:#ecfdf5; border-bottom:1px solid #10b981; padding:8px 12px; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; color:#065f46; font-size:12.5px;">
+          <div id="esChallengeText"></div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.checkChallenge()">Check My Answer</button>
+            <button type="button" class="es-btn es-btn-sm" onclick="document.getElementById('esChallengeBanner').style.display='none'">Close</button>
+          </div>
+        </div>
+
+        <!-- Grouped Microsoft Excel Ribbon -->
+        <div class="ms-ribbon-deck" role="toolbar" aria-label="Excel Ribbon">
+          <!-- HOME RIBBON PANEL -->
+          <div id="excelRib-home" class="ms-rib-panel active">
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <button type="button" id="btnUndo" class="es-tool-btn" title="Undo (Ctrl+Z)"><i data-lucide="undo-2" style="width:14px;height:14px;"></i></button>
+                  <button type="button" id="btnRedo" class="es-tool-btn" title="Redo (Ctrl+Y)"><i data-lucide="redo-2" style="width:14px;height:14px;"></i></button>
+                  <button type="button" id="btnFormatPainter" class="es-tool-btn" title="Format Painter (Copy formatting to next cell)"><i data-lucide="paintbrush" style="width:14px;height:14px;"></i></button>
+                </div>
+                <div class="ms-rib-row">
+                  <button type="button" id="btnCut" class="es-tool-btn" title="Cut (Ctrl+X)"><i data-lucide="scissors" style="width:14px;height:14px;"></i></button>
+                  <button type="button" id="btnCopy" class="es-tool-btn" title="Copy (Ctrl+C)"><i data-lucide="copy" style="width:14px;height:14px;"></i></button>
+                  <button type="button" id="btnPaste" class="es-tool-btn" title="Paste (Ctrl+V)"><i data-lucide="clipboard-paste" style="width:14px;height:14px;"></i></button>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Clipboard</span>
+            </div>
+
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <select id="esFontFamily" class="es-select-mini" title="Font Family (59 Fonts)" style="max-width:130px;">
+                    <option value="Inter, sans-serif" selected>Inter</option>
+                    <option value="Georgia, serif">Georgia</option>
+                  </select>
+                  <button type="button" id="btnEsFontGallery" class="es-tool-btn es-tool-text" title="Visual Font Gallery (59 Fonts)">59 Fonts</button>
+                  <select id="esFontSize" class="es-select-mini" title="Font Size">
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12" selected>12</option>
+                    <option value="14">14</option>
+                    <option value="16">16</option>
+                    <option value="18">18</option>
+                    <option value="20">20</option>
+                    <option value="22">22</option>
+                    <option value="24">24</option>
+                    <option value="28">28</option>
+                    <option value="36">36</option>
+                    <option value="48">48</option>
+                    <option value="72">72</option>
+                  </select>
+                  <button type="button" id="btnEsFontGrow" class="es-tool-btn" title="Increase Font Size">A<sup>▲</sup></button>
+                  <button type="button" id="btnEsFontShrink" class="es-tool-btn" title="Decrease Font Size">A<sup>▼</sup></button>
+                </div>
+                <div class="ms-rib-row">
+                  <button type="button" id="btnFmtBold" class="es-tool-btn" title="Bold"><strong>B</strong></button>
+                  <button type="button" id="btnFmtItalic" class="es-tool-btn" title="Italic"><em>I</em></button>
+                  <button type="button" id="btnFmtUnderline" class="es-tool-btn" title="Underline"><u>U</u></button>
+                  <button type="button" id="btnFmtStrike" class="es-tool-btn" title="Strikethrough"><s>S</s></button>
+                  <label class="es-color-btn" title="Text Color">A<input type="color" id="esTextColor" class="es-color-pick" value="#0f172a"></label>
+                  <label class="es-color-btn" title="Fill Color">Fill<input type="color" id="esBgColor" class="es-color-pick" value="#fef08a"></label>
+                  <button type="button" id="btnClearBgColor" class="es-tool-btn" title="No Fill (Reset Background)">No Fill</button>
+                  <select id="esBorderSelect" class="es-select-mini" title="Cell Borders">
+                    <option value="">Borders...</option>
+                    <option value="all">All Borders</option>
+                    <option value="outer">Outer Border</option>
+                    <option value="thick-box">Thick Box Border</option>
+                    <option value="top">Top Border</option>
+                    <option value="bottom">Bottom Border</option>
+                    <option value="thick-bottom">Double Bottom</option>
+                    <option value="none">No Borders</option>
+                  </select>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Font &amp; Borders</span>
+            </div>
+
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <button type="button" id="btnVAlignTop" class="es-tool-btn" title="Align Top">Top</button>
+                  <button type="button" id="btnVAlignMid" class="es-tool-btn" title="Align Middle">Mid</button>
+                  <button type="button" id="btnVAlignBot" class="es-tool-btn" title="Align Bottom">Bot</button>
+                  <button type="button" id="btnFmtWrap" class="es-tool-btn" title="Wrap Text">Wrap</button>
+                </div>
+                <div class="ms-rib-row">
+                  <button type="button" id="btnAlignLeft" class="es-tool-btn" title="Align Left"><i data-lucide="align-left" style="width:14px;height:14px;"></i></button>
+                  <button type="button" id="btnAlignCenter" class="es-tool-btn" title="Align Center"><i data-lucide="align-center" style="width:14px;height:14px;"></i></button>
+                  <button type="button" id="btnAlignRight" class="es-tool-btn" title="Align Right"><i data-lucide="align-right" style="width:14px;height:14px;"></i></button>
+                  <button type="button" id="btnMerge" class="es-tool-btn" title="Merge Selected Cells">Merge</button>
+                  <button type="button" id="btnUnmerge" class="es-tool-btn" title="Unmerge Cells">Unmerge</button>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Alignment</span>
+            </div>
+
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <select id="esNumFormat" class="es-select-mini" title="Number Format">
+                    <option value="general">General</option>
+                    <option value="number">Number (0.00)</option>
+                    <option value="inr">Currency (₹)</option>
+                    <option value="accounting">Accounting (₹)</option>
+                    <option value="usd">Currency ($)</option>
+                    <option value="percent">Percent (%)</option>
+                    <option value="date">Date</option>
+                    <option value="time">Time (HH:MM)</option>
+                    <option value="text">Text (@)</option>
+                  </select>
+                  <button type="button" id="btnCondFormat" class="es-tool-btn" title="Conditional Formatting">Cond.Fmt</button>
+                </div>
+                <div class="ms-rib-row">
+                  <button type="button" id="btnQuickPct" class="es-tool-btn" title="Percent Format">%</button>
+                  <button type="button" id="btnQuickComma" class="es-tool-btn" title="Comma Number Format">,</button>
+                  <button type="button" id="btnDecInc" class="es-tool-btn" title="Increase Decimal">.00</button>
+                  <button type="button" id="btnDecDec" class="es-tool-btn" title="Decrease Decimal">.0</button>
+                  <button type="button" id="btnFormatAsTable" class="es-tool-btn" title="Format Selected Range as Styled Table">Table Style</button>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Number &amp; Styles</span>
+            </div>
+
+            <div class="ms-rib-group">
+              <div class="ms-rib-rows">
+                <div class="ms-rib-row">
+                  <button type="button" id="btnInsRow" class="es-tool-btn" title="Insert Row">+Row</button>
+                  <button type="button" id="btnDelRow" class="es-tool-btn" title="Delete Active Row">-Row</button>
+                  <button type="button" id="btnInsCol" class="es-tool-btn" title="Insert Column">+Col</button>
+                  <button type="button" id="btnDelCol" class="es-tool-btn" title="Delete Active Column">-Col</button>
+                  <select id="esAutoSumSelect" class="es-select-mini" title="AutoSum Quick Formula">
+                    <option value="">Σ AutoSum...</option>
+                    <option value="SUM">Σ Sum</option>
+                    <option value="AVERAGE">Average</option>
+                    <option value="COUNT">Count Numbers</option>
+                    <option value="MAX">Max</option>
+                    <option value="MIN">Min</option>
+                  </select>
+                </div>
+                <div class="ms-rib-row">
+                  <button type="button" id="btnFillDown" class="es-tool-btn" title="Fill Series / Formula Down Across Selected Cells (Ctrl+D)">Fill Down</button>
+                  <select id="esClearSelect" class="es-select-mini" title="Clear Cells">
+                    <option value="">Clear...</option>
+                    <option value="values">Clear Contents</option>
+                    <option value="formats">Clear Formats</option>
+                    <option value="all">Clear All</option>
+                  </select>
+                  <button type="button" id="btnOpenQuickFinder" class="es-tool-btn active" title="Open Formula Finder Side Pane"><i data-lucide="sparkles" style="width:13px;height:13px;"></i> Find Formula</button>
+                  <button type="button" id="btnEsShapesHome" class="es-tool-btn es-tool-text" title="Insert Floating Shape / Callout (18 Shapes)" onclick="document.getElementById('btnEsShapes').click()">+ Shapes</button>
+                </div>
+              </div>
+              <span class="ms-rib-group-label">Cells &amp; Editing</span>
+            </div>
+          </div>
+
+          <!-- INSERT RIBBON PANEL -->
+          <div id="excelRib-insert" class="ms-rib-panel">
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnPivotTable" class="es-tool-btn" title="Create Summary PivotTable Sheet"><i data-lucide="table-properties" style="width:14px;height:14px;"></i> PivotTable</button>
+                <button type="button" id="btnOpenCharts" class="es-tool-btn" title="Create Live Chart"><i data-lucide="bar-chart-2" style="width:14px;height:14px;"></i> Insert Chart</button>
+                <button type="button" id="btnEsShapes" class="es-tool-btn" title="Insert Floating Shape / Callout Sticker (18 Shapes)">Shapes (18)</button>
+                <button type="button" id="btnEsSparkline" class="es-tool-btn" title="Insert Unicode Bar Sparkline from Left Cells">Sparkline</button>
+              </div>
+              <span class="ms-rib-group-label">Tables, Shapes &amp; Charts</span>
+            </div>
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" class="es-tool-btn" onclick="document.getElementById('btnAddSheet').click()">+ New Sheet</button>
+                <button type="button" class="es-tool-btn" onclick="document.getElementById('btnAddRows').click()">+20 Rows</button>
+                <button type="button" class="es-tool-btn" onclick="document.getElementById('btnAddCols').click()">+5 Columns</button>
+              </div>
+              <span class="ms-rib-group-label">Cells &amp; Sheets</span>
+            </div>
+          </div>
+
+          <!-- DATA & VIEW RIBBON PANEL -->
+          <div id="excelRib-data" class="ms-rib-panel">
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnSortAsc" class="es-tool-btn" title="Sort Column A-Z">Sort A-Z</button>
+                <button type="button" id="btnSortDesc" class="es-tool-btn" title="Sort Column Z-A">Sort Z-A</button>
+                <button type="button" id="btnClearFilters" class="es-tool-btn" title="Clear All Column Filters">Clear Filter</button>
+              </div>
+              <span class="ms-rib-group-label">Sort &amp; Filter</span>
+            </div>
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnFindReplace" class="es-tool-btn" title="Find &amp; Replace (Ctrl+F)">Find &amp; Replace</button>
+                <button type="button" id="btnRemoveDups" class="es-tool-btn" title="Remove Duplicates">Remove Dups</button>
+                <button type="button" id="btnDataValid" class="es-tool-btn" title="Data Validation / Dropdown List">Dropdown List</button>
+                <button type="button" id="btnTextToCols" class="es-tool-btn" title="Text to Columns">Text to Cols</button>
+                <select id="esCleanSelect" class="es-select-mini" title="Clean Data Tools">
+                  <option value="">Clean Text...</option>
+                  <option value="trim">Trim Spaces</option>
+                  <option value="upper">UPPERCASE</option>
+                  <option value="lower">lowercase</option>
+                  <option value="proper">Title Case</option>
+                  <option value="removeBlanks">Remove Blank Rows</option>
+                </select>
+              </div>
+              <span class="ms-rib-group-label">Data Tools</span>
+            </div>
+            <div class="ms-rib-group">
+              <div class="ms-rib-group-items">
+                <button type="button" id="btnGoalSeek" class="es-tool-btn" title="What-If Analysis: Goal Seek">Goal Seek</button>
+                <select id="esFreezeSelect" class="es-select-mini" title="Freeze Panes">
+                  <option value="none">Freeze: None</option>
+                  <option value="topRow">Freeze Top Row</option>
+                  <option value="firstCol">Freeze First Col</option>
+                  <option value="selection">Freeze Up To Cell</option>
+                </select>
+                <button type="button" id="btnToggleGridlines" class="es-tool-btn active" title="Show/Hide Cell Gridlines">Gridlines</button>
+                <select id="esZoomSelect" class="es-select-mini" title="Sheet Zoom">
+                  <option value="0.8">80%</option>
+                  <option value="0.9">90%</option>
+                  <option value="1" selected>100%</option>
+                  <option value="1.15">115%</option>
+                  <option value="1.3">130%</option>
+                </select>
+              </div>
+              <span class="ms-rib-group-label">What-If &amp; View</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formula Bar & Name Box -->
+        <div class="es-formula-bar">
+          <input type="text" id="esNameBox" class="es-name-box" value="A1" title="Active Cell / Jump to Range (e.g. B5 or A1:D6)" aria-label="Cell Name Box">
+          <span class="es-fx-badge" title="Open Formula Center" onclick="window.esApp.switchView('formulas')">fx</span>
+          <input type="text" id="esFormulaInput" class="es-formula-input" placeholder="Enter value or =formula (e.g. =SUM(A2:A10))" aria-label="Formula Bar">
+          <button type="button" id="btnFxApply" class="es-btn es-btn-sm es-btn-green es-fx-apply-btn" title="Apply value/formula to active cell">✓</button>
+          <div id="esAutocompleteBox" class="es-autocomplete-box"></div>
+        </div>
+
+        <!-- Spreadsheet Grid + Side Drawer -->
+        <div class="es-editor-body">
+          <div id="esGridViewport" class="es-grid-viewport" tabindex="0"></div>
+          <aside id="esSideDrawer" class="es-side-drawer">
+            <div class="es-drawer-header">
+              <span id="esDrawerTitle">Assistant</span>
+              <button type="button" id="btnCloseDrawer" class="es-btn es-btn-sm">Close</button>
+            </div>
+            <div id="esDrawerBody" class="es-drawer-body"></div>
+          </aside>
+        </div>
+
+        <!-- Bottom Sheet Tabs & Status Summary -->
+        <div class="es-sheetbar">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div id="esSheetTabs" class="es-sheet-tabs"></div>
+            <button type="button" id="btnAddSheet" class="es-btn es-btn-sm" title="Add Worksheet">+ Sheet</button>
+            <button type="button" id="btnRenameSheet" class="es-btn es-btn-sm" title="Rename Active Sheet">Rename</button>
+            <button type="button" id="btnDupSheet" class="es-btn es-btn-sm" title="Duplicate Active Sheet">Duplicate</button>
+            <button type="button" id="btnDelSheet" class="es-btn es-btn-sm" title="Delete Active Sheet">Delete</button>
+            <button type="button" id="btnAddRows" class="es-btn es-btn-sm">+20 Rows</button>
+            <button type="button" id="btnAddCols" class="es-btn es-btn-sm">+5 Cols</button>
+          </div>
+          <div id="esSelectionStats" class="es-status-bar">Ready | Cell A1</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FORMULA CENTER VIEW -->
+    <section id="view-formulas" class="es-view">
+      <div class="es-page-container">
+        <div class="es-subnav">
+          <button type="button" class="es-pill-btn es-fc-tab active" data-fctab="finder">Find Formula by Work</button>
+          <button type="button" class="es-pill-btn es-fc-tab" data-fctab="generator">Formula Generator (10 Calculators)</button>
+          <button type="button" class="es-pill-btn es-fc-tab" data-fctab="library">Formula Library (12 Categories)</button>
+          <button type="button" class="es-pill-btn es-fc-tab" data-fctab="explainer">Formula Explainer</button>
+        </div>
+
+        <!-- Tab A: Work-Based Formula Finder -->
+        <div id="fc-finder" class="es-fc-panel">
+          <div class="es-section-box">
+            <h2 style="margin:0 0 6px; font-size:20px;">What do you want to do in Excel?</h2>
+            <p style="margin:0 0 12px; font-size:13px; color:var(--es-muted);">Search by work in plain English or Hinglish — e.g. <em>"Mujhe profit calculate karna hai"</em>, <em>"attendance percentage"</em>, <em>"gst"</em>, <em>"emi"</em>, <em>"duplicate"</em>, or pick a category below.</p>
+            <div class="es-search-row">
+              <input type="text" id="esTaskSearchInput" class="es-search-input" placeholder="Describe what you want to calculate... (e.g. Mujhe profit calculate karna hai)">
+            </div>
+            <div id="esTaskCats" class="es-subnav" style="margin-bottom:0;"></div>
+          </div>
+          <div id="esTaskResults"></div>
+        </div>
+
+        <!-- Tab B: Formula Generator -->
+        <div id="fc-generator" class="es-fc-panel" style="display:none;">
+          <div class="es-section-box">
+            <h2 style="margin:0 0 6px; font-size:20px;">Interactive Formula Generator</h2>
+            <p style="margin:0; font-size:13px; color:var(--es-muted);">Enter your cell references and rules to generate safe, error-guarded Excel formulas and insert them directly into your active cell.</p>
+          </div>
+          <div id="esGeneratorsGrid" class="es-cards-grid"></div>
+        </div>
+
+        <!-- Tab C: 12-Category Formula Library -->
+        <div id="fc-library" class="es-fc-panel" style="display:none;">
+          <div class="es-section-box">
+            <div class="es-search-row">
+              <input type="text" id="esLibSearchInput" class="es-search-input" placeholder="Search formula by name or purpose (e.g. XLOOKUP, SUMIFS, PMT, DATEDIF)...">
+            </div>
+            <div id="esLibCats" class="es-subnav" style="margin-bottom:0;"></div>
+          </div>
+          <div id="esLibGrid" class="es-cards-grid"></div>
+        </div>
+
+        <!-- Tab D: Detailed Formula Explainer -->
+        <div id="fc-explainer" class="es-fc-panel" style="display:none;">
+          <div id="esExplainerHost"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TEMPLATES VIEW -->
+    <section id="view-templates" class="es-view">
+      <div class="es-page-container">
+        <div class="es-section-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <div>
+              <h2 style="margin:0 0 4px; font-size:20px;">Ready-Made Excel &amp; 7–8 Sheet Suites (<span id="esTplTotalCount">110</span> Workbooks)</h2>
+              <p style="margin:0; font-size:13px; color:var(--es-muted);">Live sheet &amp; multi-tab previews — click <strong>Open &amp; Edit</strong> to load 7–8 connected worksheets &amp; formulas into Excel or export as <code>.xlsx</code>.</p>
+            </div>
+          </div>
+          <div class="es-search-row" style="margin-bottom:10px;">
+            <input type="text" id="esTplSearch" class="es-search-input" placeholder="Search 100 Excel templates (e.g. marksheet, gst, emi, salary, roas, cash flow, budget)...">
+          </div>
+          <div id="esTplCats" class="es-subnav" style="margin-bottom:0;"></div>
+        </div>
+        <div id="esTemplatesGrid" class="es-cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. LEARN EXCEL VIEW -->
+    <section id="view-learn" class="es-view">
+      <div class="es-page-container">
+        <div class="es-section-box">
+          <h2 style="margin:0 0 10px; font-size:20px;">Learn Excel — Structured Tracks</h2>
+          <div class="es-search-row" style="margin-bottom:0;">
+            <input type="text" id="esLearnSearch" class="es-search-input" placeholder="Search lessons, MBA formulas, shortcuts, MIS reporting...">
+            <select id="esLearnDiff" class="es-select-mini" style="height:40px; font-size:13px;">
+              <option value="ALL">All Levels</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+        </div>
+        <div id="esLearnGrid" class="es-cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- 6. PRACTICE & QUIZ VIEW -->
+    <section id="view-quiz" class="es-view">
+      <div class="es-page-container">
+        <div class="es-section-box">
+          <div class="es-section-header">
+            <div>
+              <h2 style="margin:0 0 4px; font-size:20px;">Practice &amp; Interactive Formula Quiz</h2>
+              <div id="esQuizScoreBanner" style="font-size:13px; color:var(--es-accent); font-weight:600;"></div>
+            </div>
+            <select id="esQuizLevel" class="es-select-mini" style="height:36px; font-size:13px;">
+              <option value="ALL">All Difficulty Levels</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+        </div>
+
+        <h3 style="margin:0 0 10px;">Live Practical Spreadsheet Challenges</h3>
+        <div id="esQuizChallenges" class="es-cards-grid" style="margin-bottom:24px;"></div>
+
+        <h3 style="margin:0 0 10px;">Formula &amp; Concept MCQs</h3>
+        <div id="esQuizMcqs" class="es-cards-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Generic Modal -->
+  <div id="esModalBackdrop" class="es-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="es-modal">
+      <div class="es-modal-head">
+        <h3 id="esModalTitle">Dialog</h3>
+        <button type="button" id="esModalClose" class="es-btn es-btn-sm">Close</button>
+      </div>
+      <div id="esModalBody" class="es-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="esToast" class="es-toast"></div>
+
+  <!-- Modular Studio Scripts -->
+  <script src="/tools/office/font-gallery.js?v=v963"></script>
+  <script src="/tools/office/shapes-gallery.js?v=v963"></script>
+  <script src="/tools/pdf-tools/excel-studio/formula-plugins.js?v=v963"></script>
+  <script src="/tools/pdf-tools/excel-studio/formula-catalog.js?v=v963"></script>
+  <script src="/tools/pdf-tools/excel-studio/task-finder-data.js?v=v963"></script>
+  <script src="/tools/pdf-tools/excel-studio/formula-generators.js?v=v963"></script>
+  <script src="/tools/pdf-tools/excel-studio/templates-data.js?v=v963"></script>
+  <script src="/tools/pdf-tools/excel-studio/learn-quiz-data.js?v=v963"></script>
+  <script src="/tools/pdf-tools/excel-studio/storage-db.js?v=v963"></script>
+  <script src="/tools/pdf-tools/excel-studio/xlsx-bridge.js?v=v963"></script>
+  <script src="/tools/pdf-tools/excel-studio/charts-manager.js?v=v963"></script>
+  <script src="/tools/pdf-tools/excel-studio/grid-editor.js?v=v963"></script>
+  <script src="/tools/pdf-tools/excel-studio/app.js?v=v963"></script>
+
+</body>
+</html>
