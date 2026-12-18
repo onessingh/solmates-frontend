@@ -151,12 +151,24 @@ html.dark .pp-stage-area {
 }
 .pp-el-content {
   width: 100%;
-  height: 100%;
   outline: none;
   cursor: text;
   user-select: text;
   word-break: break-word;
   white-space: pre-wrap;
+}
+.pp-el-content.pp-rich-content {
+  white-space: normal;
+}
+.pp-el-content.pp-rich-content p {
+  margin: 0;
+}
+.pp-el-content.pp-rich-content p + p {
+  margin-top: 0.22em;
+}
+.pp-el-line-divider {
+  padding: 0 !important;
+  border-radius: 0;
 }
 .pp-el-resize,
 .pp-resize-h {

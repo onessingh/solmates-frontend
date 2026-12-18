@@ -256,8 +256,245 @@
     return { fileName: safeFile, warnings };
   }
 
+  // OOXML rich style, row-height, and freeze-pane overlay for .xlsx/.xlsm imports
+  const EXCEL_INDEXED_COLORS = [
+    '#000000', '#ffffff', '#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff',
+    '#000000', '#ffffff', '#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff',
+    '#800000', '#008000', '#000080', '#808000', '#800080', '#008080', '#c0c0c0', '#808080',
+    '#9999ff', '#993366', '#ffffcc', '#ccffff', '#660066', '#ff8080', '#0066cc', '#ccccff',
+    '#000080', '#ff00ff', '#ffff00', '#00ffff', '#800080', '#800000', '#008080', '#0000ff',
+    '#00ccff', '#ccffff', '#ccffcc', '#ffff99', '#99ccff', '#ff99cc', '#cc99ff', '#ffcc99',
+    '#3366ff', '#33cccc', '#99cc00', '#ffcc00', '#ff9900', '#ff6600', '#666699', '#969696',
+    '#003366', '#339966', '#003300', '#333300', '#993300', '#993366', '#333399', '#333333'
+  ];
+
+  function xmlLocal(el) {
+    return (el && (el.localName || (el.nodeName ? el.nodeName.split(':').pop() : ''))) || '';
+  }
+
+  function xmlChild(parent, name) {
+    if (!parent || !parent.childNodes) return null;
+    for (let i = 0; i < parent.childNodes.length; i++) {
+      if (parent.childNodes[i].nodeType === 1 && xmlLocal(parent.childNodes[i]) === name) return parent.childNodes[i];
+    }
+    return null;
+  }
+
+  function xmlChildren(parent, name) {
+    const out = [];
+    if (!parent || !parent.childNodes) return out;
+    for (let i = 0; i < parent.childNodes.length; i++) {
+      if (parent.childNodes[i].nodeType === 1 && xmlLocal(parent.childNodes[i]) === name) out.push(parent.childNodes[i]);
+    }
+    return out;
+  }
+
+  function applyExcelTint(hex, tint) {
+    const c = String(hex || '').replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(c) || !tint) return hex;
+    const t = parseFloat(tint);
+    if (!Number.isFinite(t) || t === 0) return hex;
+    const apply = (v) => {
+      const n = v / 255;
+      const out = t > 0 ? (n * (1 - t) + t) : (n * (1 + t));
+      return Math.max(0, Math.min(255, Math.round(out * 255))).toString(16).padStart(2, '0');
+    };
+    return '#' + apply(parseInt(c.slice(0, 2), 16)) + apply(parseInt(c.slice(2, 4), 16)) + apply(parseInt(c.slice(4, 6), 16));
+  }
+
+  function resolveExcelColor(el, themeList) {
+    if (!el) return null;
+    const rgb = el.getAttribute('rgb');
+    if (rgb && rgb.length >= 6) return '#' + rgb.slice(-6).toLowerCase();
+    const themeIdx = el.getAttribute('theme');
+    if (themeIdx !== null && themeList && themeList[parseInt(themeIdx, 10)]) {
+      return applyExcelTint(themeList[parseInt(themeIdx, 10)], el.getAttribute('tint'));
+    }
+    const idx = el.getAttribute('indexed');
+    if (idx !== null) {
+      const n = parseInt(idx, 10);
+      if (n >= 0 && n < EXCEL_INDEXED_COLORS.length) return EXCEL_INDEXED_COLORS[n];
+    }
+    return null;
+  }
+
+  function decodeA1Ref(ref) {
+    const m = String(ref || '').match(/^([A-Z]+)(\d+)$/i);
+    if (!m) return null;
+    let col = 0;
+    const letters = m[1].toUpperCase();
+    for (let i = 0; i < letters.length; i++) col = col * 26 + (letters.charCodeAt(i) - 64);
+    return { r: parseInt(m[2], 10) - 1, c: col - 1 };
+  }
+
+  async function enrichXlsxStylesFromZip(result, arrayBuffer) {
+    if (typeof JSZip === 'undefined' || !result || !Array.isArray(result.sheets)) return result;
+    const zip = await JSZip.loadAsync(arrayBuffer);
+    const parser = new DOMParser();
+
+    // Excel theme color index mapping: 0=lt1, 1=dk1, 2=lt2, 3=dk2, 4..9=accent1..accent6
+    let themeList = ['#ffffff', '#000000', '#eeece1', '#1f497d', '#4472c4', '#ed7d31', '#a5a5a5', '#ffc000', '#5b9bd5', '#70ad47'];
+    const themeFile = zip.file('xl/theme/theme1.xml');
+    if (themeFile) {
+      const tx = parser.parseFromString(await themeFile.async('string'), 'application/xml');
+      const scheme = tx.getElementsByTagNameNS('*', 'clrScheme')[0];
+      if (scheme) {
+        const order = ['lt1', 'dk1', 'lt2', 'dk2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'];
+        order.forEach((key, idx) => {
+          const kEl = xmlChild(scheme, key);
+          if (!kEl) return;
+          const srgb = kEl.getElementsByTagNameNS('*', 'srgbClr')[0];
+          const sys = kEl.getElementsByTagNameNS('*', 'sysClr')[0];
+          const v = (srgb && srgb.getAttribute('val')) || (sys && sys.getAttribute('lastClr'));
+          if (v && /^[0-9a-f]{6}$/i.test(v)) themeList[idx] = '#' + v.toLowerCase();
+        });
+      }
+    }
+
+    const stylesFile = zip.file('xl/styles.xml');
+    if (!stylesFile) return result;
+    const sx = parser.parseFromString(await stylesFile.async('string'), 'application/xml');
+
+    const fonts = xmlChildren(xmlChild(sx.documentElement, 'fonts'), 'font').map((f) => {
+      const obj = {};
+      if (xmlChild(f, 'b') && xmlChild(f, 'b').getAttribute('val') !== '0') obj.bold = true;
+      if (xmlChild(f, 'i') && xmlChild(f, 'i').getAttribute('val') !== '0') obj.italic = true;
+      const u = xmlChild(f, 'u');
+      if (u && u.getAttribute('val') !== 'none') obj.underline = true;
+      if (xmlChild(f, 'strike') && xmlChild(f, 'strike').getAttribute('val') !== '0') obj.strike = true;
+      const sz = xmlChild(f, 'sz');
+      if (sz && sz.getAttribute('val')) {
+        const pt = parseFloat(sz.getAttribute('val'));
+        if (pt > 0 && Math.round(pt) !== 11) obj.fontSize = Math.max(9, Math.min(36, Math.round(pt * 1.2)));
+      }
+      const nm = xmlChild(f, 'name');
+      if (nm && nm.getAttribute('val')) obj.fontFamily = nm.getAttribute('val');
+      const col = resolveExcelColor(xmlChild(f, 'color'), themeList);
+      if (col && col !== '#000000') obj.color = col;
+      return obj;
+    });
+
+    const fills = xmlChildren(xmlChild(sx.documentElement, 'fills'), 'fill').map((fi) => {
+      const pf = xmlChild(fi, 'patternFill');
+      if (!pf) return null;
+      const pt = pf.getAttribute('patternType');
+      if (!pt || pt === 'none' || pt === 'gray125') return null;
+      const fg = resolveExcelColor(xmlChild(pf, 'fgColor'), themeList);
+      return fg || null;
+    });
+
+    const borders = xmlChildren(xmlChild(sx.documentElement, 'borders'), 'border').map((bd) => {
+      const hasEdge = (nm) => {
+        const e = xmlChild(bd, nm);
+        return !!(e && e.getAttribute('style') && e.getAttribute('style') !== 'none');
+      };
+      const l = hasEdge('left'), r = hasEdge('right'), t = hasEdge('top'), b = hasEdge('bottom');
+      if (l && r && t && b) return 'all';
+      if (b) return 'bottom';
+      if (t) return 'top';
+      return null;
+    });
+
+    const xfs = xmlChildren(xmlChild(sx.documentElement, 'cellXfs'), 'xf').map((xf) => {
+      const st = {};
+      const fIdx = parseInt(xf.getAttribute('fontId') || '0', 10);
+      if (fonts[fIdx]) Object.assign(st, fonts[fIdx]);
+      const fillIdx = parseInt(xf.getAttribute('fillId') || '0', 10);
+      if (fills[fillIdx]) st.bg = fills[fillIdx];
+      const bdIdx = parseInt(xf.getAttribute('borderId') || '0', 10);
+      if (borders[bdIdx]) st.border = borders[bdIdx];
+      const al = xmlChild(xf, 'alignment');
+      if (al) {
+        const h = al.getAttribute('horizontal');
+        if (h === 'center' || h === 'right' || h === 'left') st.align = h;
+        const v = al.getAttribute('vertical');
+        if (v === 'top' || v === 'middle' || v === 'bottom') st.vAlign = v;
+        else if (v === 'center') st.vAlign = 'middle';
+        if (al.getAttribute('wrapText') === '1' || al.getAttribute('wrapText') === 'true') st.wrap = true;
+      }
+      return st;
+    });
+
+    // Resolve sheet names -> worksheet XML paths via workbook.xml + workbook.xml.rels
+    const wbFile = zip.file('xl/workbook.xml');
+    const relsFile = zip.file('xl/_rels/workbook.xml.rels');
+    const sheetPathsByName = {};
+    if (wbFile && relsFile) {
+      const wbXml = parser.parseFromString(await wbFile.async('string'), 'application/xml');
+      const relXml = parser.parseFromString(await relsFile.async('string'), 'application/xml');
+      const relMap = {};
+      Array.from(relXml.getElementsByTagNameNS('*', 'Relationship')).forEach((r) => {
+        const id = r.getAttribute('Id');
+        let tgt = r.getAttribute('Target') || '';
+        tgt = tgt.startsWith('/') ? tgt.slice(1) : ('xl/' + tgt.replace(/^\.\//, ''));
+        if (id) relMap[id] = tgt;
+      });
+      Array.from(wbXml.getElementsByTagNameNS('*', 'sheet')).forEach((s) => {
+        const nm = s.getAttribute('name');
+        const rid = s.getAttribute('r:id') || s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+        if (nm && rid && relMap[rid]) sheetPathsByName[nm] = relMap[rid];
+      });
+    }
+
+    let styledCellsCount = 0;
+    for (let sIdx = 0; sIdx < result.sheets.length; sIdx++) {
+      const sh = result.sheets[sIdx];
+      const shPath = sheetPathsByName[sh.name] || `xl/worksheets/sheet${sIdx + 1}.xml`;
+      const shFile = zip.file(shPath);
+      if (!shFile) continue;
+      const wsXml = parser.parseFromString(await shFile.async('string'), 'application/xml');
+
+      const pane = wsXml.getElementsByTagNameNS('*', 'pane')[0];
+      if (pane) {
+        const yS = parseInt(pane.getAttribute('ySplit') || '0', 10) || 0;
+        const xS = parseInt(pane.getAttribute('xSplit') || '0', 10) || 0;
+        if (yS > 0 || xS > 0) sh.freeze = { row: yS, col: xS };
+      }
+
+      const sd = xmlChild(wsXml.documentElement, 'sheetData');
+      if (!sd) continue;
+      xmlChildren(sd, 'row').forEach((rowEl) => {
+        const rNum = parseInt(rowEl.getAttribute('r') || '0', 10);
+        const ht = parseFloat(rowEl.getAttribute('ht') || '0');
+        if (rNum > 0 && ht > 0 && rowEl.getAttribute('customHeight') === '1') {
+          sh.rowHeights[rNum - 1] = Math.max(20, Math.min(240, Math.round(ht * 1.333)));
+        }
+        xmlChildren(rowEl, 'c').forEach((cEl) => {
+          const sAttr = cEl.getAttribute('s');
+          if (!sAttr) return;
+          const xfStyle = xfs[parseInt(sAttr, 10)];
+          if (!xfStyle || !Object.keys(xfStyle).length) return;
+          const rc = decodeA1Ref(cEl.getAttribute('r'));
+          if (!rc) return;
+          const key = `${rc.r}:${rc.c}`;
+          sh.styles[key] = Object.assign({}, xfStyle, sh.styles[key] || {});
+          styledCellsCount++;
+        });
+      });
+    }
+
+    if (styledCellsCount > 0 && Array.isArray(result.warnings)) {
+      result.warnings = result.warnings.filter((w) => !w.includes('SheetJS Community Edition'));
+    }
+    return result;
+  }
+
+  async function importFileBufferAsync(arrayBuffer, fileName) {
+    const res = importFileBuffer(arrayBuffer, fileName);
+    const ext = String(fileName || '').split('.').pop().toLowerCase();
+    if (ext === 'xlsx' || ext === 'xlsm') {
+      try {
+        return await enrichXlsxStylesFromZip(res, arrayBuffer);
+      } catch (_) {
+        return res;
+      }
+    }
+    return res;
+  }
+
   return {
     importFileBuffer,
+    importFileBufferAsync,
     exportToXlsx,
     exportSheetToCsv
   };

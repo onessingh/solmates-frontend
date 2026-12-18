@@ -193,12 +193,13 @@
     const wrap = document.getElementById('ppFilmstrip');
     if (!wrap) return;
     wrap.innerHTML = state.deck.slides.map((s, idx) => {
-      const firstText = (s.elements || []).find((e) => e.type === 'text' || e.type === 'shape');
-      const titleText = firstText ? firstText.text.split('\n')[0] : 'Slide ' + (idx + 1);
+      const firstText = (s.elements || []).find((e) => (e.type === 'text' || e.type === 'shape') && e.text && e.text.trim());
+      const titleText = firstText ? firstText.text.trim().split('\n')[0] : 'Slide ' + (idx + 1);
       const previewColor = firstText ? (firstText.color || '#0f172a') : '#0f172a';
+      const thumbBg = s.bgImage ? `${s.bg || '#ffffff'} url("${s.bgImage}") center/cover no-repeat` : (s.bg || '#ffffff');
       return `<div class="pp-thumb-card ${idx === state.activeSlideIdx ? 'active' : ''}" data-sidx="${idx}">
         <div class="pp-thumb-num"><span>#${idx + 1}</span><span>${(s.elements || []).length} items</span></div>
-        <div class="pp-thumb-preview" style="background:${esc(s.bg || '#ffffff')}; color:${esc(previewColor)};">
+        <div class="pp-thumb-preview" style="background:${esc(thumbBg)}; color:${esc(previewColor)};">
           <div class="pp-thumb-preview-title">${esc(titleText)}</div>
         </div>
       </div>`;
@@ -286,34 +287,66 @@
     </div>`;
   }
 
+  function applySlideBgStyles(targetEl, slide) {
+    if (!targetEl || !slide) return;
+    if (slide.bgImage) {
+      const base = slide.bg || '#ffffff';
+      targetEl.style.background = base.includes('gradient')
+        ? `url("${slide.bgImage}") center/cover no-repeat, ${base}`
+        : `${base} url("${slide.bgImage}") center/cover no-repeat`;
+    } else {
+      targetEl.style.background = slide.bg || '#ffffff';
+    }
+  }
+
   function buildElementNode(el, interactive, animOrderMap) {
     const div = document.createElement('div');
-    div.className = 'pp-el' + (interactive && el.id === state.selectedElId ? ' selected' : '');
+    const isLineDivider = (el.type === 'shape' || el.type === 'text') && (el.pad === 0 || Number(el.h) < 1.8 || Number(el.w) < 1.5);
+    div.className = 'pp-el' + (isLineDivider ? ' pp-el-line-divider' : '') + (interactive && el.id === state.selectedElId ? ' selected' : '');
     div.style.left = el.x + '%';
     div.style.top = el.y + '%';
     div.style.width = el.w + '%';
     div.style.height = el.h + '%';
     if (el.rotate) div.style.transform = `rotate(${Number(el.rotate)}deg)`;
+    if (el.pad !== undefined) div.style.padding = el.pad;
+    if (el.valign === 'middle') div.style.justifyContent = 'center';
+    else if (el.valign === 'bottom') div.style.justifyContent = 'flex-end';
+    else if (el.valign === 'top') div.style.justifyContent = 'flex-start';
 
     if (el.type === 'shape') {
       const shDef = global.SolShapesGallery && global.SolShapesGallery.SHAPES.find((s) => s.id === el.shape);
       const shapeBg = document.createElement('div');
       shapeBg.style.cssText = 'position:absolute;inset:0;z-index:0;pointer-events:none;';
-      shapeBg.style.background = el.bg || (shDef ? shDef.bg : '#ea580c');
-      shapeBg.style.borderRadius = el.shape === 'ellipse' ? '50%' : (el.shape === 'pill' ? '999px' : (el.shape === 'rect' ? '0px' : (shDef && shDef.radius ? shDef.radius : '10px')));
+      if (el.bgImage) {
+        shapeBg.style.background = `url("${el.bgImage}") center/cover no-repeat`;
+      } else {
+        shapeBg.style.background = el.bg || (shDef ? shDef.bg : '#ea580c');
+      }
+      if (el.radius !== undefined) {
+        shapeBg.style.borderRadius = el.radius;
+      } else {
+        shapeBg.style.borderRadius = el.shape === 'ellipse' ? '50%' : (el.shape === 'pill' ? '999px' : (el.shape === 'rect' ? '0px' : (shDef && shDef.radius ? shDef.radius : '10px')));
+      }
       if (shDef && shDef.clip) shapeBg.style.clipPath = shDef.clip;
       else if (el.shape === 'rightArrow') shapeBg.style.clipPath = 'polygon(0% 22%, 68% 22%, 68% 0%, 100% 50%, 68% 100%, 68% 78%, 0% 78%)';
       else if (el.shape === 'triangle') shapeBg.style.clipPath = 'polygon(50% 4%, 4% 96%, 96% 96%)';
+      else if (el.shape === 'diamond') shapeBg.style.clipPath = 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)';
       else if (el.shape === 'star5') shapeBg.style.clipPath = 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)';
-      if (shDef && shDef.border && !el.border) shapeBg.style.border = shDef.border;
+      if (el.borderColor) {
+        shapeBg.style.border = `${Number(el.borderWidth || 1.5)}px solid ${el.borderColor}`;
+      } else if (shDef && shDef.border && !el.border) {
+        shapeBg.style.border = shDef.border;
+      }
       div.appendChild(shapeBg);
       div.style.background = 'transparent';
-      div.style.justifyContent = 'center';
+      if (!el.valign) div.style.justifyContent = 'center';
     } else if (el.type === 'text') {
-      div.style.background = el.bg || 'transparent';
+      div.style.background = el.bgImage ? `url("${el.bgImage}") center/cover no-repeat` : (el.bg || 'transparent');
+      if (el.radius !== undefined) div.style.borderRadius = el.radius;
+      if (el.borderColor) div.style.border = `${Number(el.borderWidth || 1.5)}px solid ${el.borderColor}`;
     }
 
-    if (el.border) div.style.border = '2px solid #0f2b46';
+    if (el.border && !el.borderColor) div.style.border = '2px solid #0f2b46';
     if (el.type === 'text' || el.type === 'shape') {
       const content = document.createElement('div');
       content.className = 'pp-el-content';
@@ -333,7 +366,12 @@
       if (el.shadow) content.style.textShadow = '0 2px 6px rgba(15, 23, 42, 0.45)';
       content.style.color = el.color || '#0f172a';
       content.style.textAlign = el.align || (el.type === 'shape' ? 'center' : 'left');
-      content.textContent = el.text || '';
+      if (el.richHtml) {
+        content.classList.add('pp-rich-content');
+        content.innerHTML = el.richHtml;
+      } else {
+        content.textContent = el.text || '';
+      }
       if (interactive) {
         content.onfocus = () => {
           state.selectedElId = el.id;
@@ -341,6 +379,7 @@
         };
         content.oninput = () => {
           el.text = content.innerText;
+          if (el.richHtml) el.richHtml = content.innerHTML;
           renderFilmstrip();
           markDirty();
         };
@@ -362,6 +401,13 @@
           const cell = document.createElement(rIdx === 0 ? 'th' : 'td');
           cell.contentEditable = interactive ? 'true' : 'false';
           cell.textContent = cellText;
+          const cellMeta = el.cellStyles && el.cellStyles[rIdx + ':' + cIdx];
+          if (cellMeta) {
+            if (cellMeta.bg) cell.style.background = cellMeta.bg;
+            if (cellMeta.color) cell.style.color = cellMeta.color;
+            if (cellMeta.bold) cell.style.fontWeight = '700';
+            if (cellMeta.align) cell.style.textAlign = cellMeta.align;
+          }
             if (interactive) {
               cell.onfocus = () => {
                 state.selectedElId = el.id;
@@ -667,6 +713,7 @@
     };
     document.getElementById('ppMobSaveTxt').onclick = () => {
       el.text = ta.value;
+      delete el.richHtml;
       closeModal();
       renderEditor();
       markDirty();
@@ -736,7 +783,7 @@
     const slide = getActiveSlide();
     canvas.style.aspectRatio = state.deck.slideSize === '4:3' ? '4 / 3' : '16 / 9';
     canvas.dataset.ratio = state.deck.slideSize === '4:3' ? '4:3' : '16:9';
-    canvas.style.background = slide.bg || '#ffffff';
+    applySlideBgStyles(canvas, slide);
     canvas.innerHTML = '';
     const animOrderMap = new Map();
     let animSeq = 1;
@@ -835,7 +882,7 @@
   function renderSlidePreviewNode(slide, totalSlides, onClickFn) {
     const box = document.createElement('div');
     box.className = 'pp-tpl-preview-box';
-    box.style.background = slide.bg || '#ffffff';
+    applySlideBgStyles(box, slide);
     (slide.elements || []).forEach((el) => box.appendChild(buildElementNode(el, false)));
     if (totalSlides > 1) {
       const badge = document.createElement('span');
@@ -1118,7 +1165,7 @@
     const stage = document.getElementById('ppPresenterSlide');
     const trans = state.deck.transition || 'fade';
     stage.className = 'pp-presenter-slide' + (trans !== 'none' ? ' pp-trans-' + trans : '');
-    stage.style.background = s.bg || '#ffffff';
+    applySlideBgStyles(stage, s);
     stage.innerHTML = '';
     (s.elements || []).forEach((el, idx) => {
       const node = buildElementNode(el, false);
@@ -1145,7 +1192,7 @@
     state.deck.slides.forEach((s) => {
       const page = document.createElement('div');
       page.className = 'pp-print-page';
-      page.style.background = s.bg || '#ffffff';
+      applySlideBgStyles(page, s);
       page.style.containerType = 'inline-size';
       (s.elements || []).forEach((el) => page.appendChild(buildElementNode(el, false)));
       printWrap.appendChild(page);
@@ -1154,10 +1201,11 @@
     setTimeout(() => global.print(), 140);
   }
 
-  function createNewDeck(name, slides) {
+  function createNewDeck(name, slides, opts) {
     state.deck = {
       id: 'pp_' + Date.now() + '_' + Math.floor(Math.random() * 999),
       name: name || 'Untitled Presentation',
+      slideSize: (opts && opts.slideSize) || '16:9',
       themeId: 'clean',
       slides: slides || [{
         id: 'sl_' + Date.now(), bg: '#ffffff', notes: '',
@@ -1199,7 +1247,7 @@
       if (!f) return;
       try {
         const res = await global.PptBridge.importPptx(f);
-        createNewDeck(res.name, res.slides);
+        createNewDeck(res.name, res.slides, { slideSize: res.slideSize });
         switchView('editor');
         toast('Imported "' + f.name + '" (' + res.slides.length + ' slides).');
         if (res.warnings && res.warnings.length) {

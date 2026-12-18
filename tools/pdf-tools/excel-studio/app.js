@@ -1976,7 +1976,7 @@
       if (!file) return;
       try {
         const buf = await file.arrayBuffer();
-        const imported = XlsxBridge.importFileBuffer(buf, file.name);
+        const imported = await (XlsxBridge.importFileBufferAsync ? XlsxBridge.importFileBufferAsync(buf, file.name) : XlsxBridge.importFileBuffer(buf, file.name));
         controller.loadWorkbook({ name: imported.workbookName, sheets: imported.sheets });
         document.getElementById('esWbNameInput').value = imported.workbookName;
         switchView('editor');
