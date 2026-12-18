@@ -189,6 +189,119 @@
     }
   }
 
+  function isDarkBgStr(bg) {
+    if (!bg) return false;
+    const hexes = String(bg).match(/#[0-9a-f]{6}/gi);
+    if (!hexes || !hexes.length) return false;
+    let sum = 0;
+    hexes.forEach((hx) => {
+      const r = parseInt(hx.slice(1, 3), 16);
+      const g = parseInt(hx.slice(3, 5), 16);
+      const b = parseInt(hx.slice(5, 7), 16);
+      sum += (0.299 * r + 0.587 * g + 0.114 * b);
+    });
+    return (sum / hexes.length) < 138;
+  }
+
+  function adjustSlideContrast(s, newBg) {
+    if (!s) return;
+    const dark = isDarkBgStr(newBg);
+    (s.elements || []).forEach((el, idx) => {
+      if (el.type === 'text' && (!el.bg || el.bg === 'transparent')) {
+        el.color = dark ? (idx === 0 ? '#ffffff' : '#e2e8f0') : (idx === 0 ? '#0f172a' : '#334155');
+        delete el.richHtml;
+      }
+    });
+  }
+
+  function openSlideBgGallery() {
+    const presets = [
+      { name: 'Pure White', bg: '#ffffff' },
+      { name: 'Midnight Navy', bg: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)' },
+      { name: 'Emerald Executive', bg: 'linear-gradient(135deg, #064e3b 0%, #0f766e 100%)' },
+      { name: 'Sunset Coral', bg: 'linear-gradient(135deg, #be123c 0%, #f97316 100%)' },
+      { name: 'Royal Purple', bg: 'linear-gradient(135deg, #4c1d95 0%, #db2777 100%)' },
+      { name: 'Ocean Blue', bg: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)' },
+      { name: 'Deep Charcoal', bg: 'linear-gradient(135deg, #111827 0%, #374151 100%)' },
+      { name: 'Indigo Glow', bg: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)' },
+      { name: 'Soft Sky Light', bg: 'linear-gradient(135deg, #ffffff 0%, #e0f2fe 100%)' },
+      { name: 'Warm Sunrise', bg: 'linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%)' },
+      { name: 'Mint Fresh', bg: 'linear-gradient(135deg, #ecfdf5 0%, #a7f3d0 100%)' },
+      { name: 'Blush Rose', bg: 'linear-gradient(135deg, #fff1f2 0%, #fecdd3 100%)' },
+      { name: 'Lavender Mist', bg: 'linear-gradient(135deg, #f5f3ff 0%, #ddd6fe 100%)' },
+      { name: 'Amber Gold', bg: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)' },
+      { name: 'Teal Slate', bg: 'linear-gradient(135deg, #042f2e 0%, #115e59 100%)' },
+      { name: 'Pitch Black', bg: '#09090b' }
+    ];
+    const cur = getActiveSlide();
+    const curHex = /^#[0-9a-f]{6}$/i.test(cur.bg || '') ? cur.bg : '#1e3a8a';
+    showModal('Slide Background & Color Studio', `<div style="display:grid;gap:12px;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--es-text);">
+        <input type="checkbox" id="ppBgAutoContrast" checked> Auto-adjust text color (white text on dark slides, dark text on light slides)
+      </label>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;">
+        ${presets.map((p, i) => `<button type="button" class="es-btn" data-pbgidx="${i}" style="padding:0;overflow:hidden;border-radius:8px;display:flex;flex-direction:column;border:1.5px solid var(--es-border);">
+          <div style="width:100%;height:38px;background:${esc(p.bg)};"></div>
+          <span style="font-size:10.5px;font-weight:700;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;text-align:center;">${esc(p.name)}</span>
+        </button>`).join('')}
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--es-border);padding-top:10px;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;">Custom Solid: <input type="color" id="ppBgCustomSolid" value="${esc(curHex)}"></label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;">Grad Start: <input type="color" id="ppBgGrad1" value="#0f2b46"></label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;">Grad End: <input type="color" id="ppBgGrad2" value="#ea580c"></label>
+        <button type="button" class="es-btn es-btn-sm" id="ppBgApplyGrad">Preview Gradient</button>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button type="button" class="es-btn" id="ppBgApplyOne">Apply to This Slide</button>
+        <button type="button" class="es-btn es-btn-ppt" id="ppBgApplyAll">Apply to All Slides</button>
+      </div>
+    </div>`);
+
+    let chosenBg = cur.bg || '#ffffff';
+    const applyChoice = (toAll) => {
+      const autoC = document.getElementById('ppBgAutoContrast')?.checked;
+      const targets = toAll ? state.deck.slides : [getActiveSlide()];
+      targets.forEach((sl) => {
+        sl.bg = chosenBg;
+        delete sl.bgImage;
+        if (autoC) adjustSlideContrast(sl, chosenBg);
+      });
+      renderEditor();
+      markDirty();
+      closeModal();
+      toast(toAll ? `Applied background to all ${targets.length} slides.` : 'Updated slide background.');
+    };
+
+    document.querySelectorAll('[data-pbgidx]').forEach((b) => {
+      b.onclick = () => {
+        chosenBg = presets[Number(b.dataset.pbgidx)].bg;
+        applyChoice(false);
+      };
+    });
+    document.getElementById('ppBgCustomSolid').oninput = (e) => {
+      chosenBg = e.target.value;
+      const sl = getActiveSlide();
+      sl.bg = chosenBg;
+      delete sl.bgImage;
+      if (document.getElementById('ppBgAutoContrast')?.checked) adjustSlideContrast(sl, chosenBg);
+      renderEditor();
+      markDirty();
+    };
+    document.getElementById('ppBgApplyGrad').onclick = () => {
+      const c1 = document.getElementById('ppBgGrad1').value;
+      const c2 = document.getElementById('ppBgGrad2').value;
+      chosenBg = `linear-gradient(135deg, ${c1} 0%, ${c2} 100%)`;
+      const sl = getActiveSlide();
+      sl.bg = chosenBg;
+      delete sl.bgImage;
+      if (document.getElementById('ppBgAutoContrast')?.checked) adjustSlideContrast(sl, chosenBg);
+      renderEditor();
+      markDirty();
+    };
+    document.getElementById('ppBgApplyOne').onclick = () => applyChoice(false);
+    document.getElementById('ppBgApplyAll').onclick = () => applyChoice(true);
+  }
+
   function renderFilmstrip() {
     const wrap = document.getElementById('ppFilmstrip');
     if (!wrap) return;
@@ -1288,13 +1401,18 @@
     document.getElementById('btnPpExportPdf').onclick = printAllSlides;
     document.getElementById('btnPpPresent').onclick = () => openPresenter(state.activeSlideIdx);
 
-    // Slide management
+    // Slide management (+ New Slide inherits active deck/slide background & adapts contrast)
     document.getElementById('btnAddSlide').onclick = () => {
+      const cur = getActiveSlide();
+      const inheritBg = (cur && cur.bg) ? cur.bg : '#ffffff';
+      const dark = isDarkBgStr(inheritBg);
+      const tCol = dark ? '#ffffff' : '#0f172a';
+      const bCol = dark ? '#e2e8f0' : '#334155';
       state.deck.slides.splice(state.activeSlideIdx + 1, 0, {
-        id: 'sl_' + Date.now(), bg: '#ffffff', notes: '',
+        id: 'sl_' + Date.now(), bg: inheritBg, bgImage: cur && cur.bgImage ? cur.bgImage : undefined, notes: '',
         elements: [
-          { id: 't_' + Date.now(), type: 'text', x: 6, y: 8, w: 88, h: 14, text: 'New Slide Title', fontSize: 26, bold: true, color: '#0f172a', bg: 'transparent', align: 'left' },
-          { id: 'b_' + Date.now(), type: 'text', x: 6, y: 26, w: 88, h: 48, text: '• Key point 1\n• Key point 2\n• Key point 3', fontSize: 16, color: '#334155', bg: 'transparent', align: 'left' }
+          { id: 't_' + Date.now(), type: 'text', x: 6, y: 8, w: 88, h: 14, text: 'New Slide Title', fontSize: 26, bold: true, color: tCol, bg: 'transparent', align: 'left' },
+          { id: 'b_' + Date.now(), type: 'text', x: 6, y: 26, w: 88, h: 48, text: '• Key point 1\n• Key point 2\n• Key point 3', fontSize: 16, color: bCol, bg: 'transparent', align: 'left' }
         ]
       });
       state.activeSlideIdx++;
@@ -1561,10 +1679,15 @@
       markDirty();
     };
     document.getElementById('ppSlideBgColor').oninput = (e) => {
-      getActiveSlide().bg = e.target.value;
+      const sl = getActiveSlide();
+      sl.bg = e.target.value;
+      delete sl.bgImage;
+      adjustSlideContrast(sl, sl.bg);
       renderEditor();
       markDirty();
     };
+    if (document.getElementById('btnPpBgGallery')) document.getElementById('btnPpBgGallery').onclick = openSlideBgGallery;
+    if (document.getElementById('btnPpBgGalleryHome')) document.getElementById('btnPpBgGalleryHome').onclick = openSlideBgGallery;
     document.getElementById('ppThemeSelect').onchange = (e) => {
       const th = global.PptData.THEMES.find((t) => t.id === e.target.value);
       if (!th) return;
@@ -1660,7 +1783,10 @@
     };
     document.getElementById('ppSlideGradSelect').onchange = (e) => {
       if (!e.target.value) return;
-      getActiveSlide().bg = e.target.value;
+      const sl = getActiveSlide();
+      sl.bg = e.target.value;
+      delete sl.bgImage;
+      adjustSlideContrast(sl, sl.bg);
       renderEditor();
       markDirty();
       toast('Applied gradient slide background.');

@@ -1531,6 +1531,8 @@
       hfModule: window,
       pluginsModule: Plugins,
       onChange: () => {
+        const vpEl = document.getElementById('esGridViewport');
+        if (vpEl && controller && controller.activeSheet) vpEl.style.background = controller.activeSheet.sheetBg || '';
         scheduleAutoSave();
       },
       onSelectionChange: () => updateSelectionBar(),
@@ -1733,13 +1735,24 @@
       updateSelectionBar();
       showToast('Inserted ' + f);
     };
+    const applyExcelPrintPageCss = () => {
+      const psObj = (controller.activeSheet && controller.activeSheet.pageSetup) || {};
+      const orient = psObj.orientation || document.getElementById('esPageOrient')?.value || 'landscape';
+      const mgMap = { normal: '10mm', narrow: '5mm', wide: '18mm' };
+      const marginCss = mgMap[psObj.margins || document.getElementById('esPageMargin')?.value || 'normal'] || '10mm';
+      let ps = document.getElementById('esDynamicPrintPage');
+      if (!ps) { ps = document.createElement('style'); ps.id = 'esDynamicPrintPage'; document.head.appendChild(ps); }
+      ps.textContent = `@media print { @page { size: A4 ${orient}; margin: ${marginCss}; } }`;
+    };
     document.getElementById('esPageOrient').onchange = (e) => {
       controller.activeSheet.pageSetup = Object.assign({}, controller.activeSheet.pageSetup || {}, { orientation: e.target.value });
+      applyExcelPrintPageCss();
       scheduleAutoSave();
       showToast(`Print orientation set to ${e.target.value}`);
     };
     document.getElementById('esPageMargin').onchange = (e) => {
       controller.activeSheet.pageSetup = Object.assign({}, controller.activeSheet.pageSetup || {}, { margins: e.target.value });
+      applyExcelPrintPageCss();
       scheduleAutoSave();
       showToast(`Print margins set to ${e.target.value}`);
     };
@@ -1747,7 +1760,62 @@
       const fitW = controller.autoFitColumn(controller.selection.activeC);
       showToast(`Auto-fitted column to ${fitW}px`);
     };
-    document.getElementById('btnPrintSheetLayout').onclick = () => window.print();
+    document.getElementById('btnPrintSheetLayout').onclick = () => {
+      applyExcelPrintPageCss();
+      document.getElementById('btnPrintSheet').click();
+    };
+    const openSheetColorThemesModal = () => {
+      const tablePalettes = [
+        { name: 'Corporate Navy', headerBg: '#0f2b46', headerFg: '#ffffff', zebraBg: '#f1f5f9', altBg: '#ffffff' },
+        { name: 'Emerald Finance', headerBg: '#065f46', headerFg: '#ffffff', zebraBg: '#ecfdf5', altBg: '#ffffff' },
+        { name: 'Sunset Orange', headerBg: '#c2410c', headerFg: '#ffffff', zebraBg: '#fff7ed', altBg: '#ffffff' },
+        { name: 'Royal Indigo', headerBg: '#3730a3', headerFg: '#ffffff', zebraBg: '#eef2ff', altBg: '#ffffff' },
+        { name: 'Crimson Executive', headerBg: '#9f1239', headerFg: '#ffffff', zebraBg: '#fff1f2', altBg: '#ffffff' },
+        { name: 'Teal Analytics', headerBg: '#0f766e', headerFg: '#ffffff', zebraBg: '#f0fdfa', altBg: '#ffffff' },
+        { name: 'Amber Gold', headerBg: '#b45309', headerFg: '#ffffff', zebraBg: '#fffbeb', altBg: '#ffffff' },
+        { name: 'Plum Gradient', headerBg: '#7e22ce', headerFg: '#ffffff', zebraBg: '#faf5ff', altBg: '#ffffff' }
+      ];
+      const cellSwatches = ['#fef08a', '#bbf7d0', '#bae6fd', '#fecdd3', '#ddd6fe', '#fed7aa', '#0f2b46', '#059669', '#ea580c', '#7c3aed', '#e11d48', '#ffffff'];
+      showModal('Colorful Table & Cell Themes', `<div style="display:grid;gap:12px;">
+        <div style="font-size:12px;font-weight:700;color:var(--es-muted);">Format Selected Range as Colorful Table:</div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;">
+          ${tablePalettes.map((t, i) => `<button type="button" class="es-btn" data-esttheme="${i}" style="padding:0;overflow:hidden;border-radius:8px;display:flex;flex-direction:column;border:1.5px solid var(--es-border);">
+            <div style="width:100%;height:18px;background:${t.headerBg};color:${t.headerFg};font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;">Header</div>
+            <div style="width:100%;height:12px;background:${t.zebraBg};"></div>
+            <span style="font-size:10px;font-weight:700;padding:4px;width:100%;text-align:center;">${t.name}</span>
+          </button>`).join('')}
+        </div>
+        <div style="font-size:12px;font-weight:700;color:var(--es-muted);border-top:1px solid var(--es-border);padding-top:8px;">Quick Colorful Cell Fill Swatches:</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${cellSwatches.map((hex) => `<button type="button" data-esswatch="${hex}" title="${hex}" style="width:28px;height:28px;border-radius:6px;background:${hex};border:1.5px solid #94a3b8;cursor:pointer;"></button>`).join('')}
+        </div>
+      </div>`);
+      document.querySelectorAll('[data-esttheme]').forEach((b) => {
+        b.onclick = () => {
+          const t = tablePalettes[Number(b.dataset.esttheme)];
+          controller.formatAsTable(t);
+          closeModal();
+          showToast(`Applied "${t.name}" table theme.`);
+        };
+      });
+      document.querySelectorAll('[data-esswatch]').forEach((b) => {
+        b.onclick = () => {
+          controller.applyStyle({ bg: b.dataset.esswatch === '#ffffff' ? '' : b.dataset.esswatch });
+          closeModal();
+        };
+      });
+    };
+    if (document.getElementById('btnEsColorThemes')) document.getElementById('btnEsColorThemes').onclick = openSheetColorThemesModal;
+    if (document.getElementById('btnEsColorThemesHome')) document.getElementById('btnEsColorThemesHome').onclick = openSheetColorThemesModal;
+    if (document.getElementById('esSheetBgTint')) {
+      document.getElementById('esSheetBgTint').onchange = (e) => {
+        const vp = document.getElementById('esGridViewport');
+        if (vp) vp.style.background = e.target.value || '';
+        if (controller.activeSheet) controller.activeSheet.sheetBg = e.target.value || '';
+        scheduleAutoSave();
+        showToast(e.target.value ? 'Applied sheet background tint.' : 'Reset sheet background.');
+      };
+    }
     document.getElementById('btnFormatPainter').onclick = (e) => {
       const sel = controller.getNormSel();
       const s = controller.activeSheet;

@@ -187,6 +187,7 @@
         id: state.currentDocId,
         name: nameInput ? nameInput.value : 'Untitled Document',
         html: ed.innerHTML,
+        pageBg: ed.style.background || ed.style.backgroundColor || '#ffffff',
         wordCount: metrics.words,
         charCount: metrics.chars,
         createdAt: state.currentDocCreatedAt
@@ -203,13 +204,33 @@
     }
   }
 
+  function isDarkPaperBg(bg) {
+    const hexes = String(bg || '').match(/#[0-9a-f]{6}/gi);
+    if (!hexes || !hexes.length) return false;
+    let sum = 0;
+    hexes.forEach((hx) => {
+      sum += 0.299 * parseInt(hx.slice(1, 3), 16) + 0.587 * parseInt(hx.slice(3, 5), 16) + 0.114 * parseInt(hx.slice(5, 7), 16);
+    });
+    return (sum / hexes.length) < 138;
+  }
+
+  function applyWordPageBg(bg) {
+    const ed = getEditorEl();
+    if (!ed) return;
+    ed.style.background = bg || '#ffffff';
+    ed.style.color = isDarkPaperBg(bg) ? '#f8fafc' : '#0f172a';
+  }
+
   function createNewDoc(name, html) {
     state.currentDocId = 'wd_' + Date.now() + '_' + Math.floor(Math.random() * 999);
     state.currentDocCreatedAt = new Date().toISOString();
     const nameInput = document.getElementById('wdDocNameInput');
     if (nameInput) nameInput.value = name || 'Untitled Document';
     const ed = getEditorEl();
-    if (ed) ed.innerHTML = html || '<h1>Untitled Document</h1><p>Start typing here...</p>';
+    if (ed) {
+      ed.innerHTML = html || '<h1>Untitled Document</h1><p>Start typing here...</p>';
+      applyWordPageBg('#ffffff');
+    }
     updateMetrics();
     saveCurrentDoc(true);
   }
@@ -222,7 +243,10 @@
     const nameInput = document.getElementById('wdDocNameInput');
     if (nameInput) nameInput.value = doc.name;
     const ed = getEditorEl();
-    if (ed) ed.innerHTML = doc.html || '<p></p>';
+    if (ed) {
+      ed.innerHTML = doc.html || '<p></p>';
+      applyWordPageBg(doc.pageBg || '#ffffff');
+    }
     await global.WordStorage.saveMeta('lastActiveDocId', doc.id);
     updateMetrics();
     setSaveStatus('Saved locally', false);
@@ -1050,6 +1074,10 @@
       const dims = { a4: [794, 1120], letter: [816, 1056], legal: [816, 1344], a5: [560, 794] }[pSize] || [794, 1120];
       page.style.maxWidth = (orient === 'landscape' ? dims[1] : dims[0]) + 'px';
       page.style.minHeight = (orient === 'landscape' ? Math.min(dims[0], 740) : Math.min(dims[1], 920)) + 'px';
+      let ps = document.getElementById('wdDynamicPrintPage');
+      if (!ps) { ps = document.createElement('style'); ps.id = 'wdDynamicPrintPage'; document.head.appendChild(ps); }
+      const cssSize = pSize === 'a4' ? 'A4' : (pSize === 'letter' ? 'letter' : (pSize === 'legal' ? 'legal' : 'A5'));
+      ps.textContent = `@media print { @page { size: ${cssSize} ${orient}; margin: 12mm 14mm; } }`;
     }
     if (document.getElementById('wdPageSizeSelect')) document.getElementById('wdPageSizeSelect').onchange = applyWordPageDims;
     document.getElementById('wdTextColor').oninput = (e) => execCmd('foreColor', e.target.value);
@@ -1159,8 +1187,63 @@
       toast(e.target.value ? 'Watermark set: ' + e.target.value : 'Watermark removed.');
     };
     document.getElementById('wdPageBgSelect').onchange = (e) => {
-      getEditorEl().style.backgroundColor = e.target.value;
+      applyWordPageBg(e.target.value);
+      onEditorInput();
+      toast('Updated page color.');
     };
+    if (document.getElementById('wdPageColorPicker')) {
+      document.getElementById('wdPageColorPicker').oninput = (e) => {
+        applyWordPageBg(e.target.value);
+        onEditorInput();
+      };
+    }
+    const openWordPageBgGallery = () => {
+      const presets = [
+        { name: 'Classic White', bg: '#ffffff' },
+        { name: 'Warm Ivory', bg: '#fffbeb' },
+        { name: 'Soft Sky', bg: '#f0f9ff' },
+        { name: 'Mint Sage', bg: '#f0fdf4' },
+        { name: 'Peach Cream', bg: '#fff7ed' },
+        { name: 'Lavender Mist', bg: '#f5f3ff' },
+        { name: 'Rose Blush', bg: '#fff1f2' },
+        { name: 'Sky Gradient', bg: 'linear-gradient(135deg, #ffffff 0%, #e0f2fe 100%)' },
+        { name: 'Sunrise Tint', bg: 'linear-gradient(135deg, #fffbeb 0%, #ffedd5 100%)' },
+        { name: 'Pastel Mint', bg: 'linear-gradient(135deg, #ffffff 0%, #d1fae5 100%)' },
+        { name: 'Midnight Dark', bg: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)' },
+        { name: 'Forest Dark', bg: 'linear-gradient(135deg, #064e3b 0%, #0f766e 100%)' }
+      ];
+      showModal('Colorful Page Background Studio', `<div style="display:grid;gap:10px;">
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;">
+          ${presets.map((p, i) => `<button type="button" class="es-btn" data-wdpbg="${i}" style="padding:0;overflow:hidden;border-radius:8px;display:flex;flex-direction:column;border:1.5px solid var(--es-border);">
+            <div style="width:100%;height:34px;background:${esc(p.bg)};"></div>
+            <span style="font-size:10.5px;font-weight:700;padding:4px 5px;width:100%;text-align:center;">${esc(p.name)}</span>
+          </button>`).join('')}
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--es-border);padding-top:10px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;">Custom Color: <input type="color" id="wdModalCustomBg" value="#ffffff"></label>
+          <button type="button" class="es-btn es-btn-sm" id="wdModalResetWhite">Reset to White</button>
+        </div>
+      </div>`);
+      document.querySelectorAll('[data-wdpbg]').forEach((b) => {
+        b.onclick = () => {
+          applyWordPageBg(presets[Number(b.dataset.wdpbg)].bg);
+          onEditorInput();
+          closeModal();
+          toast('Applied colorful page background.');
+        };
+      });
+      document.getElementById('wdModalCustomBg').oninput = (e) => {
+        applyWordPageBg(e.target.value);
+        onEditorInput();
+      };
+      document.getElementById('wdModalResetWhite').onclick = () => {
+        applyWordPageBg('#ffffff');
+        onEditorInput();
+        closeModal();
+      };
+    };
+    if (document.getElementById('btnWdPageBgHome')) document.getElementById('btnWdPageBgHome').onclick = openWordPageBgGallery;
+    if (document.getElementById('btnWdPageBgGallery')) document.getElementById('btnWdPageBgGallery').onclick = openWordPageBgGallery;
     document.getElementById('btnWdPageBorder').onclick = (e) => {
       const on = getEditorEl().classList.toggle('wd-page-bordered');
       e.currentTarget.classList.toggle('active', on);
@@ -1592,6 +1675,7 @@
           state.currentDocCreatedAt = doc.createdAt;
           document.getElementById('wdDocNameInput').value = doc.name;
           getEditorEl().innerHTML = doc.html || DEFAULT_HTML;
+          applyWordPageBg(doc.pageBg || '#ffffff');
           restored = true;
         }
       }

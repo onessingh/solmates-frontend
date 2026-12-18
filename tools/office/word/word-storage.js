@@ -40,6 +40,7 @@
       id: doc.id || ('wd_' + Date.now()),
       name: String(doc.name || 'Untitled Document').trim() || 'Untitled Document',
       html: typeof doc.html === 'string' ? doc.html : '<p></p>',
+      pageBg: doc.pageBg || '#ffffff',
       wordCount: Number(doc.wordCount || 0),
       charCount: Number(doc.charCount || 0),
       updatedAt: new Date().toISOString(),

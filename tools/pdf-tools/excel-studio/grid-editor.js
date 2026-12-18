@@ -1036,9 +1036,10 @@
       return this.fillSeriesRange(sel.r1, sel.c1, sel.r2, sel.c2);
     }
 
-    formatAsTable() {
+    formatAsTable(theme) {
       const s = this.activeSheet;
       const sel = this.getNormSel();
+      const th = Object.assign({ headerBg: '#0f2b46', headerFg: '#ffffff', zebraBg: '#f8fafc', altBg: '#ffffff' }, theme || {});
       if (sel.r2 === sel.r1 && sel.c2 === sel.c1) {
         let rMax = sel.r1, cMax = sel.c1;
         while (rMax + 1 < s.data.length && s.data[rMax + 1].some((v, idx) => idx >= sel.c1 && v !== '')) rMax++;
@@ -1054,10 +1055,10 @@
           prev.border = 'all';
           if (r === sel.r1) {
             prev.bold = true;
-            prev.bg = '#0f2b46';
-            prev.color = '#ffffff';
+            prev.bg = th.headerBg;
+            prev.color = th.headerFg;
           } else {
-            prev.bg = ((r - sel.r1) % 2 === 1) ? '#f8fafc' : '#ffffff';
+            prev.bg = ((r - sel.r1) % 2 === 1) ? th.zebraBg : th.altBg;
           }
           s.styles[k] = prev;
         }
