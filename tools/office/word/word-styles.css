@@ -499,10 +499,14 @@ html.dark .wd-equation { background: #0f172a; border-color: #334155; color: #e2e
 
 /* Print / PDF Export */
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 14mm;
+  }
   .ms-topbar, .ms-rib-tabs, .ms-ribbon-deck, .es-topbar, .es-nav-tabs, .es-ribbon, #wdChallengeBanner, #wdRulerBar, #wdBlockFloatBar, #wdSidePane, .wd-statusbar, .es-toast, .es-modal-backdrop, #view-dashboard, #view-assistant, #view-templates, #view-learn, #view-quiz {
     display: none !important;
   }
-  body.es-body, body.es-body:has(#view-editor.active), .es-main, #view-editor, .wd-editor-shell, .wd-stage-wrap {
+  html, body.es-body, body.es-body:has(#view-editor.active), .es-main, #view-editor, .wd-editor-shell, .wd-stage-wrap {
     display: block !important;
     height: auto !important;
     max-height: none !important;
@@ -510,6 +514,8 @@ html.dark .wd-equation { background: #0f172a; border-color: #334155; color: #e2e
     background: #ffffff !important;
     padding: 0 !important;
     margin: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   .wd-page {
     box-shadow: none !important;
@@ -517,10 +523,16 @@ html.dark .wd-equation { background: #0f172a; border-color: #334155; color: #e2e
     max-width: 100% !important;
     width: 100% !important;
     min-height: auto !important;
-    padding: 12mm 14mm !important;
-    color: #000000 !important;
+    padding: 0 !important;
+    color: #0f172a !important;
     background: #ffffff !important;
     transform: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .wd-page * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   .wd-page-break {
     page-break-after: always;

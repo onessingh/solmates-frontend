@@ -627,9 +627,16 @@ html.dark .grid-col-th.col-selected { color: #34d399; }
 .es-ctx-item:hover { background: var(--es-sel-bg); color: var(--es-accent); }
 .es-ctx-sep { height: 1px; background: var(--es-border); margin: 3px 4px; }
 @media print {
-  .ms-topbar, .ms-rib-tabs, .ms-ribbon-deck, .es-formula-bar, .es-sheetbar, .es-side-drawer, .es-toast, .es-modal-backdrop, .es-float-chart-box { display: none !important; }
-  body.es-body, body.es-body:has(#view-editor.active), .es-main, #view-editor, .es-editor-shell { display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; background: #fff !important; }
-  .es-grid-viewport { overflow: visible !important; }
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  .ms-topbar, .ms-rib-tabs, .ms-ribbon-deck, .es-formula-bar, .es-sheetbar, .es-status-bar, .es-side-drawer, #esChallengeBanner, .es-toast, .es-modal-backdrop, .es-float-chart-box, #view-dashboard, #view-formulas, #view-templates, #view-learn, #view-quiz { display: none !important; }
+  html, body.es-body, body.es-body:has(#view-editor.active), .es-main, #view-editor, .es-editor-shell { display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; background: #fff !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .es-grid-viewport { overflow: visible !important; height: auto !important; max-height: none !important; }
+  .excel-grid-table, .excel-grid-table * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .excel-grid-table th, .excel-grid-table td { position: static !important; }
+  .es-print-hide-empty { display: none !important; }
   .es-fill-handle, .es-sel-extend-handle, .col-filter-btn, .col-resizer, .row-resizer { display: none !important; }
 }
 .grid-cell.cell-error { color: #dc2626 !important; font-weight: 600; }

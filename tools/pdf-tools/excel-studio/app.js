@@ -1943,7 +1943,41 @@
       if (controller.fillDownSelection()) showToast('Auto-filled series/formulas down.');
       else showToast('Select 2+ rows vertically to Fill Down.', true);
     };
-    document.getElementById('btnPrintSheet').onclick = () => window.print();
+    const markPrintUsedBounds = () => {
+      const sh = controller && controller.activeSheet;
+      const tbl = document.querySelector('#esGridViewport table.excel-grid-table');
+      if (!sh || !tbl) return;
+      let maxR = 2, maxC = 1;
+      (sh.data || []).forEach((row, r) => {
+        (row || []).forEach((v, c) => {
+          const st = sh.styles && sh.styles[`${r}:${c}`];
+          if ((v !== '' && v !== null && v !== undefined) || (st && Object.keys(st).length)) {
+            if (r > maxR) maxR = r;
+            if (c > maxC) maxC = c;
+          }
+        });
+      });
+      maxR = Math.min((sh.data || []).length - 1, maxR + 1);
+      maxC = Math.min(((sh.data && sh.data[0]) || []).length - 1, maxC + 1);
+      tbl.querySelectorAll('.es-print-hide-empty').forEach((n) => n.classList.remove('es-print-hide-empty'));
+      tbl.querySelectorAll('colgroup col').forEach((colEl, idx) => {
+        if (idx > 0 && (idx - 1) > maxC) colEl.classList.add('es-print-hide-empty');
+      });
+      tbl.querySelectorAll('thead th[data-col]').forEach((th) => {
+        if (Number(th.dataset.col) > maxC) th.classList.add('es-print-hide-empty');
+      });
+      tbl.querySelectorAll('tbody tr').forEach((tr, rIdx) => {
+        if (rIdx > maxR) tr.classList.add('es-print-hide-empty');
+        else tr.querySelectorAll('td[data-c]').forEach((td) => {
+          if (Number(td.dataset.c) > maxC) td.classList.add('es-print-hide-empty');
+        });
+      });
+    };
+    window.addEventListener('beforeprint', markPrintUsedBounds);
+    window.addEventListener('afterprint', () => {
+      document.querySelectorAll('.es-print-hide-empty').forEach((n) => n.classList.remove('es-print-hide-empty'));
+    });
+    document.getElementById('btnPrintSheet').onclick = () => { markPrintUsedBounds(); window.print(); };
     document.getElementById('btnDataValid').onclick = openDataValidationModal;
     document.getElementById('btnTextToCols').onclick = openTextToColsModal;
     document.getElementById('esCleanSelect').onchange = (e) => {

@@ -1186,10 +1186,20 @@
     document.getElementById('ppPresenterOverlay').classList.remove('open');
   }
 
-  function printAllSlides() {
+  function populatePrintAllSlides() {
+    let pageStyle = document.getElementById('ppDynamicPrintPage');
+    if (!pageStyle) {
+      pageStyle = document.createElement('style');
+      pageStyle.id = 'ppDynamicPrintPage';
+      document.head.appendChild(pageStyle);
+    }
+    const is43 = state.deck && state.deck.slideSize === '4:3';
+    pageStyle.textContent = `@media print { @page { size: ${is43 ? '10in 7.5in' : '13.333in 7.5in'}; margin: 0; } }`;
+
     const printWrap = document.getElementById('ppPrintAll');
+    if (!printWrap) return;
     printWrap.innerHTML = '';
-    state.deck.slides.forEach((s) => {
+    (state.deck.slides || []).forEach((s) => {
       const page = document.createElement('div');
       page.className = 'pp-print-page';
       applySlideBgStyles(page, s);
@@ -1197,9 +1207,14 @@
       (s.elements || []).forEach((el) => page.appendChild(buildElementNode(el, false)));
       printWrap.appendChild(page);
     });
+  }
+
+  function printAllSlides() {
+    populatePrintAllSlides();
     switchView('editor');
     setTimeout(() => global.print(), 140);
   }
+  global.addEventListener('beforeprint', populatePrintAllSlides);
 
   function createNewDeck(name, slides, opts) {
     state.deck = {

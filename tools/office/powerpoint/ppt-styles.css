@@ -698,29 +698,54 @@ html.dark .pp-stage-area {
 }
 
 @media print {
-  .ms-topbar, .ms-rib-tabs, .ms-ribbon-deck, .es-topbar, .es-nav-tabs, .es-ribbon, #ppChallengeBanner, .pp-workspace, #ppStatusBar, .pp-presenter-overlay, .es-toast, .es-modal-backdrop, #view-dashboard, #view-assistant, #view-templates, #view-learn, #view-quiz {
+  @page {
+    size: 13.333in 7.5in;
+    margin: 0;
+  }
+  .ms-topbar, .ms-rib-tabs, .ms-ribbon-deck, .es-topbar, .es-nav-tabs, .es-ribbon, #ppChallengeBanner, .pp-workspace, #ppStatusBar, .pp-presenter-overlay, .pp-quick-bar, .es-toast, .es-modal-backdrop, #view-dashboard, #view-assistant, #view-templates, #view-learn, #view-quiz {
     display: none !important;
   }
-  body.es-body, body.es-body:has(#view-editor.active), .es-main, #view-editor, .pp-editor-shell {
+  html, body.es-body, body.es-body:has(#view-editor.active), .es-main, #view-editor, .pp-editor-shell {
     display: block !important;
+    width: 100% !important;
     height: auto !important;
     max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
     overflow: visible !important;
     background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   .pp-print-all {
     display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
   .pp-print-page {
     position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
     page-break-after: always;
     break-after: page;
-    border: 1px solid #cbd5e1;
-    margin-bottom: 12px;
+    page-break-inside: avoid;
+    break-inside: avoid;
     overflow: hidden;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .pp-print-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  .pp-print-page * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }
