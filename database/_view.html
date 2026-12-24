@@ -1961,6 +1961,7 @@
 
     async function onSemesterClick(s) {
       if (isNavigating) return;
+      clearTimeout(window._folderOpenTimer);
       if (CATEGORY.includes('elearning')) {
         isNavigating = true;
         window.location.href = `/database/elearning-subjects.html?category=${CATEGORY}&semester=${s}`;
@@ -2056,6 +2057,8 @@
 
     let _lastRenderedKey = '';
     let _loadContentInProgress = false;
+    let _activeExplicitReq = false;
+    let _loadReqSeq = 0;
     async function loadContent(silent = false) {
       if (isReorderMode) return;
       if (!semester) {
@@ -2063,20 +2066,26 @@
         return;
       }
       const grid = document.getElementById('grid');
-      if (_loadContentInProgress && !silent) return;
+      if (silent && _activeExplicitReq) return;
+
+      clearTimeout(window._folderOpenTimer);
+      const reqId = ++_loadReqSeq;
+      const reqSem = semester;
+      const reqFolderId = folderId || null;
 
       if (!silent) {
-        showSolLoader(folderId ? 'book' : 'folder');
+        _activeExplicitReq = true;
+        showSolLoader(reqFolderId ? 'book' : 'folder');
       }
       _loadContentInProgress = true;
       try {
         const isAdmin = window.solmatesAPI.isAdminLoggedIn();
         
         // Pacing: 550ms for semester->folders; 450ms for folder->materials (0ms if silent background sync)
-        const minAnimDuration = silent ? 0 : (folderId ? 450 : 550);
+        const minAnimDuration = silent ? 0 : (reqFolderId ? 450 : 550);
         const promises = [
-          window.solmatesAPI.getSOLFolders(CATEGORY, semester, folderId, false),
-          window.solmatesAPI.getSOLContent(CATEGORY, semester, folderId, false)
+          window.solmatesAPI.getSOLFolders(CATEGORY, reqSem, reqFolderId, false),
+          window.solmatesAPI.getSOLContent(CATEGORY, reqSem, reqFolderId, false)
         ];
         if (CATEGORY === 'professor') {
           const settingsGetUrl = (window.PRODUCTION_API_URL || '/api') + '/sol/settings';
@@ -2095,20 +2104,26 @@
           promises.push(new Promise(resolve => setTimeout(resolve, minAnimDuration)));
         }
         let allFoldersIdx = -1;
-        if (folderId && !isAdmin) {
+        if (reqFolderId && !isAdmin) {
           allFoldersIdx = promises.length;
-          promises.push(window.solmatesAPI.getSOLFolders(CATEGORY, semester, null, false, true));
+          promises.push(window.solmatesAPI.getSOLFolders(CATEGORY, reqSem, null, false, true));
         }
 
         const results = await Promise.all(promises);
+
+        // Abort stale render if user navigated Back or into another folder/semester while fetching
+        if (reqId !== _loadReqSeq || isReorderMode || reqSem !== semester || reqFolderId !== (folderId || null)) {
+          return;
+        }
+
         const fRes = results[0];
         const iRes = results[1];
         const allFoldersRes = (allFoldersIdx >= 0) ? results[allFoldersIdx] : null;
 
         // Deep-link Lock Protection
-        if (folderId && !isAdmin && allFoldersRes && allFoldersRes.data) {
+        if (reqFolderId && !isAdmin && allFoldersRes && allFoldersRes.data) {
           const allFolders = allFoldersRes.data || [];
-          let curr = folderId;
+          let curr = reqFolderId;
           let isLockedHierarchy = false;
           let guard = 0;
           while (curr && guard < 20) {
@@ -2120,6 +2135,7 @@
             if (curr === f.id || curr === f._id) break;
           }
           if (isLockedHierarchy) {
+            _lastRenderedKey = `${reqFolderId}_locked`;
             grid.innerHTML = '<div class="empty"><i class="fas fa-lock" style="font-size:2rem;color:#f59e0b;margin-bottom:10px;"></i><br><strong>This folder is locked by the Administrator.</strong></div>';
             return;
           }
@@ -2129,7 +2145,7 @@
         const items = iRes?.data || [];
 
         // Fingerprint comparison: if content is already rendered in grid with matching key, skip DOM redraw completely!
-        const renderKey = `${folderId || 'root'}_${folders.length}_${items.length}_` + 
+        const renderKey = `${reqFolderId || 'root'}_${folders.length}_${items.length}_` + 
           folders.map(f => (f.id || f._id) + (f.name || '')).join('|') + '_' +
           items.map(it => (it.id || it._id) + (it.title || it.subject || '')).join('|');
 
@@ -2141,13 +2157,17 @@
         renderGrid(folders, items);
         if (grid) grid.setAttribute('data-rendered-key', renderKey);
       } catch (e) {
+        if (reqId !== _loadReqSeq || reqSem !== semester || reqFolderId !== (folderId || null)) return;
         if (!silent) {
           console.error("loadContent error:", e);
           grid.innerHTML = '<div class="empty"><i class="fas fa-folder-open" style="font-size:2rem;color:#9ca3af;margin-bottom:10px;"></i><br><strong>Admin has not added anything here yet.</strong></div>';
         }
       } finally {
-        _loadContentInProgress = false;
-        isNavigating = false;
+        if (reqId === _loadReqSeq) {
+          _loadContentInProgress = false;
+          _activeExplicitReq = false;
+          isNavigating = false;
+        }
       }
     }
     window.loadContent = loadContent;
@@ -2195,7 +2215,8 @@
           history.pushState({ stack: [...navStack], folderId, semester }, "", window.location.pathname + `?category=${CATEGORY}&semester=${semester}&folderId=${fId}&name=${encodeURIComponent(f.name)}`);
           updateBreadcrumb();
           showSolLoader('book');
-          setTimeout(() => loadContent(), 50);
+          clearTimeout(window._folderOpenTimer);
+          window._folderOpenTimer = setTimeout(() => loadContent(), 50);
         };
         grid.appendChild(card);
       });
@@ -2446,6 +2467,7 @@
 
     function jumpTo(index) {
       if (isNavigating) return;
+      clearTimeout(window._folderOpenTimer);
       navStack = navStack.slice(0, index + 1);
       const target = navStack[navStack.length - 1];
       folderId = target.folderId;
@@ -4033,6 +4055,7 @@
 
     window.onpopstate = function(event) {
       isNavigating = false;
+      clearTimeout(window._folderOpenTimer);
 
       // 1. Intercept modal closing on back button (Phone hardware back or browser back)
       const pyqModal = document.getElementById('pyqAnalyzerModal');
@@ -4068,7 +4091,9 @@
       } else if (!isNaN(urlSem) && urlSem >= 1 && urlSem <= 4) {
         semester = urlSem;
         folderId = urlFolderId || null;
-        if (!navStack || navStack.length === 0) {
+        if (folderId) {
+          navStack = [{ name: `Semester ${semester}`, folderId: null }, { name: urlParams.get('name') || 'Folder', folderId }];
+        } else {
           navStack = [{ name: `Semester ${semester}`, folderId: null }];
         }
       } else {
@@ -4078,10 +4103,12 @@
       }
 
       // 3. AdSense Vignette / Hash dismissal or same-view popstate protection:
-      // If we are still in the exact same semester and folder, and content is already rendered, do NOT wipe screen with loader!
+      // Only skip loader when the rendered DOM truly belongs to the current folderId & semester
       const grid = document.getElementById('grid');
-      const hasRenderedContent = grid && grid.querySelector('.card') && !grid.querySelector('.sol-loader-container');
-      if (hasRenderedContent && semester === prevSemester && folderId === prevFolderId) {
+      const expectedPrefix = `${folderId || 'root'}_`;
+      const renderedKey = grid ? (grid.getAttribute('data-rendered-key') || '') : '';
+      const hasRenderedContent = grid && grid.querySelector('.card') && !grid.querySelector('.sol-loader-container') && (!semester || renderedKey.startsWith(expectedPrefix));
+      if (hasRenderedContent && semester === prevSemester && (folderId || null) === (prevFolderId || null)) {
         loadContent(true); // silent background check, no loader wipe
         return;
       }
@@ -4097,6 +4124,10 @@
     };
 
     async function renderSemesters(skipHistory = false) {
+      clearTimeout(window._folderOpenTimer);
+      _loadReqSeq++;
+      _loadContentInProgress = false;
+      _activeExplicitReq = false;
       semester = null; folderId = null; navStack = [];
       if (!skipHistory) {
         history.pushState({ stack: [], folderId: null, semester: null }, "", window.location.pathname + `?category=${CATEGORY}`);

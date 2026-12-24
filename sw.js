@@ -1,9 +1,9 @@
 /**
- * SOLMATES Service Worker (v973 - Active Backup Backend & Instant Cache Sync)
+ * SOLMATES Service Worker (v974 - Active Backup Backend & Instant Cache Sync)
  * Handles offline static caching & lets browser HTTP ETags handle API revalidation.
  */
 
-const CACHE_NAME = 'solmates-cache-v973';
+const CACHE_NAME = 'solmates-cache-v974';
 
 const STATIC_ASSETS = [
     '/android-chrome-192x192.png',
