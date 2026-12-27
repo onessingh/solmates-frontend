@@ -208,39 +208,38 @@
       }
     }
 
-    /* Stats Cards - Mobile Optimized */
+    /* Stats Cards - Mobile Optimized (Balanced 4-card grid) */
     .stats-container {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-top: 15px;
-    }
-
-    .stats-container .stat-card:last-child:nth-child(odd) {
-      grid-column: 1 / -1;
+      margin-top: 12px;
     }
 
     @media (min-width: 640px) {
       .stats-container {
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         gap: 12px;
-      }
-      .stats-container .stat-card:last-child:nth-child(odd) {
-        grid-column: auto;
       }
     }
 
     .stat-card {
       background: linear-gradient(135deg, #0f2b46, #1a3c5e);
       color: white;
-      border-radius: 8px;
-      padding: 12px 8px;
+      border-radius: 10px;
+      padding: 12px 10px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 70px;
+      min-height: 76px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 43, 70, 0.22);
     }
 
     .stat-card i {
@@ -282,6 +281,12 @@
     }
 
     /* ========== Planner Sections ========== */
+    .planner-header,
+    .planner-section,
+    .planner-section-full {
+      min-width: 0;
+      max-width: 100%;
+    }
     .planner-section {
       background: var(--bg-card, white);
       border-radius: 12px;
@@ -1253,6 +1258,8 @@
       border-radius: 10px;
       background: #ffffff;
       flex-wrap: wrap;
+      min-width: 0;
+      max-width: 100%;
     }
     .topic-item.done {
       background: #f0fdf4;
@@ -1263,10 +1270,23 @@
     }
     .topic-left {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 10px;
-      flex: 1;
-      min-width: 210px;
+      flex: 1 1 200px;
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    @media (max-width: 540px) {
+      .topic-left {
+        flex: 1 1 100%;
+      }
+      #topicSubjectFilter {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+      }
     }
     .topic-actions {
       display: flex;
@@ -1469,11 +1489,18 @@
     }
     .library-subjects-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 12px;
       max-height: 440px;
       overflow-y: auto;
       padding-right: 4px;
+    }
+    @media (max-width: 600px) {
+      .library-subjects-grid,
+      .library-quick-links {
+        grid-template-columns: minmax(0, 1fr);
+        padding-right: 0;
+      }
     }
     .lib-subject-card {
       border: 1px solid #e2e8f0;
@@ -1483,6 +1510,115 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    select.form-control {
+      max-width: 100%;
+      text-overflow: ellipsis;
+    }
+
+    /* ========== Workspace 5-Tab Clean Navigation ========== */
+    .planner-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .active-context-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #0f2b46;
+      font-size: 13px;
+      font-weight: 700;
+      max-width: 100%;
+    }
+    .workspace-tabs-wrap {
+      grid-column: 1 / -1;
+      background: var(--bg-card, #ffffff);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .workspace-tabs-wrap::-webkit-scrollbar {
+      display: none;
+    }
+    .ws-tab-btn {
+      flex: 1 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .ws-tab-btn:hover {
+      background: #f1f5f9;
+      color: #0f2b46;
+    }
+    .ws-tab-btn.active {
+      background: #0f2b46;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 43, 70, 0.2);
+    }
+    .workspace-pane {
+      display: none;
+      grid-column: 1 / -1;
+      width: 100%;
+      min-width: 0;
+    }
+    .workspace-pane.active {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      animation: paneFade 0.2s ease;
+    }
+    @media (min-width: 1024px) {
+      .workspace-pane.active {
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+    }
+    @keyframes paneFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .section-subtitle {
+      font-size: 12px;
+      color: var(--text-lighter);
+      margin-top: 2px;
+      font-weight: 400;
+    }
+    .tools-cta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
     }
     .year-chip-row {
       display: flex;
@@ -1678,6 +1814,11 @@
         .lib-shortcut-icon { background: #0f172a !important; color: #60a5fa !important; }
         .ds-type-badge.external { background: #7f1d1d !important; color: #fecaca !important; }
         .ds-type-badge.internal { background: #78350f !important; color: #fde68a !important; }
+        .workspace-tabs-wrap { background: #1e293b !important; border-color: #334155 !important; }
+        .ws-tab-btn { color: #cbd5e1 !important; }
+        .ws-tab-btn:hover { background: #334155 !important; color: #fff !important; }
+        .ws-tab-btn.active { background: #0071e3 !important; color: #fff !important; }
+        .active-context-pill { background: #1e3a8a !important; border-color: #3b82f6 !important; color: #eff6ff !important; }
 </style>
 <script>
     (function() {
@@ -1775,330 +1916,355 @@
 
   <div class="page-content">
     <div class="planner-container">
-      <!-- Header -->
+      <!-- Compact Header & Summary -->
       <div class="planner-header">
-        <p>Plan your semester, run focus sessions, master important units, track exam date sheets, and build crash cram schedules — all saved offline in your browser.</p>
-
-        <div class="header-actions-bar">
-          <button type="button" class="utility-chip" onclick="window.print()"><i class="fas fa-print"></i> Print / Save PDF</button>
-          <button type="button" class="utility-chip" onclick="exportPlannerBackup()"><i class="fas fa-download"></i> Export Backup</button>
-          <button type="button" class="utility-chip" onclick="document.getElementById('backupFileInput').click()"><i class="fas fa-upload"></i> Restore Backup</button>
-          <input type="file" id="backupFileInput" accept=".json" style="display:none;" onchange="importPlannerBackup(event)">
-          <a href="/tools/ai-study-companion" class="utility-chip"><i class="fas fa-brain"></i> Study Companion</a>
-          <a href="/tools/mcq-generator" class="utility-chip"><i class="fas fa-robot"></i> MCQ Practice</a>
-          <a href="/database/view?category=pyq" class="utility-chip"><i class="fas fa-file-alt"></i> SOLMATES PYQs</a>
+        <div class="planner-top-row">
+          <div class="active-context-pill" id="activeContextBadge">
+            <i class="fas fa-graduation-cap"></i>
+            <span>General MBA • Semester 1</span>
+          </div>
+          <div class="header-actions-bar" style="margin-bottom:0;">
+            <button type="button" class="utility-chip" onclick="window.print()" title="Print current view / save PDF"><i class="fas fa-print"></i> Print / PDF</button>
+            <button type="button" class="utility-chip" onclick="exportPlannerBackup()" title="Download JSON backup"><i class="fas fa-download"></i> Backup</button>
+            <button type="button" class="utility-chip" onclick="document.getElementById('backupFileInput').click()" title="Restore JSON backup"><i class="fas fa-upload"></i> Restore</button>
+            <input type="file" id="backupFileInput" accept=".json" style="display:none;" onchange="importPlannerBackup(event)">
+          </div>
         </div>
 
         <div class="stats-container">
-          <div class="stat-card">
-            <i class="fas fa-tasks"></i>
-            <div class="stat-value" id="totalAssignments">0</div>
-            <div class="stat-label">Assignments</div>
-          </div>
-          <div class="stat-card">
+          <div class="stat-card" onclick="showPlannerTab('exams')" title="Open Exam Datesheet">
             <i class="fas fa-calendar-check"></i>
             <div class="stat-value" id="daysUntilExam">30</div>
             <div class="stat-label">Days to Next Exam</div>
           </div>
-          <div class="stat-card">
+          <div class="stat-card" onclick="showPlannerTab('library')" title="Open PYQs & Important Topics">
             <i class="fas fa-layer-group"></i>
             <div class="stat-value" id="topicMasteryStat">0/0</div>
-            <div class="stat-label">Topic Mastery</div>
+            <div class="stat-label">Topics Mastered</div>
           </div>
-          <div class="stat-card">
+          <div class="stat-card" onclick="showPlannerTab('focus')" title="Open Focus Timer & Cram Mode">
             <i class="fas fa-stopwatch"></i>
             <div class="stat-value" id="focusTodayStat">0m</div>
             <div class="stat-label" id="streakSubLabel">Focus Today (0d streak)</div>
           </div>
-          <div class="stat-card">
-            <i class="fas fa-bullseye"></i>
-            <div class="stat-value" id="goalsCompleted">0/0</div>
-            <div class="stat-label">Goals Done</div>
+          <div class="stat-card" onclick="showPlannerTab('tasks')" title="Open Tasks & Calendar">
+            <i class="fas fa-tasks"></i>
+            <div class="stat-value"><span id="totalAssignments">0</span> <small style="font-size:12px; opacity:0.8;">/ <span id="goalsCompleted">0/0</span></small></div>
+            <div class="stat-label">Assignments / Goals</div>
           </div>
         </div>
       </div>
 
-      <!-- Semester/Exam Planner Setup -->
-      <div class="planner-section">
-        <div class="section-header" style="justify-content: space-between;">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <i class="fas fa-calendar-plus"></i>
-            <h2>Planner Setup</h2>
+      <!-- Clean 5-Section Workspace Switcher -->
+      <nav class="workspace-tabs-wrap" id="plannerMainTabs" aria-label="Study Planner Sections">
+        <button type="button" class="ws-tab-btn active" data-ws-tab="setup" onclick="showPlannerTab('setup')">
+          <i class="fas fa-sliders-h"></i> Overview &amp; Setup
+        </button>
+        <button type="button" class="ws-tab-btn" data-ws-tab="library" onclick="showPlannerTab('library')">
+          <i class="fas fa-book-open"></i> PYQs, E-Books &amp; Topics
+        </button>
+        <button type="button" class="ws-tab-btn" data-ws-tab="exams" onclick="showPlannerTab('exams')">
+          <i class="fas fa-calendar-alt"></i> Exam Datesheet
+        </button>
+        <button type="button" class="ws-tab-btn" data-ws-tab="focus" onclick="showPlannerTab('focus')">
+          <i class="fas fa-fire"></i> Focus, Cram &amp; Answers
+        </button>
+        <button type="button" class="ws-tab-btn" data-ws-tab="tasks" onclick="showPlannerTab('tasks')">
+          <i class="fas fa-check-square"></i> Tasks &amp; Calendar
+        </button>
+      </nav>
+
+      <!-- TAB 1: OVERVIEW & SETUP -->
+      <div class="workspace-pane active" id="pane-setup">
+        <!-- Planner Setup -->
+        <div class="planner-section">
+          <div class="section-header" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <i class="fas fa-calendar-plus"></i>
+              <div>
+                <h2 style="margin:0;">Program &amp; Semester Setup</h2>
+                <div class="section-subtitle">Choose General MBA or Healthcare, Semester 1–4 &amp; daily hours</div>
+              </div>
+            </div>
+            <select id="plannerMode" class="form-control" style="width: auto; padding: 6px 10px; font-size: 12.5px;" onchange="togglePlannerMode()">
+              <option value="semester">Semester Mode</option>
+              <option value="exam">Exam Prep Mode</option>
+            </select>
           </div>
-          <select id="plannerMode" class="form-control" style="width: auto; padding: 6px 10px; font-size: 13px;" onchange="togglePlannerMode()">
-            <option value="semester">Semester Mode</option>
-            <option value="exam">Exam Prep Mode</option>
-          </select>
+
+          <div class="preset-bar">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span style="font-size:12px; font-weight:700; color:#0f2b46;"><i class="fas fa-graduation-cap"></i> 1. Program &amp; 2. Semester</span>
+              <span id="liveDbSyncBadge" class="datesheet-badge" style="font-size:10.5px;">Live DB Ready</span>
+            </div>
+
+            <div class="program-switch-grid">
+              <button type="button" class="program-pill-btn active" id="progBtnGeneral" onclick="selectProgram('general')">
+                <i class="fas fa-briefcase"></i> General MBA
+              </button>
+              <button type="button" class="program-pill-btn hc" id="progBtnHealthcare" onclick="selectProgram('healthcare')">
+                <i class="fas fa-heartbeat"></i> MBA Healthcare
+              </button>
+              <button type="button" class="program-pill-btn" id="progBtnCustom" onclick="selectProgram('custom')">
+                <i class="fas fa-sliders-h"></i> Custom Exam
+              </button>
+            </div>
+
+            <div id="programSemWrap">
+              <div class="sem-pill-row" id="semPillRow">
+                <button type="button" class="mode-pill active" data-sem="1" onclick="selectSemester(1)">Sem 1</button>
+                <button type="button" class="mode-pill" data-sem="2" onclick="selectSemester(2)">Sem 2</button>
+                <button type="button" class="mode-pill" data-sem="3" onclick="selectSemester(3)">Sem 3</button>
+                <button type="button" class="mode-pill" data-sem="4" onclick="selectSemester(4)">Sem 4</button>
+              </div>
+              <div class="preset-row" style="flex-direction: column; align-items: stretch;">
+                <select id="mbaSpecSelect" class="form-control" style="width:100%; height:40px; padding:6px 10px; font-size:13px; -webkit-appearance:menulist; appearance:auto; display:none;">
+                  <option value="core">Core Only (3 Subjects)</option>
+                  <option value="finance">Core + Finance Specialization</option>
+                  <option value="marketing">Core + Marketing Specialization</option>
+                  <option value="hr">Core + OB &amp; HRM Specialization</option>
+                  <option value="ops">Core + Operations (Sem 4)</option>
+                  <option value="strategy">Core + Strategy (Sem 4)</option>
+                  <option value="all">All Subjects in Semester</option>
+                </select>
+                <button type="button" class="btn btn-primary" style="width:100%; margin:0; padding:10px 14px; font-size:13px; white-space:nowrap;" onclick="applyProgramSelection(true)">
+                  <i class="fas fa-sync-alt"></i> Load Subjects &amp; Sync PYQs / E-Books
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <form id="semesterForm" class="semester-form">
+            <div class="form-group">
+              <label for="semesterName">Semester Name</label>
+              <input type="text" id="semesterName" class="form-control" placeholder="e.g., DU SOL MBA Sem 1" required>
+            </div>
+            <div class="btn-row-split">
+              <div class="form-group">
+                <label for="startDate">Start Date</label>
+                <input type="date" id="startDate" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label for="endDate">End Date</label>
+                <input type="date" id="endDate" class="form-control" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="courses">Courses (comma separated)</label>
+              <input type="text" id="courses" class="form-control" placeholder="e.g., Strategic Analysis, Financial Management" required>
+            </div>
+            <div class="form-group">
+              <label for="availableHours">Available Study Hours/Day</label>
+              <input type="number" id="availableHours" class="form-control" placeholder="4" min="1" max="16" value="4">
+            </div>
+            <div class="btn-row-split">
+              <button type="submit" class="btn">
+                <i class="fas fa-save"></i> Save Plan
+              </button>
+              <button type="button" class="btn btn-success" onclick="generateSmartSchedule()">
+                <i class="fas fa-magic"></i> Smart Timetable
+              </button>
+            </div>
+            <button type="button" class="btn btn-danger-outline" onclick="deleteSemesterPlan()" style="margin-top:6px;">
+              <i class="fas fa-trash-alt"></i> Reset Saved Plan
+            </button>
+          </form>
         </div>
 
-        <div class="preset-bar">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-            <span style="font-size:12px; font-weight:700; color:#0f2b46;"><i class="fas fa-graduation-cap"></i> 1. Select Program &amp; 2. Semester</span>
-            <span id="liveDbSyncBadge" class="datesheet-badge" style="font-size:10.5px;">Live DB Ready</span>
-          </div>
-
-          <div class="program-switch-grid">
-            <button type="button" class="program-pill-btn active" id="progBtnGeneral" onclick="selectProgram('general')">
-              <i class="fas fa-briefcase"></i> General MBA
-            </button>
-            <button type="button" class="program-pill-btn hc" id="progBtnHealthcare" onclick="selectProgram('healthcare')">
-              <i class="fas fa-heartbeat"></i> MBA Healthcare
-            </button>
-            <button type="button" class="program-pill-btn" id="progBtnCustom" onclick="selectProgram('custom')">
-              <i class="fas fa-sliders-h"></i> Custom Exam
-            </button>
-          </div>
-
-          <div id="programSemWrap">
-            <div class="sem-pill-row" id="semPillRow">
-              <button type="button" class="mode-pill active" data-sem="1" onclick="selectSemester(1)">Sem 1</button>
-              <button type="button" class="mode-pill" data-sem="2" onclick="selectSemester(2)">Sem 2</button>
-              <button type="button" class="mode-pill" data-sem="3" onclick="selectSemester(3)">Sem 3</button>
-              <button type="button" class="mode-pill" data-sem="4" onclick="selectSemester(4)">Sem 4</button>
+        <!-- Right Column: Subject Progress + Quick SOLMATES Study Tools -->
+        <div style="display:flex; flex-direction:column; gap:18px; min-width:0;">
+          <div class="planner-section">
+            <div class="section-header" style="justify-content:space-between;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <i class="fas fa-chart-pie"></i>
+                <div>
+                  <h2 style="margin:0;">Subject Progress</h2>
+                  <div class="section-subtitle">Mastered topics &amp; completed assignments per subject</div>
+                </div>
+              </div>
+              <button type="button" class="utility-chip" onclick="showPlannerTab('library')"><i class="fas fa-arrow-right"></i> Topics</button>
             </div>
-            <div class="preset-row" style="flex-direction: column; align-items: stretch;">
-              <select id="mbaSpecSelect" class="form-control" style="width:100%; height:40px; padding:6px 10px; font-size:13px; -webkit-appearance:menulist; appearance:auto; display:none;">
-                <option value="core">Core Only (3 Subjects)</option>
-                <option value="finance">Core + Finance Specialization</option>
-                <option value="marketing">Core + Marketing Specialization</option>
-                <option value="hr">Core + OB &amp; HRM Specialization</option>
-                <option value="ops">Core + Operations (Sem 4)</option>
-                <option value="strategy">Core + Strategy (Sem 4)</option>
-                <option value="all">All Subjects in Semester</option>
+            <div class="progress-chart" id="progressChart">
+              <div class="empty-state">
+                <i class="fas fa-chart-pie"></i>
+                <p>Select a Program &amp; Semester on the left to see progress bars</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="planner-section">
+            <div class="section-header">
+              <i class="fas fa-compass"></i>
+              <div>
+                <h2 style="margin:0;">Quick Study Shortcuts</h2>
+                <div class="section-subtitle">Jump directly to AI notes, quizzes &amp; question papers</div>
+              </div>
+            </div>
+            <div class="tools-cta-grid">
+              <a href="/tools/ai-study-companion" class="lib-shortcut-card">
+                <div class="lib-shortcut-icon"><i class="fas fa-brain"></i></div>
+                <div><div style="font-size:13px; font-weight:700;">AI Study Companion</div><div style="font-size:11px; color:var(--text-lighter);">Notes &amp; FAQs</div></div>
+              </a>
+              <a href="/tools/mcq-generator" class="lib-shortcut-card">
+                <div class="lib-shortcut-icon"><i class="fas fa-robot"></i></div>
+                <div><div style="font-size:13px; font-weight:700;">MCQ Generator</div><div style="font-size:11px; color:var(--text-lighter);">English &amp; Hinglish</div></div>
+              </a>
+              <a href="/tools/question-paper-generator" class="lib-shortcut-card">
+                <div class="lib-shortcut-icon"><i class="fas fa-file-signature"></i></div>
+                <div><div style="font-size:13px; font-weight:700;">Mock Paper Gen</div><div style="font-size:11px; color:var(--text-lighter);">180-min Builder</div></div>
+              </a>
+              <a href="/tools/flashcards" class="lib-shortcut-card">
+                <div class="lib-shortcut-icon"><i class="fas fa-layer-group"></i></div>
+                <div><div style="font-size:13px; font-weight:700;">Smart Flashcards</div><div style="font-size:11px; color:var(--text-lighter);">Active Recall</div></div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PYQs, E-BOOKS & IMPORTANT TOPICS -->
+      <div class="workspace-pane" id="pane-library">
+        <!-- Connected SOLMATES Library -->
+        <div class="planner-section planner-section-full" id="librarySyncSection">
+          <div class="section-header" style="justify-content: space-between; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i class="fas fa-book-reader"></i>
+              <div>
+                <h2 style="margin:0;">SOLMATES Library (PYQs, E-Books &amp; One-Shot)</h2>
+                <div id="libraryContextSubtitle" class="section-subtitle">General MBA • Semester 1 • Live yearly PYQ &amp; E-Book sync</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="libProgramSwitch" class="form-control" style="width:auto; padding:6px 10px; font-size:12.5px;" onchange="switchLibraryContext()">
+                <option value="general">General MBA</option>
+                <option value="healthcare">MBA in Healthcare</option>
               </select>
-              <button type="button" class="btn btn-primary" style="width:100%; margin:0; padding:10px 14px; font-size:13px; white-space:nowrap;" onclick="applyProgramSelection(true)">
-                <i class="fas fa-sync-alt"></i> Load Subjects &amp; Sync PYQs / E-Books
+              <select id="libSemSwitch" class="form-control" style="width:auto; padding:6px 10px; font-size:12.5px;" onchange="switchLibraryContext()">
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+              </select>
+              <button type="button" class="utility-chip" onclick="syncLibraryFromSOL(true)">
+                <i class="fas fa-sync-alt" id="libRefreshIcon"></i> Refresh Live
+              </button>
+            </div>
+          </div>
+
+          <div class="library-quick-links" id="libraryQuickLinks"></div>
+          <div id="librarySyncStatus" style="font-size:12.5px; color:var(--text-lighter); margin-bottom:10px;"></div>
+          <div class="library-subjects-grid" id="librarySubjectsGrid"></div>
+        </div>
+
+        <!-- Syllabus & Important Topics Mastery Tracker -->
+        <div class="planner-section planner-section-full">
+          <div class="section-header" style="justify-content: space-between; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i class="fas fa-list-check"></i>
+              <div>
+                <h2 style="margin:0;">Important Topics &amp; Syllabus Tracker</h2>
+                <div class="section-subtitle">Import real PYQ weightage chapters or add your own checklist</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <span class="datesheet-badge" id="masteryBadge">0/0 Mastered (0%)</span>
+              <button type="button" class="utility-chip" id="btnSyncRealTopics" onclick="importAllRealImportantTopics()"><i class="fas fa-fire"></i> Sync Real Important Topics (PYQ)</button>
+              <button type="button" class="utility-chip" onclick="seedUnitsForCourses()"><i class="fas fa-plus"></i> Add Blank Unit Slots</button>
+            </div>
+          </div>
+
+          <div class="topic-add-row">
+            <select id="topicSubjectSelect" class="form-control">
+              <option value="General">General</option>
+            </select>
+            <input type="text" id="topicTitleInput" class="form-control" placeholder="Add chapter / unit / important topic (e.g. Unit 2: CAPM & Beta)">
+            <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; padding:0 6px; cursor:pointer;">
+              <input type="checkbox" id="topicImportantCheck"> 🔥 Important
+            </label>
+            <button type="button" class="btn" style="width:auto; margin:0; padding:10px 16px;" onclick="addSyllabusTopic()">
+              <i class="fas fa-plus"></i> Add Topic
+            </button>
+          </div>
+
+          <div class="mastery-controls">
+            <div class="pill-group" style="margin-bottom:0;" id="topicFilterPills">
+              <button type="button" class="mode-pill active" onclick="setTopicFilter('all', this)">All</button>
+              <button type="button" class="mode-pill" onclick="setTopicFilter('important', this)">🔥 Important</button>
+              <button type="button" class="mode-pill" onclick="setTopicFilter('pending', this)">Pending</button>
+              <button type="button" class="mode-pill" onclick="setTopicFilter('done', this)">Mastered</button>
+            </div>
+            <select id="topicSubjectFilter" class="form-control" style="width:auto; min-width:170px; padding:6px 10px; font-size:13px;" onchange="renderTopics()">
+              <option value="ALL">All Subjects</option>
+            </select>
+          </div>
+
+          <div class="topic-list" id="topicList"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: EXAM COUNTDOWN & MANUAL DATESHEET -->
+      <div class="workspace-pane" id="pane-exams">
+        <!-- Exam Countdown -->
+        <div class="planner-section">
+          <div class="section-header">
+            <i class="fas fa-clock"></i>
+            <div>
+              <h2 style="margin:0;">Live Exam Countdown</h2>
+              <div class="section-subtitle">Auto-tracks your nearest External or Internal paper</div>
+            </div>
+          </div>
+          <div class="pill-group" id="countdownFilterPills" style="justify-content:center; margin-bottom:10px;">
+            <button type="button" class="mode-pill active" onclick="setCountdownFilter('all', this)">All Upcoming</button>
+            <button type="button" class="mode-pill" onclick="setCountdownFilter('external', this)">🏛️ External Only</button>
+            <button type="button" class="mode-pill" onclick="setCountdownFilter('internal', this)">📝 Internal Only</button>
+          </div>
+
+          <div class="countdown-container">
+            <div class="countdown-title" id="countdownExamLabel">Next Major Exam</div>
+            <div id="countdownExamMeta" style="font-size:11.5px; opacity:0.88; margin-bottom:6px;"></div>
+            <div class="countdown-timer" id="countdownTimer">
+              <div class="countdown-unit">
+                <div class="countdown-value" id="days">30</div>
+                <div class="countdown-label">Days</div>
+              </div>
+              <div class="countdown-unit">
+                <div class="countdown-value" id="hours">00</div>
+                <div class="countdown-label">Hours</div>
+              </div>
+              <div class="countdown-unit">
+                <div class="countdown-value" id="minutes">00</div>
+                <div class="countdown-label">Minutes</div>
+              </div>
+              <div class="countdown-unit">
+                <div class="countdown-value" id="seconds">00</div>
+                <div class="countdown-label">Seconds</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="examDate">Fallback Exam Date (if Datesheet empty)</label>
+            <div class="exam-date-input" style="display:flex; gap:8px;">
+              <input type="date" id="examDate" class="form-control" style="padding:10px; cursor:pointer; min-height:42px;">
+              <button type="button" class="btn btn-success" onclick="setExamDate()" style="width:auto; margin:0; white-space:nowrap;">
+                <i class="fas fa-check"></i> Set
               </button>
             </div>
           </div>
         </div>
 
-        <form id="semesterForm" class="semester-form">
-          <div class="form-group">
-            <label for="semesterName">Semester Name</label>
-            <input type="text" id="semesterName" class="form-control" placeholder="e.g., DU SOL MBA Sem 3" required>
-          </div>
-          <div class="btn-row-split">
-            <div class="form-group">
-              <label for="startDate">Start Date</label>
-              <input type="date" id="startDate" class="form-control" required>
-            </div>
-            <div class="form-group">
-              <label for="endDate">End Date</label>
-              <input type="date" id="endDate" class="form-control" required>
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="courses">Courses (comma separated)</label>
-            <input type="text" id="courses" class="form-control" placeholder="e.g., Strategic Analysis, Financial Management" required>
-          </div>
-          <div class="form-group">
-            <label for="availableHours">Available Study Hours/Day</label>
-            <input type="number" id="availableHours" class="form-control" placeholder="4" min="1" max="16" value="4">
-          </div>
-          <div class="btn-row-split">
-            <button type="submit" class="btn">
-              <i class="fas fa-save"></i> Save Plan
-            </button>
-            <button type="button" class="btn btn-success" onclick="generateSmartSchedule()">
-              <i class="fas fa-magic"></i> Smart Schedule
-            </button>
-          </div>
-          <button type="button" class="btn btn-danger-outline" onclick="deleteSemesterPlan()" style="margin-top:6px;">
-            <i class="fas fa-trash-alt"></i> Reset Saved Plan
-          </button>
-        </form>
-      </div>
-
-      <!-- Focus Study Timer (My Plan) -->
-      <div class="planner-section">
-        <div class="section-header" style="justify-content: space-between;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <i class="fas fa-stopwatch"></i>
-            <h2>Focus Timer (My Plan)</h2>
-          </div>
-          <span class="datesheet-badge" id="streakBadge">🔥 0d Streak</span>
-        </div>
-
-        <div class="pill-group" id="focusPresetPills">
-          <button type="button" class="mode-pill active" onclick="setFocusDuration(25, this)">25m Pomodoro</button>
-          <button type="button" class="mode-pill" onclick="setFocusDuration(50, this)">50m Deep Work</button>
-          <button type="button" class="mode-pill" onclick="setFocusDuration(90, this)">90m Mock Sprint</button>
-          <button type="button" class="mode-pill" onclick="setFocusDuration(15, this)">15m Quick Cram</button>
-        </div>
-
-        <div class="focus-display">
-          <div style="font-size:12px; opacity:0.85; text-transform:uppercase; letter-spacing:0.8px;" id="focusActiveLabel">Ready to Focus</div>
-          <div class="focus-clock" id="focusClock">25:00</div>
-          <div class="focus-meta-row">
-            <span>Today: <strong id="focusTodayDisplay">0 min</strong></span>
-            <span>Goal: <strong id="focusDailyGoalDisplay">4 hrs (240m)</strong></span>
-            <span>Sessions: <strong id="focusSessionCount">0</strong></span>
-          </div>
-          <div class="daily-target-bar">
-            <div class="daily-target-fill" id="focusTargetFill"></div>
-          </div>
-        </div>
-
-        <div class="form-group" style="margin-bottom:10px;">
-          <label for="focusSubjectSelect">Studying Subject</label>
-          <select id="focusSubjectSelect" class="form-control">
-            <option value="General Study">General Study</option>
-          </select>
-        </div>
-
-        <div class="btn-row-split">
-          <button type="button" class="btn" id="focusStartPauseBtn" onclick="toggleFocusTimer()">
-            <i class="fas fa-play"></i> Start Session
-          </button>
-          <button type="button" class="btn btn-success" onclick="completeAndLogFocus()">
-            <i class="fas fa-check-circle"></i> Log &amp; Finish
-          </button>
-        </div>
-        <button type="button" class="btn btn-secondary" onclick="resetFocusTimer()" style="margin-top:8px;">
-          <i class="fas fa-undo"></i> Reset Timer
-        </button>
-
-        <div class="study-log-list" id="studyLogList"></div>
-      </div>
-
-      <!-- AI Schedule (shown when generated) -->
-      <div class="planner-section planner-section-full" id="aiScheduleSection" style="display:none;">
-        <div class="section-header" style="justify-content: space-between;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <i class="fas fa-calendar-check"></i>
-            <h2>Weekly Smart Timetable</h2>
-          </div>
-          <button type="button" class="utility-chip" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
-        </div>
-        <div id="aiScheduleContent"></div>
-      </div>
-
-      <!-- Connected SOLMATES Library: Live PYQs & E-Books Hub -->
-      <div class="planner-section planner-section-full" id="librarySyncSection">
-        <div class="section-header" style="justify-content: space-between; flex-wrap:wrap; gap:10px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <i class="fas fa-book-reader"></i>
+        <!-- Manual Internal / External Datesheet Upload -->
+        <div class="planner-section">
+          <div class="section-header">
+            <i class="fas fa-calendar-week"></i>
             <div>
-              <h2 style="margin:0;">Connected SOLMATES PYQs &amp; E-Books</h2>
-              <div id="libraryContextSubtitle" style="font-size:12px; color:var(--text-lighter);">General MBA • Semester 1 • Live yearly PYQ &amp; E-Book sync</div>
+              <h2 style="margin:0;">Internal &amp; External Datesheet</h2>
+              <div class="section-subtitle">Add manually, paste college notice text, or upload CSV</div>
             </div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <select id="libProgramSwitch" class="form-control" style="width:auto; padding:6px 10px; font-size:12.5px;" onchange="switchLibraryContext()">
-              <option value="general">General MBA</option>
-              <option value="healthcare">MBA in Healthcare</option>
-            </select>
-            <select id="libSemSwitch" class="form-control" style="width:auto; padding:6px 10px; font-size:12.5px;" onchange="switchLibraryContext()">
-              <option value="1">Semester 1</option>
-              <option value="2">Semester 2</option>
-              <option value="3">Semester 3</option>
-              <option value="4">Semester 4</option>
-            </select>
-            <button type="button" class="utility-chip" onclick="syncLibraryFromSOL(true)">
-              <i class="fas fa-sync-alt" id="libRefreshIcon"></i> Refresh Live Data
-            </button>
-          </div>
-        </div>
 
-        <div class="library-quick-links" id="libraryQuickLinks"></div>
-
-        <div id="librarySyncStatus" style="font-size:12.5px; color:var(--text-lighter); margin-bottom:10px;"></div>
-        <div class="library-subjects-grid" id="librarySubjectsGrid"></div>
-      </div>
-
-      <!-- Syllabus & Important Topics Mastery Tracker -->
-      <div class="planner-section planner-section-full">
-        <div class="section-header" style="justify-content: space-between; flex-wrap:wrap; gap:10px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <i class="fas fa-list-check"></i>
-            <h2>Syllabus &amp; Important Topics Tracker</h2>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <span class="datesheet-badge" id="masteryBadge">0/0 Mastered (0%)</span>
-            <button type="button" class="utility-chip" onclick="seedUnitsForCourses()"><i class="fas fa-magic"></i> Auto-Add 4 Units / Course</button>
-          </div>
-        </div>
-
-        <div class="topic-add-row">
-          <select id="topicSubjectSelect" class="form-control">
-            <option value="General">General</option>
-          </select>
-          <input type="text" id="topicTitleInput" class="form-control" placeholder="Add chapter / unit / important topic (e.g. Unit 2: CAPM & Beta)">
-          <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; padding:0 6px; cursor:pointer;">
-            <input type="checkbox" id="topicImportantCheck"> 🔥 Important
-          </label>
-          <button type="button" class="btn" style="width:auto; margin:0; padding:10px 16px;" onclick="addSyllabusTopic()">
-            <i class="fas fa-plus"></i> Add Topic
-          </button>
-        </div>
-
-        <div class="mastery-controls">
-          <div class="pill-group" style="margin-bottom:0;" id="topicFilterPills">
-            <button type="button" class="mode-pill active" onclick="setTopicFilter('all', this)">All</button>
-            <button type="button" class="mode-pill" onclick="setTopicFilter('important', this)">🔥 Important</button>
-            <button type="button" class="mode-pill" onclick="setTopicFilter('pending', this)">Pending</button>
-            <button type="button" class="mode-pill" onclick="setTopicFilter('done', this)">Mastered</button>
-          </div>
-          <select id="topicSubjectFilter" class="form-control" style="width:auto; min-width:170px; padding:6px 10px; font-size:13px;" onchange="renderTopics()">
-            <option value="ALL">All Subjects</option>
-          </select>
-        </div>
-
-        <div class="topic-list" id="topicList"></div>
-      </div>
-
-      <!-- Exam Countdown & Date Sheet -->
-      <div class="planner-section">
-        <div class="section-header">
-          <i class="fas fa-clock"></i>
-          <h2>Exam Countdown &amp; Date Sheet</h2>
-        </div>
-        <div class="pill-group" id="countdownFilterPills" style="justify-content:center; margin-bottom:10px;">
-          <button type="button" class="mode-pill active" onclick="setCountdownFilter('all', this)">All Upcoming</button>
-          <button type="button" class="mode-pill" onclick="setCountdownFilter('external', this)">🏛️ External Only</button>
-          <button type="button" class="mode-pill" onclick="setCountdownFilter('internal', this)">📝 Internal Only</button>
-        </div>
-
-        <div class="countdown-container">
-          <div class="countdown-title" id="countdownExamLabel">Next Major Exam</div>
-          <div id="countdownExamMeta" style="font-size:11.5px; opacity:0.88; margin-bottom:6px;"></div>
-          <div class="countdown-timer" id="countdownTimer">
-            <div class="countdown-unit">
-              <div class="countdown-value" id="days">30</div>
-              <div class="countdown-label">Days</div>
-            </div>
-            <div class="countdown-unit">
-              <div class="countdown-value" id="hours">00</div>
-              <div class="countdown-label">Hours</div>
-            </div>
-            <div class="countdown-unit">
-              <div class="countdown-value" id="minutes">00</div>
-              <div class="countdown-label">Minutes</div>
-            </div>
-            <div class="countdown-unit">
-              <div class="countdown-value" id="seconds">00</div>
-              <div class="countdown-label">Seconds</div>
-            </div>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="examDate">Quick Single Exam Date (Fallback)</label>
-          <div class="exam-date-input" style="display:flex; gap:8px;">
-            <input type="date" id="examDate" class="form-control" style="padding:10px; cursor:pointer; min-height:42px;">
-            <button type="button" class="btn btn-success" onclick="setExamDate()" style="width:auto; margin:0; white-space:nowrap;">
-              <i class="fas fa-check"></i> Set
-            </button>
-          </div>
-        </div>
-
-        <div class="datesheet-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-            <span style="font-size:13px; font-weight:700; color:var(--brand-primary);"><i class="fas fa-calendar-week"></i> Manual Internal / External Datesheet</span>
-          </div>
-
-          <div class="ds-toolbar">
-            <button type="button" class="utility-chip" onclick="openBulkDatesheetModal()"><i class="fas fa-paste"></i> Paste Datesheet</button>
+          <div class="ds-toolbar" style="margin-top:0;">
+            <button type="button" class="utility-chip" onclick="openBulkDatesheetModal()"><i class="fas fa-paste"></i> Paste Notice / Text</button>
             <button type="button" class="utility-chip" onclick="document.getElementById('dsFileUpload').click()"><i class="fas fa-file-upload"></i> Upload CSV/TXT</button>
             <input type="file" id="dsFileUpload" accept=".csv,.txt,.json" style="display:none;" onchange="handleDatesheetFileUpload(event)">
             <button type="button" class="utility-chip" onclick="downloadSampleDatesheetCSV()"><i class="fas fa-file-csv"></i> Sample CSV</button>
@@ -2121,242 +2287,314 @@
             </button>
           </div>
 
-          <div class="pill-group" id="dsFilterTabs" style="margin-top:10px; margin-bottom:6px;">
+          <div class="pill-group" id="dsFilterTabs" style="margin-top:10px; margin-bottom:8px;">
             <button type="button" class="mode-pill active" onclick="setDatesheetFilter('all', this)">All</button>
             <button type="button" class="mode-pill" onclick="setDatesheetFilter('external', this)">🏛️ External</button>
             <button type="button" class="mode-pill" onclick="setDatesheetFilter('internal', this)">📝 Internal</button>
             <button type="button" class="mini-link-btn" style="margin-left:auto; color:#dc3545;" onclick="clearDatesheetAll()"><i class="fas fa-trash"></i> Clear</button>
           </div>
 
-          <div class="datesheet-list" id="dateSheetList"></div>
+          <div class="datesheet-list" id="dateSheetList" style="max-height:290px;"></div>
         </div>
       </div>
 
-      <!-- Progress Analytics -->
-      <div class="planner-section">
-        <div class="section-header">
-          <i class="fas fa-chart-pie"></i>
-          <h2>Progress Analytics</h2>
-        </div>
-        <div class="progress-chart" id="progressChart">
-          <div class="empty-state">
-            <i class="fas fa-chart-pie"></i>
-            <p>Set up your semester plan to see progress analytics</p>
+      <!-- TAB 4: FOCUS TIMER, WEEKLY TIMETABLE, CRAM MODE & EXAM ENGLISH -->
+      <div class="workspace-pane" id="pane-focus">
+        <!-- Focus Study Timer -->
+        <div class="planner-section">
+          <div class="section-header" style="justify-content: space-between;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i class="fas fa-stopwatch"></i>
+              <div>
+                <h2 style="margin:0;">Focus Study Timer</h2>
+                <div class="section-subtitle">Track daily study minutes &amp; maintain streak</div>
+              </div>
+            </div>
+            <span class="datesheet-badge" id="streakBadge">🔥 0d Streak</span>
           </div>
-        </div>
-      </div>
 
-      <!-- Assignment Tracker -->
-      <div class="planner-section">
-        <div class="section-header">
-          <i class="fas fa-clipboard-list"></i>
-          <h2>Assignment Tracker</h2>
-        </div>
-        <div class="assignment-list" id="assignmentList">
-          <div class="empty-state">
-            <i class="fas fa-clipboard"></i>
-            <p>No assignments added yet</p>
-            <p style="font-size: 12px; margin-top: 5px;">Add your first assignment to get started</p>
+          <div class="pill-group" id="focusPresetPills">
+            <button type="button" class="mode-pill active" onclick="setFocusDuration(25, this)">25m Pomodoro</button>
+            <button type="button" class="mode-pill" onclick="setFocusDuration(50, this)">50m Deep Work</button>
+            <button type="button" class="mode-pill" onclick="setFocusDuration(90, this)">90m Mock Sprint</button>
+            <button type="button" class="mode-pill" onclick="setFocusDuration(15, this)">15m Quick Cram</button>
           </div>
-        </div>
-        
-        <button class="btn btn-secondary" onclick="openAssignmentModal()">
-          <i class="fas fa-plus"></i> Add New Assignment
-        </button>
-      </div>
 
-      <!-- Goal Setting -->
-      <div class="planner-section">
-        <div class="section-header">
-          <i class="fas fa-bullseye"></i>
-          <h2>Goal Setting</h2>
-        </div>
-        <div id="goalsList"></div>
-        <button class="btn btn-secondary" onclick="openGoalModal()" style="margin-top: 15px;">
-          <i class="fas fa-plus"></i> Add New Goal
-        </button>
-      </div>
-
-      <!-- Calendar View -->
-      <div class="planner-section calendar-section">
-        <div class="section-header" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <i class="fas fa-calendar-day"></i>
-            <h2>Study Calendar</h2>
+          <div class="focus-display">
+            <div style="font-size:12px; opacity:0.85; text-transform:uppercase; letter-spacing:0.8px;" id="focusActiveLabel">Ready to Focus</div>
+            <div class="focus-clock" id="focusClock">25:00</div>
+            <div class="focus-meta-row">
+              <span>Today: <strong id="focusTodayDisplay">0 min</strong></span>
+              <span>Goal: <strong id="focusDailyGoalDisplay">4 hrs (240m)</strong></span>
+              <span>Sessions: <strong id="focusSessionCount">0</strong></span>
+            </div>
+            <div class="daily-target-bar">
+              <div class="daily-target-fill" id="focusTargetFill"></div>
+            </div>
           </div>
-          <span style="font-size:12px; color:var(--text-lighter);">Tap any date to view or add tasks • 🔴 Exam • 🔵 Assignment</span>
-        </div>
-        <div class="calendar-header">
-          <h3 id="currentMonth">December 2026</h3>
-          <div class="calendar-nav">
-            <button class="calendar-nav-btn" onclick="changeMonth(-1)">
-              <i class="fas fa-chevron-left"></i>
+
+          <div class="form-group" style="margin-bottom:10px;">
+            <label for="focusSubjectSelect">Studying Subject</label>
+            <select id="focusSubjectSelect" class="form-control">
+              <option value="General Study">General Study</option>
+            </select>
+          </div>
+
+          <div class="btn-row-split">
+            <button type="button" class="btn" id="focusStartPauseBtn" onclick="toggleFocusTimer()">
+              <i class="fas fa-play"></i> Start Session
             </button>
-            <button class="calendar-nav-btn" onclick="changeMonth(0)">
+            <button type="button" class="btn btn-success" onclick="completeAndLogFocus()">
+              <i class="fas fa-check-circle"></i> Log &amp; Finish
+            </button>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="resetFocusTimer()" style="margin-top:8px;">
+            <i class="fas fa-undo"></i> Reset Timer
+          </button>
+
+          <div class="study-log-list" id="studyLogList"></div>
+        </div>
+
+        <!-- Weekly Smart Timetable -->
+        <div class="planner-section" id="aiScheduleSection">
+          <div class="section-header" style="justify-content: space-between;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i class="fas fa-calendar-check"></i>
+              <div>
+                <h2 style="margin:0;">Weekly Smart Timetable</h2>
+                <div class="section-subtitle">Auto-distributes hours across priority subjects</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-success" style="width:auto; margin:0; padding:8px 12px; font-size:12px;" onclick="generateSmartSchedule()">
+              <i class="fas fa-magic"></i> Generate
+            </button>
+          </div>
+          <div id="aiScheduleContent">
+            <div class="empty-state" style="padding:28px 15px;">
               <i class="fas fa-calendar-alt"></i>
-            </button>
-            <button class="calendar-nav-btn" onclick="changeMonth(1)">
-              <i class="fas fa-chevron-right"></i>
-            </button>
-          </div>
-        </div>
-        <div class="calendar-grid" id="calendarGrid">
-          <!-- Calendar will be generated dynamically -->
-        </div>
-        <div class="swipe-hint">
-          <i class="fas fa-arrows-alt-h"></i> Swipe left/right to switch month • Tap any day
-        </div>
-      </div>
-
-      <!-- Smart Study Plan & Last-Night Cram Mode -->
-      <div class="planner-section planner-section-full">
-        <div class="section-header" style="justify-content: space-between; flex-wrap:wrap; gap:10px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <i class="fas fa-bolt"></i>
-            <h2>Smart Study Plan &amp; Last-Night Cram Planner</h2>
-          </div>
-          <div class="plan-tab-bar" style="margin-bottom:0;">
-            <button type="button" class="plan-tab-btn active" id="tabBtnStandardPlan" onclick="switchPlanBuilderTab('standard')">
-              <i class="fas fa-calendar-alt"></i> Standard Plan
-            </button>
-            <button type="button" class="plan-tab-btn" id="tabBtnCramPlan" onclick="switchPlanBuilderTab('cram')">
-              <i class="fas fa-fire"></i> Last-Night Cram (6h / 12h / 24h)
-            </button>
-          </div>
-        </div>
-
-        <!-- Standard Plan Builder -->
-        <div id="standardPlanBuilder">
-          <div class="semester-form" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
-            <div class="form-group">
-              <label>Subject / Goal</label>
-              <input type="text" id="aiSubject" class="form-control" placeholder="e.g. Marketing Management, Financial Risk">
-            </div>
-            <div class="form-group">
-              <label>Timeframe</label>
-              <select id="aiTimeframe" class="form-control">
-                <option value="1 week">1 Week (Sprint)</option>
-                <option value="1 month" selected>4 Weeks (1 Month)</option>
-                <option value="3 months">12 Weeks (3 Months)</option>
-                <option value="6 months">24 Weeks (6 Months)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Hours per week</label>
-              <input type="number" id="aiHours" class="form-control" placeholder="e.g. 10" value="10" min="1" max="80">
+              <p>Click <strong>Generate</strong> to build a Mon–Sun study timetable using your active subjects &amp; daily hours.</p>
             </div>
           </div>
-          <button type="button" id="generatePlanBtn" class="btn btn-primary" style="margin-top: 15px; width: auto;">
-            <i class="fas fa-magic"></i> Generate Smart Plan
-          </button>
         </div>
 
-        <!-- Last-Night Cram Mode Builder -->
-        <div id="cramPlanBuilder" style="display:none;">
-          <div class="cram-alert">
-            <i class="fas fa-fire-alt"></i> <strong>Emergency Last-Night Revision:</strong> Pulls your pending <strong>Important Topics</strong> from the Mastery Tracker above (or uses your typed subject) and builds a high-yield countdown schedule with PYQ practice &amp; rest buffer.
-          </div>
-          <div class="semester-form" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
-            <div class="form-group">
-              <label>Exam Paper / Subject</label>
-              <input type="text" id="cramSubject" class="form-control" placeholder="Leave blank to use saved Important Topics">
+        <!-- Unified Revision Toolkit: Weekly Plan / Last-Night Cram / Exam English -->
+        <div class="planner-section planner-section-full">
+          <div class="section-header" style="justify-content: space-between; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i class="fas fa-bolt"></i>
+              <div>
+                <h2 style="margin:0;">Revision Plans &amp; Exam English Builder</h2>
+                <div class="section-subtitle">Switch between Weekly Plan, Last-Night Cram, or Answer Structurer</div>
+              </div>
             </div>
-            <div class="form-group">
-              <label>Time Left Until Exam</label>
-              <select id="cramWindow" class="form-control">
-                <option value="6">6 Hours (Ultra Crash)</option>
-                <option value="12" selected>12 Hours (Overnight Prep)</option>
-                <option value="24">24 Hours (1-Day Revision)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Focus Style</label>
-              <select id="cramFocus" class="form-control">
-                <option value="balanced" selected>Concepts + PYQs + Frameworks</option>
-                <option value="pyq">Heavy PYQ &amp; Case Study</option>
-                <option value="theory">Quick Definitions &amp; Diagrams</option>
-              </select>
+            <div class="plan-tab-bar" style="margin-bottom:0;">
+              <button type="button" class="plan-tab-btn active" id="tabBtnStandardPlan" onclick="switchPlanBuilderTab('standard')">
+                <i class="fas fa-calendar-alt"></i> Study Plan
+              </button>
+              <button type="button" class="plan-tab-btn" id="tabBtnCramPlan" onclick="switchPlanBuilderTab('cram')">
+                <i class="fas fa-fire"></i> Last-Night Cram (6h/12h/24h)
+              </button>
+              <button type="button" class="plan-tab-btn" id="tabBtnAnswerBuilder" onclick="switchPlanBuilderTab('answer')">
+                <i class="fas fa-pen-fancy"></i> Exam English Structurer
+              </button>
             </div>
           </div>
-          <button type="button" class="btn btn-accent" style="margin-top: 15px; width: auto;" onclick="generateLastNightCram()">
-            <i class="fas fa-fire"></i> Build Crash Revision Plan
-          </button>
-        </div>
 
-        <!-- Loading State -->
-        <div id="aiLoading" style="display: none; text-align: center; margin-top: 20px;">
-          <i class="fas fa-circle-notch fa-spin" style="font-size: 24px; color: #0071e3; margin-bottom: 10px;"></i>
-          <p>Analyzing and building your study plan...</p>
-        </div>
-
-        <!-- Error State -->
-        <div id="aiError" style="display: none; background: #ffe5e5; color: #bf3b3b; padding: 15px; border-radius: 8px; margin-top: 15px; border-left: 4px solid #bf3b3b;"></div>
-
-        <!-- Plan Result Container (Checkable + Saved) -->
-        <div id="aiPlanResult" style="display: none; margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--border-color);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-            <div>
-              <h3 id="aiPlanTitle" style="color: var(--brand-primary); margin-bottom: 4px;">Study Plan</h3>
-              <p id="aiPlanDuration" style="color: var(--text-lighter); font-size: 14px; margin:0;">Duration: 1 month</p>
-            </div>
-            <button type="button" class="utility-chip" onclick="window.print()"><i class="fas fa-print"></i> Print Plan</button>
-          </div>
-
-          <div id="aiPlanModules" style="display: flex; flex-direction: column; gap: 15px; margin-top:14px;"></div>
-
-          <div id="studyTipsWrapper" style="background: #fef3c7; border: 1px solid #fde68a; border-radius: 12px; padding: 15px; margin-top: 20px;">
-            <h4 style="color: #92400e; margin-bottom: 8px; font-size: 15px;"><i class="fas fa-lightbulb"></i> High-Yield Exam Tips</h4>
-            <ul id="aiStudyTips" style="padding-left: 20px; color: #b45309; font-size: 14px; line-height: 1.6;"></ul>
-          </div>
-        </div>
-      </div>
-
-      <!-- Exam English & MBA Answer Structurer -->
-      <div class="planner-section planner-section-full">
-        <div class="section-header" style="justify-content: space-between; flex-wrap:wrap; gap:8px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <i class="fas fa-pen-fancy"></i>
-            <h2>Exam English &amp; Answer Structurer</h2>
-          </div>
-          <span style="font-size:12px; color:var(--text-lighter);">Hinglish / rough notes → DU SOL University Exam Answer format</span>
-        </div>
-
-        <div class="answer-builder-grid">
-          <div>
-            <div class="btn-row-split" style="margin-bottom:10px;">
+          <!-- Sub-tab 1: Standard Plan Builder -->
+          <div id="standardPlanBuilder">
+            <div class="semester-form" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
               <div class="form-group">
-                <label for="ansTopic">Question / Concept</label>
-                <input type="text" id="ansTopic" class="form-control" placeholder="e.g. Maslow Need Hierarchy / Porter 5 Forces">
+                <label>Subject / Goal</label>
+                <input type="text" id="aiSubject" class="form-control" placeholder="e.g. Marketing Management, Financial Risk">
               </div>
               <div class="form-group">
-                <label for="ansMarks">Marks Weightage</label>
-                <select id="ansMarks" class="form-control">
-                  <option value="5">5 Marks (Short Note)</option>
-                  <option value="10" selected>10 Marks (Long Question)</option>
-                  <option value="15">15 Marks (Case / Analytical)</option>
+                <label>Timeframe</label>
+                <select id="aiTimeframe" class="form-control">
+                  <option value="1 week">1 Week (Sprint)</option>
+                  <option value="1 month" selected>4 Weeks (1 Month)</option>
+                  <option value="3 months">12 Weeks (3 Months)</option>
+                  <option value="6 months">24 Weeks (6 Months)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Hours per week</label>
+                <input type="number" id="aiHours" class="form-control" placeholder="e.g. 10" value="10" min="1" max="80">
+              </div>
+            </div>
+            <button type="button" id="generatePlanBtn" class="btn btn-primary" style="margin-top: 15px; width: auto;">
+              <i class="fas fa-magic"></i> Generate Smart Plan
+            </button>
+          </div>
+
+          <!-- Sub-tab 2: Last-Night Cram Mode Builder -->
+          <div id="cramPlanBuilder" style="display:none;">
+            <div class="cram-alert">
+              <i class="fas fa-fire-alt"></i> <strong>Emergency Last-Night Revision:</strong> Pulls your pending <strong>Important Topics</strong> from the Tracker (or uses your typed subject) and builds a high-yield countdown schedule with PYQ practice &amp; rest buffer.
+            </div>
+            <div class="semester-form" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+              <div class="form-group">
+                <label>Exam Paper / Subject</label>
+                <input type="text" id="cramSubject" class="form-control" placeholder="Leave blank to use saved Important Topics">
+              </div>
+              <div class="form-group">
+                <label>Time Left Until Exam</label>
+                <select id="cramWindow" class="form-control">
+                  <option value="6">6 Hours (Ultra Crash)</option>
+                  <option value="12" selected>12 Hours (Overnight Prep)</option>
+                  <option value="24">24 Hours (1-Day Revision)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Focus Style</label>
+                <select id="cramFocus" class="form-control">
+                  <option value="balanced" selected>Concepts + PYQs + Frameworks</option>
+                  <option value="pyq">Heavy PYQ &amp; Case Study</option>
+                  <option value="theory">Quick Definitions &amp; Diagrams</option>
                 </select>
               </div>
             </div>
-            <div class="form-group" style="margin-bottom:10px;">
-              <label for="ansInput">Your Hinglish / Rough Points (1 point per line)</label>
-              <textarea id="ansInput" class="form-control" rows="6" placeholder="e.g.&#10;isliye employee motivation badhta hai&#10;iska matlab salary aur growth dono zaroori hai&#10;fayda: retention high hota hai&#10;nuksan: har banda same chiz nahi chahta"></textarea>
-            </div>
-            <div class="btn-row-split">
-              <button type="button" class="btn" onclick="buildExamEnglishAnswer()">
-                <i class="fas fa-magic"></i> Structure Exam Answer
-              </button>
-              <button type="button" class="btn btn-secondary" onclick="loadSampleHinglish()">
-                <i class="fas fa-flask"></i> Try Sample
-              </button>
+            <button type="button" class="btn btn-accent" style="margin-top: 15px; width: auto;" onclick="generateLastNightCram()">
+              <i class="fas fa-fire"></i> Build Crash Revision Plan
+            </button>
+          </div>
+
+          <!-- Sub-tab 3: Exam English & MBA Answer Structurer -->
+          <div id="examEnglishBuilder" style="display:none;">
+            <div class="answer-builder-grid">
+              <div>
+                <div class="btn-row-split" style="margin-bottom:10px;">
+                  <div class="form-group">
+                    <label for="ansTopic">Question / Concept</label>
+                    <input type="text" id="ansTopic" class="form-control" placeholder="e.g. Maslow Need Hierarchy / Porter 5 Forces">
+                  </div>
+                  <div class="form-group">
+                    <label for="ansMarks">Marks Weightage</label>
+                    <select id="ansMarks" class="form-control">
+                      <option value="5">5 Marks (Short Note)</option>
+                      <option value="10" selected>10 Marks (Long Question)</option>
+                      <option value="15">15 Marks (Case / Analytical)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom:10px;">
+                  <label for="ansInput">Your Hinglish / Rough Points (1 point per line)</label>
+                  <textarea id="ansInput" class="form-control" rows="5" placeholder="e.g.&#10;isliye employee motivation badhta hai&#10;iska matlab salary aur growth dono zaroori hai&#10;fayda: retention high hota hai"></textarea>
+                </div>
+                <div class="btn-row-split">
+                  <button type="button" class="btn" onclick="buildExamEnglishAnswer()">
+                    <i class="fas fa-magic"></i> Structure Exam Answer
+                  </button>
+                  <button type="button" class="btn btn-secondary" onclick="loadSampleHinglish()">
+                    <i class="fas fa-flask"></i> Try Sample
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <label style="font-weight:600; font-size:13px;">Formatted Exam Answer Preview</label>
+                  <button type="button" class="utility-chip" onclick="copyExamAnswer()"><i class="fas fa-copy"></i> Copy Answer</button>
+                </div>
+                <div class="answer-preview-box" id="ansPreviewBox">Enter a topic and rough Hinglish points on the left, then click "Structure Exam Answer" to get a clean university-ready MBA answer outline.</div>
+              </div>
             </div>
           </div>
 
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <label style="font-weight:600; font-size:13px;">Formatted Exam Answer Preview</label>
-              <button type="button" class="utility-chip" onclick="copyExamAnswer()"><i class="fas fa-copy"></i> Copy Answer</button>
+          <!-- Loading State -->
+          <div id="aiLoading" style="display: none; text-align: center; margin-top: 20px;">
+            <i class="fas fa-circle-notch fa-spin" style="font-size: 24px; color: #0071e3; margin-bottom: 10px;"></i>
+            <p>Analyzing and building your study plan...</p>
+          </div>
+
+          <!-- Error State -->
+          <div id="aiError" style="display: none; background: #ffe5e5; color: #bf3b3b; padding: 15px; border-radius: 8px; margin-top: 15px; border-left: 4px solid #bf3b3b;"></div>
+
+          <!-- Plan Result Container (shown for Standard Plan & Cram Mode) -->
+          <div id="aiPlanResult" style="display: none; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border-color);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+              <div>
+                <h3 id="aiPlanTitle" style="color: var(--brand-primary); margin-bottom: 4px;">Study Plan</h3>
+                <p id="aiPlanDuration" style="color: var(--text-lighter); font-size: 14px; margin:0;">Duration: 1 month</p>
+              </div>
+              <button type="button" class="utility-chip" onclick="window.print()"><i class="fas fa-print"></i> Print Plan</button>
             </div>
-            <div class="answer-preview-box" id="ansPreviewBox">Enter a topic and rough Hinglish points on the left, then click "Structure Exam Answer" to get a clean university-ready MBA answer outline.</div>
+
+            <div id="aiPlanModules" style="display: flex; flex-direction: column; gap: 15px; margin-top:14px;"></div>
+
+            <div id="studyTipsWrapper" style="background: #fef3c7; border: 1px solid #fde68a; border-radius: 12px; padding: 15px; margin-top: 20px;">
+              <h4 style="color: #92400e; margin-bottom: 8px; font-size: 15px;"><i class="fas fa-lightbulb"></i> High-Yield Exam Tips</h4>
+              <ul id="aiStudyTips" style="padding-left: 20px; color: #b45309; font-size: 14px; line-height: 1.6;"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: TASKS, GOALS & STUDY CALENDAR -->
+      <div class="workspace-pane" id="pane-tasks">
+        <!-- Assignment Tracker -->
+        <div class="planner-section">
+          <div class="section-header">
+            <i class="fas fa-clipboard-list"></i>
+            <div>
+              <h2 style="margin:0;">Assignment Tracker</h2>
+              <div class="section-subtitle">Track due dates, status &amp; course submissions</div>
+            </div>
+          </div>
+          <div class="assignment-list" id="assignmentList">
+            <div class="empty-state">
+              <i class="fas fa-clipboard"></i>
+              <p>No assignments added yet</p>
+              <p style="font-size: 12px; margin-top: 5px;">Add your first assignment to get started</p>
+            </div>
+          </div>
+          <button class="btn btn-secondary" onclick="openAssignmentModal()">
+            <i class="fas fa-plus"></i> Add New Assignment
+          </button>
+        </div>
+
+        <!-- Goal Setting -->
+        <div class="planner-section">
+          <div class="section-header">
+            <i class="fas fa-bullseye"></i>
+            <div>
+              <h2 style="margin:0;">Goal Setting</h2>
+              <div class="section-subtitle">Short-term study milestones &amp; deadlines</div>
+            </div>
+          </div>
+          <div id="goalsList"></div>
+          <button class="btn btn-secondary" onclick="openGoalModal()" style="margin-top: 15px;">
+            <i class="fas fa-plus"></i> Add New Goal
+          </button>
+        </div>
+
+        <!-- Calendar View -->
+        <div class="planner-section planner-section-full calendar-section">
+          <div class="section-header" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i class="fas fa-calendar-day"></i>
+              <div>
+                <h2 style="margin:0;">Study Calendar</h2>
+                <div class="section-subtitle">Tap any date to view or add • 🏛️ External • 📝 Internal • Assignments</div>
+              </div>
+            </div>
+          </div>
+          <div class="calendar-header">
+            <h3 id="currentMonth">December 2026</h3>
+            <div class="calendar-nav">
+              <button class="calendar-nav-btn" onclick="changeMonth(-1)">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <button class="calendar-nav-btn" onclick="changeMonth(0)">
+                <i class="fas fa-calendar-alt"></i>
+              </button>
+              <button class="calendar-nav-btn" onclick="changeMonth(1)">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+          <div class="swipe-hint">
+            <i class="fas fa-arrows-alt-h"></i> Swipe left/right to switch month • Tap any day
           </div>
         </div>
       </div>
@@ -2393,6 +2631,38 @@
         <button type="button" class="btn btn-success" onclick="confirmBulkDatesheetImport()">
           <i class="fas fa-check-circle"></i> Import Datesheet
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subject Intelligence & One-Shot Important Topics Modal -->
+  <div class="modal" id="subjectIntelModal">
+    <div class="modal-content" style="max-width:720px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="intelModalTitle" style="margin:0;"><i class="fas fa-brain"></i> Important Topics &amp; PYQ Insights</h3>
+          <div id="intelModalSub" style="font-size:12px; color:var(--text-lighter); margin-top:2px;">Real PYQs, E-Books &amp; One-Shot Important Topics PDFs</div>
+        </div>
+        <button class="close-modal" onclick="closeSubjectIntelModal()">&times;</button>
+      </div>
+
+      <div class="pill-group" id="intelTabPills" style="margin-bottom:12px;">
+        <button type="button" class="mode-pill active" onclick="switchIntelTab('oneshot', this)"><i class="fas fa-bolt"></i> One-Shot Important PDFs</button>
+        <button type="button" class="mode-pill" onclick="switchIntelTab('chapters', this)"><i class="fas fa-chart-pie"></i> PYQ Chapters &amp; Weightage</button>
+        <button type="button" class="mode-pill" onclick="switchIntelTab('predicted', this)"><i class="fas fa-bullseye"></i> Predicted Questions</button>
+      </div>
+
+      <div id="intelTabOneshot" style="max-height:52vh; overflow-y:auto;"></div>
+      <div id="intelTabChapters" style="display:none; max-height:52vh; overflow-y:auto;"></div>
+      <div id="intelTabPredicted" style="display:none; max-height:52vh; overflow-y:auto;"></div>
+
+      <div class="btn-row-split" style="margin-top:14px;">
+        <button type="button" class="btn btn-success" id="btnImportSubjectChapters" onclick="importCurrentIntelToTracker()">
+          <i class="fas fa-plus-circle"></i> Import Important Topics to Tracker
+        </button>
+        <a href="#" target="_blank" rel="noopener" class="btn btn-secondary" id="intelOpenDbLink" style="text-decoration:none;">
+          <i class="fas fa-external-link-alt"></i> Open Full Section
+        </a>
       </div>
     </div>
   </div>
@@ -2684,7 +2954,9 @@
     let selectedSemester = parseInt(localStorage.getItem('plannerSemester') || '1', 10);
     if (![1, 2, 3, 4].includes(selectedSemester)) selectedSemester = 1;
 
-    let syncedLibraryCache = {}; // key `${prog}_${sem}` -> { pyqSubjects, ebSubjects, fetchedAt }
+    let syncedLibraryCache = {}; // key `${prog}_${sem}` -> { pyqSubjects, ebSubjects, osSubjects, ... }
+    let pyqAnalysisCache = {}; // folderId -> analysisData | null
+    let currentIntelState = { subjectName: '', pyqFolderId: null, osFolderId: null, sem: 1, prefix: '', analysis: null };
     let parsedBulkDsRows = [];
 
     let assignments = JSON.parse(localStorage.getItem('assignments') || '[]');
@@ -2722,6 +2994,14 @@
       time: item.time || ''
     }));
     let syllabusTopics = JSON.parse(localStorage.getItem('plannerTopics') || '[]');
+    // Clean up legacy generic placeholder labels so only real chapters or user-entered topics show
+    if (Array.isArray(syllabusTopics) && syllabusTopics.length) {
+      const cleanedTopics = syllabusTopics.filter(t => !/^(?:Unit\s*\d+\s*[—&-]\s*Core Concepts(?:\s*&\s*PYQs)?|Unit\s*1\s*&\s*Core Concepts|Past Year PYQs & Case Studies)$/i.test(String(t && t.title || '').trim()));
+      if (cleanedTopics.length !== syllabusTopics.length) {
+        syllabusTopics = cleanedTopics;
+        localStorage.setItem('plannerTopics', JSON.stringify(syllabusTopics));
+      }
+    }
     let focusLogs = JSON.parse(localStorage.getItem('focusLogs') || '[]');
     let activeStudyPlan = JSON.parse(localStorage.getItem('activeStudyPlan') || 'null');
 
@@ -2764,6 +3044,9 @@
       updateStats();
       syncLibraryFromSOL(false);
 
+      const savedTab = localStorage.getItem('plannerActiveTab') || 'setup';
+      showPlannerTab(savedTab, true);
+
       if (activeStudyPlan) {
         renderSavedPlanObject(activeStudyPlan);
       }
@@ -2788,6 +3071,35 @@
         if (Math.abs(diff) > 50) changeMonth(diff > 0 ? 1 : -1);
       }, { passive: true });
     });
+
+    function updateActiveContextBadge() {
+      const badge = document.getElementById('activeContextBadge');
+      if (!badge) return;
+      const courses = getSavedCourses();
+      const progLabel = selectedProgram === 'healthcare' ? 'MBA Healthcare' : (selectedProgram === 'custom' ? 'Custom Plan' : 'General MBA');
+      const semTxt = selectedProgram === 'custom' ? '' : ` • Sem ${selectedSemester}`;
+      const countTxt = courses.length ? ` • ${courses.length} Subjects` : '';
+      const iconCls = selectedProgram === 'healthcare' ? 'fa-heartbeat' : 'fa-graduation-cap';
+      badge.innerHTML = `<i class="fas ${iconCls}"></i> <span>${escapeHtml(progLabel + semTxt + countTxt)}</span>`;
+    }
+
+    window.showPlannerTab = function (tabId, skipSave) {
+      const valid = ['setup', 'library', 'exams', 'focus', 'tasks'];
+      const target = valid.includes(tabId) ? tabId : 'setup';
+      document.querySelectorAll('.workspace-pane').forEach(p => {
+        p.classList.toggle('active', p.id === `pane-${target}`);
+      });
+      document.querySelectorAll('#plannerMainTabs .ws-tab-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-ws-tab') === target);
+      });
+      if (!skipSave) {
+        localStorage.setItem('plannerActiveTab', target);
+      }
+      if (target === 'library') {
+        const key = `${document.getElementById('libProgramSwitch')?.value || 'general'}_${document.getElementById('libSemSwitch')?.value || selectedSemester}`;
+        if (!syncedLibraryCache[key]) syncLibraryFromSOL(false);
+      }
+    };
 
     function togglePlannerMode() {
       const mode = document.getElementById('plannerMode').value;
@@ -2871,10 +3183,13 @@
         .trim();
     }
 
+    const RESTRICTED_FOLDER_RE = /brahm[a-z]*s[a-z]*tra|brahmast|trinetra/i;
+
     function isSystemOrLockedFolder(f) {
       const name = String(f && f.name ? f.name : '');
       if (!name || name.startsWith('__')) return true;
       if (f.isLocked || /\[LOCKED\]|\[HIDDEN\]/i.test(name)) return true;
+      if (RESTRICTED_FOLDER_RE.test(name)) return true;
       return false;
     }
 
@@ -2990,32 +3305,39 @@
       const prefix = getCategoryPrefix(prog);
       const pyqCat = `${prefix}pyqs`;
       const ebCat = `${prefix}elearning`;
+      const osCat = `${prefix}oneshot`;
+      const notesCat = `${prefix}notes`;
 
       const statusEl = document.getElementById('librarySyncStatus');
       const badgeEl = document.getElementById('liveDbSyncBadge');
       const refreshIcon = document.getElementById('libRefreshIcon');
       if (refreshIcon) refreshIcon.classList.add('fa-spin');
-      if (statusEl) statusEl.textContent = `Syncing live ${prog === 'healthcare' ? 'MBA Healthcare' : 'General MBA'} Sem ${sem} PYQs & E-Books...`;
+      if (statusEl) statusEl.textContent = `Syncing live ${prog === 'healthcare' ? 'MBA Healthcare' : 'General MBA'} Sem ${sem} PYQs, Notes, E-Books & One-Shot...`;
 
       try {
         const base = getSolApiBase();
-        const [pyqRes, ebRes] = await Promise.all([
+        const [pyqRes, ebRes, osRes, notesRes] = await Promise.all([
           fetch(`${base}/sol/folders/${pyqCat}/${sem}?all=true`).then(r => r.ok ? r.json() : { data: [] }).catch(() => ({ data: [] })),
-          fetch(`${base}/sol/folders/${ebCat}/${sem}?all=true`).then(r => r.ok ? r.json() : { data: [] }).catch(() => ({ data: [] }))
+          fetch(`${base}/sol/folders/${ebCat}/${sem}?all=true`).then(r => r.ok ? r.json() : { data: [] }).catch(() => ({ data: [] })),
+          fetch(`${base}/sol/folders/${osCat}/${sem}?all=true`).then(r => r.ok ? r.json() : { data: [] }).catch(() => ({ data: [] })),
+          fetch(`${base}/sol/folders/${notesCat}/${sem}?all=true`).then(r => r.ok ? r.json() : { data: [] }).catch(() => ({ data: [] }))
         ]);
 
         const pyqSubjects = buildTreeSubjectsFromFolders(pyqRes.data || []);
         const ebSubjects = buildTreeSubjectsFromFolders(ebRes.data || []);
+        const osRawFolders = (osRes.data || []).filter(f => !isSystemOrLockedFolder(f));
+        const osSubjects = buildTreeSubjectsFromFolders(osRawFolders);
+        const notesSubjects = buildTreeSubjectsFromFolders(notesRes.data || []);
 
-        syncedLibraryCache[key] = { pyqSubjects, ebSubjects, pyqCat, ebCat, sem, prog, fetchedAt: Date.now() };
+        syncedLibraryCache[key] = { pyqSubjects, ebSubjects, osSubjects, notesSubjects, osRawFolders, pyqCat, ebCat, osCat, notesCat, sem, prog, fetchedAt: Date.now() };
         renderLibrarySubjects(key);
-        renderTopics(); // Refresh topic PYQ/E-Book links with live folder IDs
-        if (badgeEl) badgeEl.textContent = `Synced: ${pyqSubjects.length} PYQ • ${ebSubjects.length} E-Book`;
-        if (forceNotify) showMobileNotification(`Synced Sem ${sem} PYQs & E-Books!`);
+        renderTopics();
+        if (badgeEl) badgeEl.textContent = `Synced: ${pyqSubjects.length} PYQ • ${notesSubjects.length} Notes • ${osSubjects.length} One-Shot`;
+        if (forceNotify) showMobileNotification(`Synced Sem ${sem} PYQs, Notes, E-Books & One-Shot!`);
       } catch (err) {
         if (badgeEl) badgeEl.textContent = 'Offline Preset Mode';
         if (!syncedLibraryCache[key]) {
-          syncedLibraryCache[key] = { pyqSubjects: [], ebSubjects: [], pyqCat, ebCat, sem, prog, fetchedAt: 0 };
+          syncedLibraryCache[key] = { pyqSubjects: [], ebSubjects: [], osSubjects: [], notesSubjects: [], osRawFolders: [], pyqCat, ebCat, osCat, notesCat, sem, prog, fetchedAt: 0 };
         }
         renderLibrarySubjects(key);
       } finally {
@@ -3038,23 +3360,27 @@
       const statusEl = document.getElementById('librarySyncStatus');
       if (!grid || !cache) return;
 
-      const { pyqSubjects, ebSubjects, pyqCat, ebCat, sem, prog } = cache;
+      const { pyqSubjects, ebSubjects, osSubjects, notesSubjects, pyqCat, ebCat, osCat, notesCat, sem, prog } = cache;
       const presetSubjects = getProgramSubjectsForSem(prog, sem, document.getElementById('mbaSpecSelect')?.value || 'all');
 
-      // Merge live PYQ + primary E-Book folders + preset curriculum
+      // Merge live PYQ + Notes + primary E-Book + One-Shot folders + preset curriculum
       const mergedMap = new Map();
       const addEntry = (name, patch) => {
         const norm = normSubjectKey(name);
         if (!norm) return;
-        const existing = mergedMap.get(norm) || { name: cleanFolderTitle(name), group: patch.group || 'Core', pyq: null, eb: null };
+        const existing = mergedMap.get(norm) || { name: cleanFolderTitle(name), group: patch.group || 'Core', pyq: null, eb: null, os: null, notes: null };
         if (patch.pyq) existing.pyq = patch.pyq;
         if (patch.eb) existing.eb = patch.eb;
+        if (patch.os) existing.os = patch.os;
+        if (patch.notes) existing.notes = patch.notes;
         if (patch.group && existing.group === 'Core') existing.group = patch.group;
         mergedMap.set(norm, existing);
       };
 
       pyqSubjects.filter(p => !p.isOther).forEach(p => addEntry(p.name, { group: p.group, pyq: p }));
+      (notesSubjects || []).filter(n => !n.isOther).forEach(n => addEntry(n.name, { group: n.group, notes: n }));
       ebSubjects.filter(e => !e.isOther).forEach(e => addEntry(e.name, { group: e.group, eb: e }));
+      (osSubjects || []).filter(o => !o.isOther).forEach(o => addEntry(o.name, { group: o.group, os: o }));
       presetSubjects.forEach(s => {
         if (!mergedMap.has(normSubjectKey(s))) addEntry(s, { group: 'Curriculum' });
       });
@@ -3065,7 +3391,7 @@
 
       if (statusEl) {
         statusEl.innerHTML = allItems.length
-          ? `Showing <strong>${allItems.length}</strong> subjects${allYears.length ? ` • PYQ Years Detected: <strong>${allYears.join(', ')}</strong>` : ''} • Updates automatically with SOLMATES database`
+          ? `Showing <strong>${allItems.length}</strong> subjects${allYears.length ? ` • PYQ Years: <strong>${allYears.join(', ')}</strong>` : ''} • Click <strong>Important &amp; PYQ Insights</strong> to inspect PDF topics`
           : `No live subjects uploaded yet for ${prog === 'healthcare' ? 'MBA in Healthcare' : 'General MBA'} Sem ${sem}. Use the quick links above or enter custom courses in Planner Setup.`;
       }
 
@@ -3088,6 +3414,14 @@
           ? `/database/folder-content.html?category=${ebCat}&semester=${sem}&folderId=${encodeURIComponent(item.eb.id)}&name=${encodeURIComponent(item.eb.name)}&parentName=${encodeURIComponent(parentEbLabel)}`
           : `/database/elearning-subjects.html?category=${ebCat}&semester=${sem}`;
 
+        const osUrl = item.os
+          ? `/database/view?category=${osCat}&semester=${sem}&folderId=${encodeURIComponent(item.os.id)}&name=${encodeURIComponent(item.os.name)}`
+          : `/database/view?category=${osCat}&semester=${sem}`;
+
+        const notesUrl = item.notes
+          ? `/database/view?category=${notesCat || (getCategoryPrefix(prog) + 'notes')}&semester=${sem}&folderId=${encodeURIComponent(item.notes.id)}&name=${encodeURIComponent(item.notes.name)}`
+          : `/database/view?category=${notesCat || (getCategoryPrefix(prog) + 'notes')}&semester=${sem}`;
+
         const yearsHtml = (item.pyq && item.pyq.years && item.pyq.years.length)
           ? item.pyq.years.map(y => `
               <a href="/database/view?category=${pyqCat}&semester=${sem}&folderId=${encodeURIComponent(y.id)}&name=${encodeURIComponent(y.name)}" target="_blank" rel="noopener" class="year-chip">
@@ -3105,8 +3439,13 @@
             </div>
             <div class="year-chip-row">${yearsHtml}</div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:auto; padding-top:4px;">
+              <button type="button" class="mini-link-btn imp-toggle active" onclick="openSubjectIntelligence('${encodeURIComponent(item.name)}', '${encodeURIComponent(item.pyq ? item.pyq.id : '')}', '${encodeURIComponent(item.os ? item.os.id : '')}')">
+                <i class="fas fa-fire"></i> Important &amp; PYQ Insights
+              </button>
               <a href="${pyqUrl}" target="_blank" rel="noopener" class="mini-link-btn"><i class="fas fa-file-alt"></i> PYQs</a>
+              <a href="${notesUrl}" target="_blank" rel="noopener" class="mini-link-btn"><i class="fas fa-sticky-note"></i> Notes</a>
               <a href="${ebUrl}" target="_blank" rel="noopener" class="mini-link-btn"><i class="fas fa-book"></i> E-Book</a>
+              <a href="${osUrl}" target="_blank" rel="noopener" class="mini-link-btn"><i class="fas fa-bolt"></i> One-Shot</a>
               <button type="button" class="mini-link-btn" onclick="quickTrackSubjectFromLibrary('${encodeURIComponent(item.name)}')" ${alreadyTracked ? 'disabled style="opacity:0.6; cursor:default;"' : ''}>
                 <i class="fas ${alreadyTracked ? 'fa-check' : 'fa-plus'}"></i> ${alreadyTracked ? 'In Plan' : 'Track'}
               </button>
@@ -3115,6 +3454,291 @@
         `;
       }).join('');
     }
+
+    // ========== SUBJECT INTELLIGENCE MODAL (ONE-SHOT IMPORTANT PDFs + LIVE PYQ ANALYSIS) ==========
+    window.switchIntelTab = function (tab, btn) {
+      document.getElementById('intelTabOneshot').style.display = tab === 'oneshot' ? 'block' : 'none';
+      document.getElementById('intelTabChapters').style.display = tab === 'chapters' ? 'block' : 'none';
+      document.getElementById('intelTabPredicted').style.display = tab === 'predicted' ? 'block' : 'none';
+      document.querySelectorAll('#intelTabPills .mode-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    };
+
+    window.closeSubjectIntelModal = function () {
+      document.getElementById('subjectIntelModal').style.display = 'none';
+      document.body.style.overflow = 'auto';
+    };
+
+    async function fetchPyqAnalysisCached(sem, folderId) {
+      if (!folderId) return null;
+      const key = `${sem}_${folderId}`;
+      if (Object.prototype.hasOwnProperty.call(pyqAnalysisCache, key)) {
+        return pyqAnalysisCache[key];
+      }
+      try {
+        const res = await fetch(`${getSolApiBase()}/sol/pyq-analyzer/${sem}/${encodeURIComponent(folderId)}`).then(r => r.ok ? r.json() : null);
+        const data = (res && res.data) ? res.data : null;
+        pyqAnalysisCache[key] = data;
+        return data;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    window.openSubjectIntelligence = async function (encName, encPyqId, encOsId) {
+      const subjectName = decodeURIComponent(encName);
+      const pyqFolderId = decodeURIComponent(encPyqId || '');
+      const osFolderId = decodeURIComponent(encOsId || '');
+
+      const prog = document.getElementById('libProgramSwitch')?.value || (selectedProgram === 'healthcare' ? 'healthcare' : 'general');
+      const sem = parseInt(document.getElementById('libSemSwitch')?.value || selectedSemester, 10) || 1;
+      const prefix = getCategoryPrefix(prog);
+      const cacheKey = `${prog}_${sem}`;
+      const cache = syncedLibraryCache[cacheKey];
+
+      // Resolve folder IDs from cache if omitted
+      const resolvedPyqId = pyqFolderId || (cache ? (findBestLibraryMatch(subjectName, cache.pyqSubjects)?.id || '') : '');
+      const resolvedOsId = osFolderId || (cache ? (findBestLibraryMatch(subjectName, cache.osSubjects || [])?.id || '') : '');
+
+      currentIntelState = { subjectName, pyqFolderId: resolvedPyqId, osFolderId: resolvedOsId, sem, prefix, analysis: null };
+
+      document.getElementById('intelModalTitle').innerHTML = `<i class="fas fa-brain"></i> ${escapeHtml(subjectName)}`;
+      document.getElementById('intelModalSub').textContent = `${prog === 'healthcare' ? 'MBA in Healthcare' : 'General MBA'} • Semester ${sem} • Real Important PDFs & PYQ Report`;
+      document.getElementById('intelOpenDbLink').href = resolvedOsId
+        ? `/database/view?category=${prefix}oneshot&semester=${sem}&folderId=${encodeURIComponent(resolvedOsId)}&name=${encodeURIComponent(subjectName)}`
+        : `/database/view?category=${prefix}oneshot&semester=${sem}`;
+
+      const osBox = document.getElementById('intelTabOneshot');
+      const chBox = document.getElementById('intelTabChapters');
+      const prBox = document.getElementById('intelTabPredicted');
+      osBox.innerHTML = '<div style="text-align:center; padding:24px;"><i class="fas fa-spinner fa-spin"></i> Loading One-Shot Important Topics PDFs...</div>';
+      chBox.innerHTML = '<div style="text-align:center; padding:24px;"><i class="fas fa-spinner fa-spin"></i> Loading Real PYQ + E-Book Analysis...</div>';
+      prBox.innerHTML = '<div style="text-align:center; padding:24px;"><i class="fas fa-spinner fa-spin"></i> Loading Predicted Questions...</div>';
+
+      switchIntelTab('oneshot', document.querySelector('#intelTabPills .mode-pill'));
+      document.getElementById('subjectIntelModal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+
+      const base = getSolApiBase();
+      const osCat = `${prefix}oneshot`;
+
+      // 1. Fetch One-Shot PDFs (root folder + non-restricted child subfolders; strictly skips BRAHMASTRA & TRINETRA)
+      let oneShotPdfs = [];
+      if (resolvedOsId) {
+        try {
+          const childFolderIds = [resolvedOsId];
+          const allOsFolders = (cache && cache.osRawFolders) || [];
+          allOsFolders.forEach(f => {
+            if (String(f.parentId || '') === String(resolvedOsId) && !isSystemOrLockedFolder(f)) {
+              childFolderIds.push(String(f.id || f._id));
+            }
+          });
+          const itemArrays = await Promise.all(
+            childFolderIds.map(fid =>
+              fetch(`${base}/sol/${osCat}/${sem}?folderId=${encodeURIComponent(fid)}`)
+                .then(r => r.ok ? r.json() : { data: [] })
+                .then(d => d.data || [])
+                .catch(() => [])
+            )
+          );
+          oneShotPdfs = itemArrays.flat().filter(it => {
+            if (!it) return false;
+            const lbl = String(it.title || it.subject || '');
+            return !/\[HIDDEN\]|\[LOCKED\]/i.test(lbl) && !RESTRICTED_FOLDER_RE.test(lbl);
+          });
+        } catch (e) {}
+      }
+
+      if (oneShotPdfs.length) {
+        osBox.innerHTML = oneShotPdfs.map(it => {
+          const title = it.title || it.subject || 'Important Topics PDF';
+          const link = it.link || it.pdf || it.url || '';
+          const viewerHref = link
+            ? `/database/pdf-viewer?file=${encodeURIComponent(link)}&title=${encodeURIComponent(title)}&semester=${sem}&category=${osCat}`
+            : '#';
+          const isImp = /important|cheat|pattern|must/i.test(title);
+          return `
+            <div class="datesheet-item" style="margin-bottom:8px; padding:10px 12px;">
+              <div style="min-width:0; flex:1;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  ${isImp ? '<span class="ds-type-badge external" style="background:#fffbeb; color:#b45309;">🔥 Priority</span>' : '<span class="datesheet-badge">One-Shot</span>'}
+                  <strong style="font-size:13px;">${escapeHtml(title)}</strong>
+                </div>
+              </div>
+              ${link ? `<a href="${viewerHref}" target="_blank" rel="noopener" class="mini-link-btn imp-toggle active" style="text-decoration:none;"><i class="fas fa-file-pdf"></i> Open PDF</a>` : ''}
+            </div>
+          `;
+        }).join('');
+      } else {
+        osBox.innerHTML = `<div class="empty-state" style="padding:20px;">
+          <i class="fas fa-bolt"></i>
+          <p>No One-Shot Important Topics PDFs found in this subject folder yet. Open the One-Shot section directly or check PYQ Chapters tab!</p>
+        </div>`;
+      }
+
+      // 2. Fetch PYQ + E-Book Analysis Report
+      const analysis = await fetchPyqAnalysisCached(sem, resolvedPyqId);
+      currentIntelState.analysis = analysis;
+
+      if (!analysis || (!Array.isArray(analysis.chapters) && !Array.isArray(analysis.mustStudyTopics))) {
+        const pyqViewUrl = resolvedPyqId
+          ? `/database/view?category=${prefix}pyqs&semester=${sem}&folderId=${encodeURIComponent(resolvedPyqId)}&name=${encodeURIComponent(subjectName)}`
+          : `/database/view?category=${prefix}pyqs&semester=${sem}`;
+        const noReportHtml = `<div class="empty-state" style="padding:20px;">
+          <i class="fas fa-chart-pie"></i>
+          <p>PYQ Analysis report has not been generated for <strong>${escapeHtml(subjectName)}</strong> yet.</p>
+          <a href="${pyqViewUrl}" target="_blank" rel="noopener" class="btn btn-primary" style="width:auto; display:inline-flex; margin-top:10px; text-decoration:none;">
+            <i class="fas fa-magic"></i> Generate / View in PYQs Section
+          </a>
+        </div>`;
+        chBox.innerHTML = noReportHtml;
+        prBox.innerHTML = noReportHtml;
+        return;
+      }
+
+      const yearsLine = (analysis.analyzedYears || []).join(', ');
+      let chHtml = '';
+      if (analysis.executiveSummary) {
+        chHtml += `<div class="cram-alert" style="background:#eff6ff; border-color:#bfdbfe; color:#1e3a8a;">
+          <strong><i class="fas fa-shield-alt"></i> PYQ + E-Book Intelligence${yearsLine ? ` (${escapeHtml(yearsLine)})` : ''}:</strong><br>${escapeHtml(analysis.executiveSummary)}
+        </div>`;
+      }
+      if (Array.isArray(analysis.mustStudyTopics) && analysis.mustStudyTopics.length) {
+        chHtml += `<div style="margin-bottom:12px;"><strong style="font-size:13px;">🔥 Must-Study High-ROI Topics:</strong><div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">` +
+          analysis.mustStudyTopics.map(mt => `
+            <div class="datesheet-item">
+              <div style="flex:1; font-size:12.5px;"><strong>${escapeHtml(mt.topic || mt.name || '')}</strong>${mt.reason ? ` — <span style="opacity:0.8;">${escapeHtml(mt.reason)}</span>` : ''}</div>
+              ${mt.marks ? `<span class="datesheet-badge urgent">${escapeHtml(mt.marks)}M</span>` : ''}
+            </div>
+          `).join('') + `</div></div>`;
+      }
+      if (Array.isArray(analysis.chapters) && analysis.chapters.length) {
+        chHtml += analysis.chapters.map(ch => {
+          const pct = ch.weightagePercent || ch.weightagePercentage || 15;
+          const qs = (ch.sampleQuestions || []).slice(0, 3);
+          return `
+            <div style="border:1px solid var(--border-color, #e2e8f0); border-radius:10px; padding:12px; margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                <strong style="font-size:13.5px;">Ch ${escapeHtml(ch.chapterNumber || ch.unitNumber || '')}: ${escapeHtml(ch.chapterName || ch.title)}</strong>
+                <span class="datesheet-badge ${(ch.priority || '').toLowerCase().includes('high') || pct >= 18 ? 'urgent' : ''}">${escapeHtml(ch.priority || 'Important')} • ${pct}% Weightage</span>
+              </div>
+              ${ch.frequency ? `<div style="font-size:11.5px; color:var(--text-lighter); margin-bottom:4px;">${escapeHtml(ch.frequency)}</div>` : ''}
+              ${Array.isArray(ch.keyTopics) && ch.keyTopics.length ? `<div style="font-size:12px; margin-bottom:6px;"><strong>Key Topics:</strong> ${ch.keyTopics.map(escapeHtml).join(' • ')}</div>` : ''}
+              ${qs.length ? `<div style="font-size:11.5px; border-top:1px dashed #cbd5e1; padding-top:6px;">${qs.map(q => `<div style="margin-top:3px;"><strong style="color:#2563eb;">[${escapeHtml(q.year || 'PYQ')}]</strong> ${escapeHtml(q.text || q.question || '')}</div>`).join('')}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+      chBox.innerHTML = chHtml || '<div class="empty-state"><p>No chapter data available.</p></div>';
+
+      // Tab 3: Predicted Questions & Tips
+      const topQs = analysis.top30Questions || [];
+      let prHtml = topQs.length
+        ? topQs.slice(0, 15).map(q => `
+            <div class="datesheet-item" style="margin-bottom:8px; align-items:flex-start;">
+              <div style="flex:1; font-size:12.5px;">
+                <strong>#${escapeHtml(q.rank || '•')} ${escapeHtml(q.question || '')}</strong>
+                ${q.whyExpected ? `<div style="font-size:11px; color:#059669; margin-top:3px;">${escapeHtml(q.whyExpected)}</div>` : ''}
+              </div>
+              <span class="datesheet-badge urgent">${escapeHtml(q.probability || 'High')} • ${escapeHtml(q.expectedMarks || 14)}M</span>
+            </div>
+          `).join('')
+        : '<div class="empty-state" style="padding:16px;"><p>Check Chapters & Weightage tab for past examination questions and Must-Study topics.</p></div>';
+
+      if (Array.isArray(analysis.strategyTips) && analysis.strategyTips.length) {
+        prHtml += `<div class="cram-alert" style="margin-top:10px;"><strong>Exam Strategy Tips:</strong><ul style="margin:4px 0 0 18px; padding:0;">${analysis.strategyTips.slice(0, 5).map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul></div>`;
+      }
+      prBox.innerHTML = prHtml;
+    };
+
+    function importAnalysisTopicsForSubject(subjectName, analysis) {
+      if (!analysis) return 0;
+      let added = 0;
+      // Remove any old generic placeholders for this subject before importing real chapters
+      syllabusTopics = syllabusTopics.filter(t =>
+        !(normSubjectKey(t.subject) === normSubjectKey(subjectName) &&
+          /^(?:Unit\s*\d+|Custom Unit\s*\d+)/i.test(String(t.title || '')))
+      );
+      const pushIfNew = (title, imp) => {
+        const clean = String(title || '').trim();
+        if (!clean) return;
+        const exists = syllabusTopics.some(t => normSubjectKey(t.subject) === normSubjectKey(subjectName) && t.title.toLowerCase() === clean.toLowerCase());
+        if (!exists) {
+          syllabusTopics.unshift({ id: Date.now() + Math.floor(Math.random() * 100000) + added++, subject: subjectName, title: clean, done: false, important: !!imp });
+        }
+      };
+
+      if (Array.isArray(analysis.mustStudyTopics)) {
+        analysis.mustStudyTopics.forEach(mt => {
+          const lbl = mt.topic || mt.name;
+          if (lbl) pushIfNew(`${lbl}${mt.marks ? ` (${mt.marks} Marks)` : ''}`, true);
+        });
+      }
+      if (Array.isArray(analysis.chapters)) {
+        analysis.chapters.forEach(ch => {
+          const pct = ch.weightagePercent || ch.weightagePercentage;
+          const isHigh = ((ch.priority || '').toLowerCase().includes('high') || (ch.priority || '').toLowerCase().includes('must') || (pct && pct >= 15));
+          pushIfNew(`Ch ${ch.chapterNumber || ch.unitNumber || ''}: ${ch.chapterName || ch.title}${pct ? ` (${pct}% Marks)` : ''}`, isHigh);
+        });
+      }
+      return added;
+    }
+
+    window.importCurrentIntelToTracker = function () {
+      if (!currentIntelState.analysis) {
+        showMobileNotification('No generated PYQ chapter analysis found for this subject yet — add custom units or check One-Shot PDFs.');
+        return;
+      }
+      const added = importAnalysisTopicsForSubject(currentIntelState.subjectName, currentIntelState.analysis);
+      localStorage.setItem('plannerTopics', JSON.stringify(syllabusTopics));
+      syncSubjectSelectors();
+      renderTopics();
+      updateProgressChart();
+      updateStats();
+      showMobileNotification(added ? `Imported ${added} real PYQ/Exam topics for ${currentIntelState.subjectName}!` : 'All analyzed topics are already in your Tracker.');
+    };
+
+    window.importAllRealImportantTopics = async function () {
+      const btn = document.getElementById('btnSyncRealTopics');
+      const courses = getSavedCourses();
+      const prog = document.getElementById('libProgramSwitch')?.value || (selectedProgram === 'healthcare' ? 'healthcare' : 'general');
+      const sem = parseInt(document.getElementById('libSemSwitch')?.value || selectedSemester, 10) || 1;
+      const cacheKey = `${prog}_${sem}`;
+      if (!syncedLibraryCache[cacheKey]) await syncLibraryFromSOL(false);
+      const cache = syncedLibraryCache[cacheKey];
+
+      if (!cache || !cache.pyqSubjects.length) {
+        showMobileNotification('No PYQ folders found to extract topics from.');
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...'; }
+      let totalAdded = 0;
+      let subjectsWithReport = 0;
+
+      const targetSubjects = courses.length ? courses : cache.pyqSubjects.map(p => p.name);
+      for (const sName of targetSubjects) {
+        const pyqMatch = findBestLibraryMatch(sName, cache.pyqSubjects);
+        if (!pyqMatch) continue;
+        const analysis = await fetchPyqAnalysisCached(sem, pyqMatch.id);
+        if (analysis) {
+          subjectsWithReport++;
+          totalAdded += importAnalysisTopicsForSubject(sName, analysis);
+        }
+      }
+
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-fire"></i> Sync Real Important Topics (PYQ)'; }
+      localStorage.setItem('plannerTopics', JSON.stringify(syllabusTopics));
+      syncSubjectSelectors();
+      renderTopics();
+      updateProgressChart();
+      updateStats();
+      showMobileNotification(
+        subjectsWithReport
+          ? (totalAdded ? `Synced ${totalAdded} real PDF-analyzed topics from ${subjectsWithReport} subjects!` : `Topics already up-to-date (${subjectsWithReport} analyzed subjects checked).`)
+          : 'No pre-analyzed PYQ reports found for this semester yet — check One-Shot Important PDFs inside Library!'
+      );
+    };
 
     window.quickTrackSubjectFromLibrary = function (encodedName) {
       const name = decodeURIComponent(encodedName);
@@ -3205,18 +3829,18 @@
       };
       localStorage.setItem('semesterPlan', JSON.stringify(semesterData));
 
-      let addedCount = 0;
-      subjects.forEach(subj => {
-        const hasAny = syllabusTopics.some(t => normSubjectKey(t.subject) === normSubjectKey(subj));
-        if (!hasAny) {
-          syllabusTopics.push(
-            { id: Date.now() + Math.floor(Math.random() * 100000) + addedCount++, subject: subj, title: 'Unit 1 & Core Concepts', done: false, important: true },
-            { id: Date.now() + Math.floor(Math.random() * 100000) + addedCount++, subject: subj, title: 'Past Year PYQs & Case Studies', done: false, important: true }
-          );
+      // Auto-sync real PYQ + E-Book chapters for subjects that have analysis reports (no generic Unit spam)
+      let realAdded = 0;
+      if (live && Array.isArray(live.pyqSubjects) && live.pyqSubjects.length) {
+        for (const subj of subjects) {
+          const pyqMatch = findBestLibraryMatch(subj, live.pyqSubjects);
+          if (!pyqMatch) continue;
+          const analysis = await fetchPyqAnalysisCached(selectedSemester, pyqMatch.id);
+          if (analysis) realAdded += importAnalysisTopicsForSubject(subj, analysis);
         }
-      });
-      if (addedCount > 0) {
-        localStorage.setItem('plannerTopics', JSON.stringify(syllabusTopics));
+        if (realAdded > 0) {
+          localStorage.setItem('plannerTopics', JSON.stringify(syllabusTopics));
+        }
       }
 
       syncSubjectSelectors();
@@ -3224,7 +3848,7 @@
       renderLibrarySubjects(cacheKey);
       updateProgressChart();
       updateStats();
-      showMobileNotification(`Loaded ${subjects.length} subjects for ${semObj.label}!`);
+      showMobileNotification(`Loaded ${subjects.length} subjects for ${semObj.label}${realAdded ? ` & synced ${realAdded} real chapters` : ''}!`);
     }
 
     function hydrateSemesterForm() {
@@ -3340,8 +3964,8 @@
       html += '</div>';
       content.innerHTML = html;
       section.style.display = 'block';
-      section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      showMobileNotification('Weekly Smart Timetable generated!');
+      showPlannerTab('focus');
+      showMobileNotification('Weekly Smart Timetable ready in Focus & Cram!');
     }
 
     // ========== SEMESTER PLANNER SAVE / DELETE ==========
@@ -3352,7 +3976,10 @@
         document.getElementById('startDate').value = localYMD(new Date());
         document.getElementById('endDate').value = addDaysYMD(90);
         document.getElementById('availableHours').value = 4;
-        document.getElementById('aiScheduleSection').style.display = 'none';
+        const schContent = document.getElementById('aiScheduleContent');
+        if (schContent) {
+          schContent.innerHTML = '<div class="empty-state" style="padding:28px 15px;"><i class="fas fa-calendar-alt"></i><p>Click <strong>Generate</strong> to build a Mon–Sun study timetable using your active subjects &amp; daily hours.</p></div>';
+        }
         syncSubjectSelectors();
         updateProgressChart();
         updateStats();
@@ -3589,18 +4216,16 @@
       }
       let added = 0;
       courses.forEach(subj => {
+        const hasAny = syllabusTopics.some(t => normSubjectKey(t.subject) === normSubjectKey(subj));
+        if (hasAny) return;
         for (let u = 1; u <= 4; u++) {
-          const unitTitle = `Unit ${u}`;
-          const exists = syllabusTopics.some(t => t.subject.toLowerCase() === subj.toLowerCase() && t.title.toLowerCase().startsWith(unitTitle.toLowerCase()));
-          if (!exists) {
-            syllabusTopics.push({
-              id: Date.now() + Math.floor(Math.random() * 100000) + added++,
-              subject: subj,
-              title: `${unitTitle} — Core Concepts & PYQs`,
-              done: false,
-              important: u <= 2
-            });
-          }
+          syllabusTopics.push({
+            id: Date.now() + Math.floor(Math.random() * 100000) + added++,
+            subject: subj,
+            title: `Custom Unit ${u} (Check E-Book / Notes for topic name)`,
+            done: false,
+            important: false
+          });
         }
       });
       localStorage.setItem('plannerTopics', JSON.stringify(syllabusTopics));
@@ -3608,7 +4233,7 @@
       renderTopics();
       updateProgressChart();
       updateStats();
-      showMobileNotification(added ? `Added ${added} starter units across your courses!` : 'Starter units already exist for all courses.');
+      showMobileNotification(added ? `Added ${added} blank unit slots for subjects without topics.` : 'Subjects already have topics in your Tracker.');
     }
 
     function setTopicFilter(filter, btn) {
@@ -3679,10 +4304,18 @@
         const q = encodeURIComponent(`${t.subject} ${t.title}`);
         const pyqMatch = lib ? findBestLibraryMatch(t.subject, lib.pyqSubjects) : null;
         const ebMatch = lib ? findBestLibraryMatch(t.subject, lib.ebSubjects.filter(e => !e.isOther)) : null;
+        const notesMatch = lib && lib.notesSubjects ? findBestLibraryMatch(t.subject, lib.notesSubjects.filter(n => !n.isOther)) : null;
+        const osMatch = lib && lib.osSubjects ? findBestLibraryMatch(t.subject, lib.osSubjects.filter(o => !o.isOther)) : null;
 
         const pyqHref = pyqMatch
           ? `/database/view?category=${prefix}pyqs&semester=${semNum}&folderId=${encodeURIComponent(pyqMatch.id)}&name=${encodeURIComponent(pyqMatch.name)}`
           : `/database/view?category=${prefix}pyqs&semester=${semNum}`;
+        const notesHref = notesMatch
+          ? `/database/view?category=${prefix}notes&semester=${semNum}&folderId=${encodeURIComponent(notesMatch.id)}&name=${encodeURIComponent(notesMatch.name)}`
+          : `/database/view?category=${prefix}notes&semester=${semNum}`;
+        const osHref = osMatch
+          ? `/database/view?category=${prefix}oneshot&semester=${semNum}&folderId=${encodeURIComponent(osMatch.id)}&name=${encodeURIComponent(osMatch.name)}`
+          : `/database/view?category=${prefix}oneshot&semester=${semNum}`;
         const ebHref = ebMatch
           ? `/database/folder-content.html?category=${prefix}elearning&semester=${semNum}&folderId=${encodeURIComponent(ebMatch.id)}&name=${encodeURIComponent(ebMatch.name)}&parentName=${encodeURIComponent(parentEbLabel)}`
           : `/database/elearning-subjects.html?category=${prefix}elearning&semester=${semNum}`;
@@ -3703,8 +4336,10 @@
                 <i class="fas fa-fire"></i> ${t.important ? 'Important' : 'Mark Imp'}
               </button>
               <a href="${pyqHref}" target="_blank" rel="noopener" class="mini-link-btn" title="Open SOLMATES PYQs for ${escapeHtml(t.subject)}"><i class="fas fa-file-alt"></i> PYQs</a>
+              <a href="${notesHref}" target="_blank" rel="noopener" class="mini-link-btn" title="Open SOLMATES Notes for ${escapeHtml(t.subject)}"><i class="fas fa-sticky-note"></i> Notes</a>
+              <a href="${osHref}" target="_blank" rel="noopener" class="mini-link-btn" title="Open SOLMATES One-Shot Notes"><i class="fas fa-bolt"></i> One-Shot</a>
               <a href="${ebHref}" target="_blank" rel="noopener" class="mini-link-btn" title="Open SOLMATES E-Book for ${escapeHtml(t.subject)}"><i class="fas fa-book"></i> E-Book</a>
-              <a href="/tools/ai-study-companion?topic=${q}" class="mini-link-btn" title="AI Notes & Easy Explanation"><i class="fas fa-brain"></i> Notes</a>
+              <a href="/tools/ai-study-companion?topic=${q}" class="mini-link-btn" title="AI Explanation &amp; Summary"><i class="fas fa-brain"></i> AI Help</a>
               <a href="/tools/mcq-generator?topic=${q}" class="mini-link-btn" title="MCQ Practice"><i class="fas fa-check-double"></i> MCQ</a>
               <button type="button" class="action-btn action-delete" onclick="deleteTopic(${t.id})" title="Delete topic" style="min-width:28px; min-height:28px; padding:4px 8px;">
                 <i class="fas fa-trash"></i>
@@ -4441,13 +5076,25 @@
       generateCalendar();
     }
 
-    // ========== SMART PLAN & LAST-NIGHT CRAM MODE ==========
+    // ========== SMART PLAN, LAST-NIGHT CRAM & EXAM ENGLISH SUB-TABS ==========
     function switchPlanBuilderTab(tab) {
-      const isStandard = tab === 'standard';
-      document.getElementById('standardPlanBuilder').style.display = isStandard ? 'block' : 'none';
-      document.getElementById('cramPlanBuilder').style.display = isStandard ? 'none' : 'block';
-      document.getElementById('tabBtnStandardPlan').classList.toggle('active', isStandard);
-      document.getElementById('tabBtnCramPlan').classList.toggle('active', !isStandard);
+      const isStd = tab === 'standard';
+      const isCram = tab === 'cram';
+      const isAns = tab === 'answer';
+
+      document.getElementById('standardPlanBuilder').style.display = isStd ? 'block' : 'none';
+      document.getElementById('cramPlanBuilder').style.display = isCram ? 'block' : 'none';
+      const ansEl = document.getElementById('examEnglishBuilder');
+      if (ansEl) ansEl.style.display = isAns ? 'block' : 'none';
+
+      const resEl = document.getElementById('aiPlanResult');
+      if (resEl && isAns) resEl.style.display = 'none';
+      else if (resEl && !isAns && activeStudyPlan) resEl.style.display = 'block';
+
+      document.getElementById('tabBtnStandardPlan').classList.toggle('active', isStd);
+      document.getElementById('tabBtnCramPlan').classList.toggle('active', isCram);
+      const ansBtn = document.getElementById('tabBtnAnswerBuilder');
+      if (ansBtn) ansBtn.classList.toggle('active', isAns);
     }
 
     function handleGenerateStandardPlan() {
@@ -4806,6 +5453,7 @@ To summarize, ${topic} remains indispensable for strategic execution when adapte
         ? `${Math.floor(todayMins / 60)}h ${todayMins % 60}m`
         : `${todayMins}m`;
       document.getElementById('streakSubLabel').textContent = `Focus Today (${streak}d streak)`;
+      updateActiveContextBadge();
     }
 
     function formatDateShort(dateString) {
@@ -4858,6 +5506,7 @@ To summarize, ${topic} remains indispensable for strategic execution when adapte
       if (event.target === document.getElementById('goalModal')) closeGoalModal();
       if (event.target === document.getElementById('dayDetailsModal')) closeDayDetailsModal();
       if (event.target === document.getElementById('bulkDatesheetModal')) closeBulkDatesheetModal();
+      if (event.target === document.getElementById('subjectIntelModal')) closeSubjectIntelModal();
     });
   </script>
 
