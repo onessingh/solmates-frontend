@@ -1,9 +1,9 @@
 /**
- * SOLMATES Service Worker (v982 - Clean DOMContentLoaded Init & Datesheet Table)
+ * SOLMATES Service Worker (v983 - Fix MCQ Generator JSON Prompt & [QPG_MODE] Override)
  * Handles offline static caching & lets browser HTTP ETags handle API revalidation.
  */
 
-const CACHE_NAME = 'solmates-cache-v982';
+const CACHE_NAME = 'solmates-cache-v983';
 
 const STATIC_ASSETS = [
     '/android-chrome-192x192.png',
