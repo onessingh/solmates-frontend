@@ -143,6 +143,10 @@
         grid-template-columns: 1fr 1fr;
         gap: 25px;
       }
+      .planner-header,
+      .planner-section-full {
+        grid-column: 1 / -1;
+      }
     }
 
     /* ========== Planner Header ========== */
@@ -212,10 +216,17 @@
       margin-top: 15px;
     }
 
-    @media (min-width: 480px) {
+    .stats-container .stat-card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    @media (min-width: 640px) {
       .stats-container {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, 1fr);
         gap: 12px;
+      }
+      .stats-container .stat-card:last-child:nth-child(odd) {
+        grid-column: auto;
       }
     }
 
@@ -995,25 +1006,576 @@
 
 
 
+    /* ========== Focus Timer, Mastery, Date Sheet, Cram & Answer Builder ========== */
+    .header-actions-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .utility-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #d7e2ee;
+      background: #f8fafc;
+      color: #0f2b46;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .utility-chip:hover {
+      background: #e8f1fb;
+      border-color: #0071e3;
+    }
+    .preset-bar {
+      background: #f0f6ff;
+      border: 1px solid #d2e4fa;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .preset-row select,
+    .preset-row button {
+      min-height: 38px;
+    }
+    .btn-row-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 420px) {
+      .btn-row-split {
+        grid-template-columns: 1fr;
+      }
+    }
+    .btn-danger-outline {
+      background: transparent;
+      color: #dc3545;
+      border: 1.5px solid #dc3545;
+    }
+    .btn-danger-outline:hover {
+      background: #dc3545;
+      color: #fff;
+    }
+    .btn-accent {
+      background: linear-gradient(135deg, #c0962d, #d97706);
+      color: #fff;
+    }
+    .btn-accent:hover {
+      background: linear-gradient(135deg, #a88022, #b45309);
+    }
+
+    /* Focus Timer */
+    .focus-display {
+      background: linear-gradient(135deg, #0f2b46, #1e4268);
+      color: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .focus-clock {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      margin: 6px 0;
+    }
+    .focus-meta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      opacity: 0.92;
+      margin-top: 8px;
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .mode-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f2b46;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-pill.active {
+      background: #0f2b46;
+      color: #fff;
+      border-color: #0f2b46;
+    }
+    .daily-target-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+    .daily-target-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #0071e3);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+    .study-log-list {
+      max-height: 130px;
+      overflow-y: auto;
+      margin-top: 10px;
+      border-top: 1px solid #eee;
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .study-log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #f8fafc;
+    }
+
+    /* Exam Date Sheet */
+    .datesheet-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .datesheet-add-grid {
+      display: grid;
+      grid-template-columns: 1fr 135px auto;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (max-width: 520px) {
+      .datesheet-add-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .datesheet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+    .datesheet-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+    }
+    .datesheet-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      white-space: nowrap;
+    }
+    .datesheet-badge.urgent {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .datesheet-badge.done {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    /* Syllabus & Important Topics Mastery */
+    .mastery-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .topic-add-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1.6fr auto auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 680px) {
+      .topic-add-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .topic-list {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .topic-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #ffffff;
+      flex-wrap: wrap;
+    }
+    .topic-item.done {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .topic-item.important {
+      border-left: 4px solid #f59e0b;
+    }
+    .topic-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 210px;
+    }
+    .topic-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-link-btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f2b46;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-link-btn:hover {
+      border-color: #0071e3;
+      color: #0071e3;
+    }
+    .imp-toggle {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+    .imp-toggle.active {
+      background: #f59e0b;
+      color: #fff;
+      border-color: #d97706;
+    }
+
+    /* Plan / Cram Tabs */
+    .plan-tab-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .plan-tab-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f2b46;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .plan-tab-btn.active {
+      background: #0f2b46;
+      color: #fff;
+      border-color: #0f2b46;
+    }
+    .cram-alert {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .plan-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      font-size: 13.5px;
+    }
+    .plan-check-item input {
+      margin-top: 3px;
+      cursor: pointer;
+    }
+    .plan-check-item.checked span {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    /* Exam English Answer Builder */
+    .answer-builder-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    @media (max-width: 768px) {
+      .answer-builder-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .answer-preview-box {
+      background: #f8fafc;
+      border: 1px solid #dbe4ef;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      min-height: 190px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    /* Calendar Day Clickable + Exam Event */
+    .calendar-day {
+      cursor: pointer;
+    }
+    .calendar-event.exam-event {
+      background: #b91c1c;
+    }
+    .calendar-event.goal-event {
+      background: #0f766e;
+    }
+
+    /* Program Selector, Library Sync & Internal/External Datesheet Upload */
+    .program-switch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 480px) {
+      .program-switch-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .program-pill-btn {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f2b46;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .program-pill-btn.active {
+      background: #0f2b46;
+      color: #ffffff;
+      border-color: #0f2b46;
+      box-shadow: 0 3px 10px rgba(15,43,70,0.18);
+    }
+    .program-pill-btn.hc.active {
+      background: #065f46;
+      border-color: #065f46;
+    }
+    .sem-pill-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .library-quick-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .lib-shortcut-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #dbe4ef;
+      background: #f8fafc;
+      text-decoration: none;
+      color: #0f2b46;
+      transition: all 0.2s;
+    }
+    .lib-shortcut-card:hover {
+      border-color: #0071e3;
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+    .lib-shortcut-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #e0ecff;
+      color: #0071e3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+    .library-subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 12px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .lib-subject-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .year-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .year-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .year-chip:hover {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .ds-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .ds-type-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .ds-type-badge.external {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .ds-type-badge.internal {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .calendar-event.internal-event {
+      background: #d97706;
+    }
+    .ds-form-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 115px;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .ds-form-grid-2 {
+      display: grid;
+      grid-template-columns: 135px 1fr auto;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (max-width: 520px) {
+      .ds-form-grid, .ds-form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .top-nav, .header-bar, .header-actions-bar, .sol-ad-banner, .modal, .btn, button, .preset-bar, .topic-add-row, .datesheet-add-grid, .swipe-hint {
+        display: none !important;
+      }
+      .planner-container {
+        display: block !important;
+        padding: 0 !important;
+      }
+      .planner-section, .planner-header {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        margin-bottom: 12px !important;
+        break-inside: avoid;
+      }
+    }
+
     /* Dark Mode Native OS Integration */
     
     </style>
+  <script src="/config.js?v=v955"></script>
   <script src="/js/uptime-helper.js?v=v955"></script>
   <script src="/js/sol-cache.js?v=v955"></script>
 
     <style>
       body { padding-top: 0 !important; }
       .page-content { padding-top: 20px !important; }
-    
-
-    /* Dark Mode Native OS Integration */
-    
-    
-
-
-
-    /* Dark Mode Native OS Integration */
-    
     </style>
     
 <!-- INJECTED DARK MODE -->
@@ -1091,6 +1653,31 @@
         .goal-checkbox { border-color: #60a5fa !important; }
         .goal-checkbox.checked { background: #60a5fa !important; color: #1e3a8a !important; }
         .progress-bar-empty { background: #1e293b !important; }
+        .preset-bar, .answer-preview-box, .study-log-item, .datesheet-item, .topic-item, .utility-chip, .mode-pill, .mini-link-btn, .plan-tab-btn {
+          background: #1e293b !important;
+          border-color: #475569 !important;
+          color: #f1f5f9 !important;
+        }
+        .topic-item.done { background: #064e3b !important; border-color: #059669 !important; }
+        .mode-pill.active, .plan-tab-btn.active { background: #0071e3 !important; border-color: #38bdf8 !important; color: #fff !important; }
+        .imp-toggle { background: #451a03 !important; border-color: #92400e !important; color: #fcd34d !important; }
+        .imp-toggle.active { background: #d97706 !important; color: #fff !important; }
+        .datesheet-badge { background: #1e3a8a !important; color: #bfdbfe !important; }
+        .datesheet-badge.urgent { background: #7f1d1d !important; color: #fecaca !important; }
+        .cram-alert { background: #431407 !important; border-color: #9a3412 !important; color: #fed7aa !important; }
+        .calendar-event.exam-event { background: #dc2626 !important; color: #fff !important; }
+        .calendar-event.internal-event { background: #d97706 !important; color: #fff !important; }
+        .calendar-event.goal-event { background: #0d9488 !important; color: #fff !important; }
+        .program-pill-btn, .lib-shortcut-card, .lib-subject-card, .year-chip {
+          background: #1e293b !important;
+          border-color: #475569 !important;
+          color: #f1f5f9 !important;
+        }
+        .program-pill-btn.active { background: #0071e3 !important; border-color: #38bdf8 !important; color: #fff !important; }
+        .program-pill-btn.hc.active { background: #059669 !important; border-color: #34d399 !important; color: #fff !important; }
+        .lib-shortcut-icon { background: #0f172a !important; color: #60a5fa !important; }
+        .ds-type-badge.external { background: #7f1d1d !important; color: #fecaca !important; }
+        .ds-type-badge.internal { background: #78350f !important; color: #fde68a !important; }
 </style>
 <script>
     (function() {
@@ -1190,34 +1777,48 @@
     <div class="planner-container">
       <!-- Header -->
       <div class="planner-header">
-        
-        <p>Plan your semester, track progress, and manage assignments with smart study scheduling tools.</p>
+        <p>Plan your semester, run focus sessions, master important units, track exam date sheets, and build crash cram schedules — all saved offline in your browser.</p>
+
+        <div class="header-actions-bar">
+          <button type="button" class="utility-chip" onclick="window.print()"><i class="fas fa-print"></i> Print / Save PDF</button>
+          <button type="button" class="utility-chip" onclick="exportPlannerBackup()"><i class="fas fa-download"></i> Export Backup</button>
+          <button type="button" class="utility-chip" onclick="document.getElementById('backupFileInput').click()"><i class="fas fa-upload"></i> Restore Backup</button>
+          <input type="file" id="backupFileInput" accept=".json" style="display:none;" onchange="importPlannerBackup(event)">
+          <a href="/tools/ai-study-companion" class="utility-chip"><i class="fas fa-brain"></i> Study Companion</a>
+          <a href="/tools/mcq-generator" class="utility-chip"><i class="fas fa-robot"></i> MCQ Practice</a>
+          <a href="/database/view?category=pyq" class="utility-chip"><i class="fas fa-file-alt"></i> SOLMATES PYQs</a>
+        </div>
 
         <div class="stats-container">
           <div class="stat-card">
             <i class="fas fa-tasks"></i>
             <div class="stat-value" id="totalAssignments">0</div>
-            <div class="stat-label">Total Assignments</div>
+            <div class="stat-label">Assignments</div>
           </div>
           <div class="stat-card">
             <i class="fas fa-calendar-check"></i>
             <div class="stat-value" id="daysUntilExam">30</div>
-            <div class="stat-label">Days Until Exams</div>
+            <div class="stat-label">Days to Next Exam</div>
           </div>
           <div class="stat-card">
-            <i class="fas fa-chart-line"></i>
-            <div class="stat-value" id="progressPercentage">0%</div>
-            <div class="stat-label">Overall Progress</div>
+            <i class="fas fa-layer-group"></i>
+            <div class="stat-value" id="topicMasteryStat">0/0</div>
+            <div class="stat-label">Topic Mastery</div>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-stopwatch"></i>
+            <div class="stat-value" id="focusTodayStat">0m</div>
+            <div class="stat-label" id="streakSubLabel">Focus Today (0d streak)</div>
           </div>
           <div class="stat-card">
             <i class="fas fa-bullseye"></i>
-            <div class="stat-value" id="goalsCompleted">0/5</div>
-            <div class="stat-label">Goals Completed</div>
+            <div class="stat-value" id="goalsCompleted">0/0</div>
+            <div class="stat-label">Goals Done</div>
           </div>
         </div>
       </div>
 
-      <!-- Semester/Exam Planner -->
+      <!-- Semester/Exam Planner Setup -->
       <div class="planner-section">
         <div class="section-header" style="justify-content: space-between;">
           <div style="display: flex; align-items: center; gap: 10px;">
@@ -1229,43 +1830,320 @@
             <option value="exam">Exam Prep Mode</option>
           </select>
         </div>
+
+        <div class="preset-bar">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:12px; font-weight:700; color:#0f2b46;"><i class="fas fa-graduation-cap"></i> 1. Select Program &amp; 2. Semester</span>
+            <span id="liveDbSyncBadge" class="datesheet-badge" style="font-size:10.5px;">Live DB Ready</span>
+          </div>
+
+          <div class="program-switch-grid">
+            <button type="button" class="program-pill-btn active" id="progBtnGeneral" onclick="selectProgram('general')">
+              <i class="fas fa-briefcase"></i> General MBA
+            </button>
+            <button type="button" class="program-pill-btn hc" id="progBtnHealthcare" onclick="selectProgram('healthcare')">
+              <i class="fas fa-heartbeat"></i> MBA Healthcare
+            </button>
+            <button type="button" class="program-pill-btn" id="progBtnCustom" onclick="selectProgram('custom')">
+              <i class="fas fa-sliders-h"></i> Custom Exam
+            </button>
+          </div>
+
+          <div id="programSemWrap">
+            <div class="sem-pill-row" id="semPillRow">
+              <button type="button" class="mode-pill active" data-sem="1" onclick="selectSemester(1)">Sem 1</button>
+              <button type="button" class="mode-pill" data-sem="2" onclick="selectSemester(2)">Sem 2</button>
+              <button type="button" class="mode-pill" data-sem="3" onclick="selectSemester(3)">Sem 3</button>
+              <button type="button" class="mode-pill" data-sem="4" onclick="selectSemester(4)">Sem 4</button>
+            </div>
+            <div class="preset-row" style="flex-direction: column; align-items: stretch;">
+              <select id="mbaSpecSelect" class="form-control" style="width:100%; height:40px; padding:6px 10px; font-size:13px; -webkit-appearance:menulist; appearance:auto; display:none;">
+                <option value="core">Core Only (3 Subjects)</option>
+                <option value="finance">Core + Finance Specialization</option>
+                <option value="marketing">Core + Marketing Specialization</option>
+                <option value="hr">Core + OB &amp; HRM Specialization</option>
+                <option value="ops">Core + Operations (Sem 4)</option>
+                <option value="strategy">Core + Strategy (Sem 4)</option>
+                <option value="all">All Subjects in Semester</option>
+              </select>
+              <button type="button" class="btn btn-primary" style="width:100%; margin:0; padding:10px 14px; font-size:13px; white-space:nowrap;" onclick="applyProgramSelection(true)">
+                <i class="fas fa-sync-alt"></i> Load Subjects &amp; Sync PYQs / E-Books
+              </button>
+            </div>
+          </div>
+        </div>
+
         <form id="semesterForm" class="semester-form">
           <div class="form-group">
             <label for="semesterName">Semester Name</label>
-            <input type="text" id="semesterName" class="form-control" placeholder="e.g., Fall 2024" required>
+            <input type="text" id="semesterName" class="form-control" placeholder="e.g., DU SOL MBA Sem 3" required>
           </div>
-          <div class="form-group">
-            <label for="startDate">Start Date</label>
-            <input type="date" id="startDate" class="form-control" required>
-          </div>
-          <div class="form-group">
-            <label for="endDate">End Date</label>
-            <input type="date" id="endDate" class="form-control" required>
+          <div class="btn-row-split">
+            <div class="form-group">
+              <label for="startDate">Start Date</label>
+              <input type="date" id="startDate" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="endDate">End Date</label>
+              <input type="date" id="endDate" class="form-control" required>
+            </div>
           </div>
           <div class="form-group">
             <label for="courses">Courses (comma separated)</label>
-            <input type="text" id="courses" class="form-control" placeholder="e.g., Finance, Marketing" required>
+            <input type="text" id="courses" class="form-control" placeholder="e.g., Strategic Analysis, Financial Management" required>
           </div>
           <div class="form-group">
             <label for="availableHours">Available Study Hours/Day</label>
-            <input type="number" id="availableHours" class="form-control" placeholder="4" min="1" max="12" value="4">
+            <input type="number" id="availableHours" class="form-control" placeholder="4" min="1" max="16" value="4">
           </div>
-          <button type="submit" class="btn">
-              <i class="fas fa-save"></i> Save Semester Plan
+          <div class="btn-row-split">
+            <button type="submit" class="btn">
+              <i class="fas fa-save"></i> Save Plan
             </button>
-          <button type="button" class="btn btn-success" onclick="generateSmartSchedule()" style="margin-top:10px;">
-            <i class="fas fa-magic"></i> Generate Smart Schedule
+            <button type="button" class="btn btn-success" onclick="generateSmartSchedule()">
+              <i class="fas fa-magic"></i> Smart Schedule
+            </button>
+          </div>
+          <button type="button" class="btn btn-danger-outline" onclick="deleteSemesterPlan()" style="margin-top:6px;">
+            <i class="fas fa-trash-alt"></i> Reset Saved Plan
           </button>
         </form>
       </div>
 
+      <!-- Focus Study Timer (My Plan) -->
+      <div class="planner-section">
+        <div class="section-header" style="justify-content: space-between;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <i class="fas fa-stopwatch"></i>
+            <h2>Focus Timer (My Plan)</h2>
+          </div>
+          <span class="datesheet-badge" id="streakBadge">🔥 0d Streak</span>
+        </div>
+
+        <div class="pill-group" id="focusPresetPills">
+          <button type="button" class="mode-pill active" onclick="setFocusDuration(25, this)">25m Pomodoro</button>
+          <button type="button" class="mode-pill" onclick="setFocusDuration(50, this)">50m Deep Work</button>
+          <button type="button" class="mode-pill" onclick="setFocusDuration(90, this)">90m Mock Sprint</button>
+          <button type="button" class="mode-pill" onclick="setFocusDuration(15, this)">15m Quick Cram</button>
+        </div>
+
+        <div class="focus-display">
+          <div style="font-size:12px; opacity:0.85; text-transform:uppercase; letter-spacing:0.8px;" id="focusActiveLabel">Ready to Focus</div>
+          <div class="focus-clock" id="focusClock">25:00</div>
+          <div class="focus-meta-row">
+            <span>Today: <strong id="focusTodayDisplay">0 min</strong></span>
+            <span>Goal: <strong id="focusDailyGoalDisplay">4 hrs (240m)</strong></span>
+            <span>Sessions: <strong id="focusSessionCount">0</strong></span>
+          </div>
+          <div class="daily-target-bar">
+            <div class="daily-target-fill" id="focusTargetFill"></div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="focusSubjectSelect">Studying Subject</label>
+          <select id="focusSubjectSelect" class="form-control">
+            <option value="General Study">General Study</option>
+          </select>
+        </div>
+
+        <div class="btn-row-split">
+          <button type="button" class="btn" id="focusStartPauseBtn" onclick="toggleFocusTimer()">
+            <i class="fas fa-play"></i> Start Session
+          </button>
+          <button type="button" class="btn btn-success" onclick="completeAndLogFocus()">
+            <i class="fas fa-check-circle"></i> Log &amp; Finish
+          </button>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="resetFocusTimer()" style="margin-top:8px;">
+          <i class="fas fa-undo"></i> Reset Timer
+        </button>
+
+        <div class="study-log-list" id="studyLogList"></div>
+      </div>
+
       <!-- AI Schedule (shown when generated) -->
-      <div class="planner-section" id="aiScheduleSection" style="display:none;">
-        <div class="section-header">
-          <i class="fas fa-calendar-check"></i>
-          <h2>AI-Optimized Schedule</h2>
+      <div class="planner-section planner-section-full" id="aiScheduleSection" style="display:none;">
+        <div class="section-header" style="justify-content: space-between;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <i class="fas fa-calendar-check"></i>
+            <h2>Weekly Smart Timetable</h2>
+          </div>
+          <button type="button" class="utility-chip" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
         </div>
         <div id="aiScheduleContent"></div>
+      </div>
+
+      <!-- Connected SOLMATES Library: Live PYQs & E-Books Hub -->
+      <div class="planner-section planner-section-full" id="librarySyncSection">
+        <div class="section-header" style="justify-content: space-between; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <i class="fas fa-book-reader"></i>
+            <div>
+              <h2 style="margin:0;">Connected SOLMATES PYQs &amp; E-Books</h2>
+              <div id="libraryContextSubtitle" style="font-size:12px; color:var(--text-lighter);">General MBA • Semester 1 • Live yearly PYQ &amp; E-Book sync</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="libProgramSwitch" class="form-control" style="width:auto; padding:6px 10px; font-size:12.5px;" onchange="switchLibraryContext()">
+              <option value="general">General MBA</option>
+              <option value="healthcare">MBA in Healthcare</option>
+            </select>
+            <select id="libSemSwitch" class="form-control" style="width:auto; padding:6px 10px; font-size:12.5px;" onchange="switchLibraryContext()">
+              <option value="1">Semester 1</option>
+              <option value="2">Semester 2</option>
+              <option value="3">Semester 3</option>
+              <option value="4">Semester 4</option>
+            </select>
+            <button type="button" class="utility-chip" onclick="syncLibraryFromSOL(true)">
+              <i class="fas fa-sync-alt" id="libRefreshIcon"></i> Refresh Live Data
+            </button>
+          </div>
+        </div>
+
+        <div class="library-quick-links" id="libraryQuickLinks"></div>
+
+        <div id="librarySyncStatus" style="font-size:12.5px; color:var(--text-lighter); margin-bottom:10px;"></div>
+        <div class="library-subjects-grid" id="librarySubjectsGrid"></div>
+      </div>
+
+      <!-- Syllabus & Important Topics Mastery Tracker -->
+      <div class="planner-section planner-section-full">
+        <div class="section-header" style="justify-content: space-between; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <i class="fas fa-list-check"></i>
+            <h2>Syllabus &amp; Important Topics Tracker</h2>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="datesheet-badge" id="masteryBadge">0/0 Mastered (0%)</span>
+            <button type="button" class="utility-chip" onclick="seedUnitsForCourses()"><i class="fas fa-magic"></i> Auto-Add 4 Units / Course</button>
+          </div>
+        </div>
+
+        <div class="topic-add-row">
+          <select id="topicSubjectSelect" class="form-control">
+            <option value="General">General</option>
+          </select>
+          <input type="text" id="topicTitleInput" class="form-control" placeholder="Add chapter / unit / important topic (e.g. Unit 2: CAPM & Beta)">
+          <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; padding:0 6px; cursor:pointer;">
+            <input type="checkbox" id="topicImportantCheck"> 🔥 Important
+          </label>
+          <button type="button" class="btn" style="width:auto; margin:0; padding:10px 16px;" onclick="addSyllabusTopic()">
+            <i class="fas fa-plus"></i> Add Topic
+          </button>
+        </div>
+
+        <div class="mastery-controls">
+          <div class="pill-group" style="margin-bottom:0;" id="topicFilterPills">
+            <button type="button" class="mode-pill active" onclick="setTopicFilter('all', this)">All</button>
+            <button type="button" class="mode-pill" onclick="setTopicFilter('important', this)">🔥 Important</button>
+            <button type="button" class="mode-pill" onclick="setTopicFilter('pending', this)">Pending</button>
+            <button type="button" class="mode-pill" onclick="setTopicFilter('done', this)">Mastered</button>
+          </div>
+          <select id="topicSubjectFilter" class="form-control" style="width:auto; min-width:170px; padding:6px 10px; font-size:13px;" onchange="renderTopics()">
+            <option value="ALL">All Subjects</option>
+          </select>
+        </div>
+
+        <div class="topic-list" id="topicList"></div>
+      </div>
+
+      <!-- Exam Countdown & Date Sheet -->
+      <div class="planner-section">
+        <div class="section-header">
+          <i class="fas fa-clock"></i>
+          <h2>Exam Countdown &amp; Date Sheet</h2>
+        </div>
+        <div class="pill-group" id="countdownFilterPills" style="justify-content:center; margin-bottom:10px;">
+          <button type="button" class="mode-pill active" onclick="setCountdownFilter('all', this)">All Upcoming</button>
+          <button type="button" class="mode-pill" onclick="setCountdownFilter('external', this)">🏛️ External Only</button>
+          <button type="button" class="mode-pill" onclick="setCountdownFilter('internal', this)">📝 Internal Only</button>
+        </div>
+
+        <div class="countdown-container">
+          <div class="countdown-title" id="countdownExamLabel">Next Major Exam</div>
+          <div id="countdownExamMeta" style="font-size:11.5px; opacity:0.88; margin-bottom:6px;"></div>
+          <div class="countdown-timer" id="countdownTimer">
+            <div class="countdown-unit">
+              <div class="countdown-value" id="days">30</div>
+              <div class="countdown-label">Days</div>
+            </div>
+            <div class="countdown-unit">
+              <div class="countdown-value" id="hours">00</div>
+              <div class="countdown-label">Hours</div>
+            </div>
+            <div class="countdown-unit">
+              <div class="countdown-value" id="minutes">00</div>
+              <div class="countdown-label">Minutes</div>
+            </div>
+            <div class="countdown-unit">
+              <div class="countdown-value" id="seconds">00</div>
+              <div class="countdown-label">Seconds</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="examDate">Quick Single Exam Date (Fallback)</label>
+          <div class="exam-date-input" style="display:flex; gap:8px;">
+            <input type="date" id="examDate" class="form-control" style="padding:10px; cursor:pointer; min-height:42px;">
+            <button type="button" class="btn btn-success" onclick="setExamDate()" style="width:auto; margin:0; white-space:nowrap;">
+              <i class="fas fa-check"></i> Set
+            </button>
+          </div>
+        </div>
+
+        <div class="datesheet-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:13px; font-weight:700; color:var(--brand-primary);"><i class="fas fa-calendar-week"></i> Manual Internal / External Datesheet</span>
+          </div>
+
+          <div class="ds-toolbar">
+            <button type="button" class="utility-chip" onclick="openBulkDatesheetModal()"><i class="fas fa-paste"></i> Paste Datesheet</button>
+            <button type="button" class="utility-chip" onclick="document.getElementById('dsFileUpload').click()"><i class="fas fa-file-upload"></i> Upload CSV/TXT</button>
+            <input type="file" id="dsFileUpload" accept=".csv,.txt,.json" style="display:none;" onchange="handleDatesheetFileUpload(event)">
+            <button type="button" class="utility-chip" onclick="downloadSampleDatesheetCSV()"><i class="fas fa-file-csv"></i> Sample CSV</button>
+            <button type="button" class="utility-chip" onclick="exportDatesheetCSV()"><i class="fas fa-download"></i> Export</button>
+          </div>
+
+          <div class="ds-form-grid">
+            <input type="text" id="dsSubjectInput" list="dsSubjectSuggestions" class="form-control" placeholder="Subject / Paper name">
+            <datalist id="dsSubjectSuggestions"></datalist>
+            <select id="dsTypeInput" class="form-control">
+              <option value="external">External Exam</option>
+              <option value="internal">Internal / IA</option>
+            </select>
+          </div>
+          <div class="ds-form-grid-2">
+            <input type="date" id="dsDateInput" class="form-control">
+            <input type="text" id="dsTimeInput" class="form-control" placeholder="Time / Note (e.g. 9:30 AM / Unit 1-3)">
+            <button type="button" class="btn" style="width:auto; margin:0; padding:10px 14px;" onclick="addExamDateSheetEntry()">
+              <i class="fas fa-plus"></i> Add
+            </button>
+          </div>
+
+          <div class="pill-group" id="dsFilterTabs" style="margin-top:10px; margin-bottom:6px;">
+            <button type="button" class="mode-pill active" onclick="setDatesheetFilter('all', this)">All</button>
+            <button type="button" class="mode-pill" onclick="setDatesheetFilter('external', this)">🏛️ External</button>
+            <button type="button" class="mode-pill" onclick="setDatesheetFilter('internal', this)">📝 Internal</button>
+            <button type="button" class="mini-link-btn" style="margin-left:auto; color:#dc3545;" onclick="clearDatesheetAll()"><i class="fas fa-trash"></i> Clear</button>
+          </div>
+
+          <div class="datesheet-list" id="dateSheetList"></div>
+        </div>
+      </div>
+
+      <!-- Progress Analytics -->
+      <div class="planner-section">
+        <div class="section-header">
+          <i class="fas fa-chart-pie"></i>
+          <h2>Progress Analytics</h2>
+        </div>
+        <div class="progress-chart" id="progressChart">
+          <div class="empty-state">
+            <i class="fas fa-chart-pie"></i>
+            <p>Set up your semester plan to see progress analytics</p>
+          </div>
+        </div>
       </div>
 
       <!-- Assignment Tracker -->
@@ -1287,69 +2165,13 @@
         </button>
       </div>
 
-      <!-- Exam Countdown -->
-      <div class="planner-section">
-        <div class="section-header">
-          <i class="fas fa-clock"></i>
-          <h2>Exam Countdown</h2>
-        </div>
-        <div class="countdown-container">
-          <div class="countdown-title">Next Major Exam</div>
-          <div class="countdown-timer" id="countdownTimer">
-            <div class="countdown-unit">
-              <div class="countdown-value" id="days">30</div>
-              <div class="countdown-label">Days</div>
-            </div>
-            <div class="countdown-unit">
-              <div class="countdown-value" id="hours">00</div>
-              <div class="countdown-label">Hours</div>
-            </div>
-            <div class="countdown-unit">
-              <div class="countdown-value" id="minutes">00</div>
-              <div class="countdown-label">Minutes</div>
-            </div>
-            <div class="countdown-unit">
-              <div class="countdown-value" id="seconds">00</div>
-              <div class="countdown-label">Seconds</div>
-            </div>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="examDate">Set Exam Date</label>
-          <div class="exam-date-input" style="display:flex; flex-direction:column; gap:10px;">
-              <input type="date" id="examDate" class="form-control" style="width:100%; padding:12px; cursor:pointer; min-height:48px;" placeholder="Select Exam Date">
-              <button class="btn btn-success" onclick="setExamDate()" style="width:100%;">
-                <i class="fas fa-calendar-alt"></i> Set Exam Date
-              </button>
-            </div>
-        </div>
-      </div>
-
-      <!-- Progress Analytics -->
-      <div class="planner-section">
-        <div class="section-header">
-          <i class="fas fa-chart-pie"></i>
-          <h2>Progress Analytics</h2>
-        </div>
-        <div class="progress-chart" id="progressChart">
-          <div class="empty-state">
-            <i class="fas fa-chart-pie"></i>
-            <p>Set up your semester plan to see progress analytics</p>
-          </div>
-        </div>
-        
-        
-      </div>
-
       <!-- Goal Setting -->
       <div class="planner-section">
         <div class="section-header">
           <i class="fas fa-bullseye"></i>
           <h2>Goal Setting</h2>
         </div>
-        <div id="goalsList">
-          
-        </div>
+        <div id="goalsList"></div>
         <button class="btn btn-secondary" onclick="openGoalModal()" style="margin-top: 15px;">
           <i class="fas fa-plus"></i> Add New Goal
         </button>
@@ -1357,12 +2179,15 @@
 
       <!-- Calendar View -->
       <div class="planner-section calendar-section">
-        <div class="section-header">
-          <i class="fas fa-calendar-day"></i>
-          <h2>Study Calendar</h2>
+        <div class="section-header" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <i class="fas fa-calendar-day"></i>
+            <h2>Study Calendar</h2>
+          </div>
+          <span style="font-size:12px; color:var(--text-lighter);">Tap any date to view or add tasks • 🔴 Exam • 🔵 Assignment</span>
         </div>
         <div class="calendar-header">
-          <h3 id="currentMonth">December 2024</h3>
+          <h3 id="currentMonth">December 2026</h3>
           <div class="calendar-nav">
             <button class="calendar-nav-btn" onclick="changeMonth(-1)">
               <i class="fas fa-chevron-left"></i>
@@ -1379,26 +2204,38 @@
           <!-- Calendar will be generated dynamically -->
         </div>
         <div class="swipe-hint">
-          <i class="fas fa-arrows-alt-h"></i> Swipe to navigate calendar
+          <i class="fas fa-arrows-alt-h"></i> Swipe left/right to switch month • Tap any day
         </div>
-        <!-- Add Smart Study Plan Generator Section -->
-        <div class="planner-section" style="grid-column: 1 / -1;">
-          <div class="section-header">
-            <i class="fas fa-magic"></i>
-            <h2>Smart Study Plan Generator</h2>
-          </div>
+      </div>
 
-          <div class="semester-form"
-            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+      <!-- Smart Study Plan & Last-Night Cram Mode -->
+      <div class="planner-section planner-section-full">
+        <div class="section-header" style="justify-content: space-between; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <i class="fas fa-bolt"></i>
+            <h2>Smart Study Plan &amp; Last-Night Cram Planner</h2>
+          </div>
+          <div class="plan-tab-bar" style="margin-bottom:0;">
+            <button type="button" class="plan-tab-btn active" id="tabBtnStandardPlan" onclick="switchPlanBuilderTab('standard')">
+              <i class="fas fa-calendar-alt"></i> Standard Plan
+            </button>
+            <button type="button" class="plan-tab-btn" id="tabBtnCramPlan" onclick="switchPlanBuilderTab('cram')">
+              <i class="fas fa-fire"></i> Last-Night Cram (6h / 12h / 24h)
+            </button>
+          </div>
+        </div>
+
+        <!-- Standard Plan Builder -->
+        <div id="standardPlanBuilder">
+          <div class="semester-form" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
             <div class="form-group">
               <label>Subject / Goal</label>
-              <input type="text" id="aiSubject" class="form-control"
-                placeholder="e.g. Marketing Management, CFA Level 1">
+              <input type="text" id="aiSubject" class="form-control" placeholder="e.g. Marketing Management, Financial Risk">
             </div>
             <div class="form-group">
               <label>Timeframe</label>
               <select id="aiTimeframe" class="form-control">
-                <option value="1 week">1 Week (Crash Course)</option>
+                <option value="1 week">1 Week (Sprint)</option>
                 <option value="1 month" selected>4 Weeks (1 Month)</option>
                 <option value="3 months">12 Weeks (3 Months)</option>
                 <option value="6 months">24 Weeks (6 Months)</option>
@@ -1406,45 +2243,171 @@
             </div>
             <div class="form-group">
               <label>Hours per week</label>
-              <input type="number" id="aiHours" class="form-control" placeholder="e.g. 10" value="10">
+              <input type="number" id="aiHours" class="form-control" placeholder="e.g. 10" value="10" min="1" max="80">
             </div>
           </div>
-          <button id="generatePlanBtn" class="btn btn-primary" style="margin-top: 15px; width: auto;"><i
-              class="fas fa-magic"></i> Generate Smart Plan</button>
+          <button type="button" id="generatePlanBtn" class="btn btn-primary" style="margin-top: 15px; width: auto;">
+            <i class="fas fa-magic"></i> Generate Smart Plan
+          </button>
+        </div>
 
-          <!-- Loading State for Smart Generator -->
-          <div id="aiLoading" style="display: none; text-align: center; margin-top: 20px;">
-            <i class="fas fa-circle-notch fa-spin" style="font-size: 24px; color: #0071e3; margin-bottom: 10px;"></i>
-            <p>Analyzing and building your study plan...</p>
+        <!-- Last-Night Cram Mode Builder -->
+        <div id="cramPlanBuilder" style="display:none;">
+          <div class="cram-alert">
+            <i class="fas fa-fire-alt"></i> <strong>Emergency Last-Night Revision:</strong> Pulls your pending <strong>Important Topics</strong> from the Mastery Tracker above (or uses your typed subject) and builds a high-yield countdown schedule with PYQ practice &amp; rest buffer.
+          </div>
+          <div class="semester-form" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <div class="form-group">
+              <label>Exam Paper / Subject</label>
+              <input type="text" id="cramSubject" class="form-control" placeholder="Leave blank to use saved Important Topics">
+            </div>
+            <div class="form-group">
+              <label>Time Left Until Exam</label>
+              <select id="cramWindow" class="form-control">
+                <option value="6">6 Hours (Ultra Crash)</option>
+                <option value="12" selected>12 Hours (Overnight Prep)</option>
+                <option value="24">24 Hours (1-Day Revision)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Focus Style</label>
+              <select id="cramFocus" class="form-control">
+                <option value="balanced" selected>Concepts + PYQs + Frameworks</option>
+                <option value="pyq">Heavy PYQ &amp; Case Study</option>
+                <option value="theory">Quick Definitions &amp; Diagrams</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn btn-accent" style="margin-top: 15px; width: auto;" onclick="generateLastNightCram()">
+            <i class="fas fa-fire"></i> Build Crash Revision Plan
+          </button>
+        </div>
+
+        <!-- Loading State -->
+        <div id="aiLoading" style="display: none; text-align: center; margin-top: 20px;">
+          <i class="fas fa-circle-notch fa-spin" style="font-size: 24px; color: #0071e3; margin-bottom: 10px;"></i>
+          <p>Analyzing and building your study plan...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="aiError" style="display: none; background: #ffe5e5; color: #bf3b3b; padding: 15px; border-radius: 8px; margin-top: 15px; border-left: 4px solid #bf3b3b;"></div>
+
+        <!-- Plan Result Container (Checkable + Saved) -->
+        <div id="aiPlanResult" style="display: none; margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <div>
+              <h3 id="aiPlanTitle" style="color: var(--brand-primary); margin-bottom: 4px;">Study Plan</h3>
+              <p id="aiPlanDuration" style="color: var(--text-lighter); font-size: 14px; margin:0;">Duration: 1 month</p>
+            </div>
+            <button type="button" class="utility-chip" onclick="window.print()"><i class="fas fa-print"></i> Print Plan</button>
           </div>
 
-          <!-- Error State -->
-          <div id="aiError"
-            style="display: none; background: #ffe5e5; color: #bf3b3b; padding: 15px; border-radius: 8px; margin-top: 15px; border-left: 4px solid #bf3b3b;">
-          </div>
+          <div id="aiPlanModules" style="display: flex; flex-direction: column; gap: 15px; margin-top:14px;"></div>
 
-          <!-- AI Plan Result Container -->
-          <div id="aiPlanResult"
-            style="display: none; margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--border-color);">
-            <h3 id="aiPlanTitle" style="color: var(--brand-primary); margin-bottom: 5px;">Study Plan</h3>
-            <p id="aiPlanDuration" style="color: var(--text-lighter); font-size: 14px; margin-bottom: 20px;">Duration: 1 month</p>
-
-            <div id="aiPlanModules" style="display: flex; flex-direction: column; gap: 15px;">
-              <!-- Modules injected here -->
-            </div>
-
-            <div id="studyTipsWrapper" style="background: #fef3c7; border: 1px solid #fde68a; border-radius: 12px; padding: 15px; margin-top: 20px;">
-              <h4 style="color: #92400e; margin-bottom: 8px; font-size: 15px;"><i class="fas fa-lightbulb"></i> Study
-                Tips</h4>
-              <ul id="aiStudyTips" style="padding-left: 20px; color: #b45309; font-size: 14px; line-height: 1.6;">
-                <!-- Tips injected here -->
-              </ul>
-            </div>
+          <div id="studyTipsWrapper" style="background: #fef3c7; border: 1px solid #fde68a; border-radius: 12px; padding: 15px; margin-top: 20px;">
+            <h4 style="color: #92400e; margin-bottom: 8px; font-size: 15px;"><i class="fas fa-lightbulb"></i> High-Yield Exam Tips</h4>
+            <ul id="aiStudyTips" style="padding-left: 20px; color: #b45309; font-size: 14px; line-height: 1.6;"></ul>
           </div>
         </div>
-        <!-- End AI Study Plan Section -->
-
       </div>
+
+      <!-- Exam English & MBA Answer Structurer -->
+      <div class="planner-section planner-section-full">
+        <div class="section-header" style="justify-content: space-between; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <i class="fas fa-pen-fancy"></i>
+            <h2>Exam English &amp; Answer Structurer</h2>
+          </div>
+          <span style="font-size:12px; color:var(--text-lighter);">Hinglish / rough notes → DU SOL University Exam Answer format</span>
+        </div>
+
+        <div class="answer-builder-grid">
+          <div>
+            <div class="btn-row-split" style="margin-bottom:10px;">
+              <div class="form-group">
+                <label for="ansTopic">Question / Concept</label>
+                <input type="text" id="ansTopic" class="form-control" placeholder="e.g. Maslow Need Hierarchy / Porter 5 Forces">
+              </div>
+              <div class="form-group">
+                <label for="ansMarks">Marks Weightage</label>
+                <select id="ansMarks" class="form-control">
+                  <option value="5">5 Marks (Short Note)</option>
+                  <option value="10" selected>10 Marks (Long Question)</option>
+                  <option value="15">15 Marks (Case / Analytical)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label for="ansInput">Your Hinglish / Rough Points (1 point per line)</label>
+              <textarea id="ansInput" class="form-control" rows="6" placeholder="e.g.&#10;isliye employee motivation badhta hai&#10;iska matlab salary aur growth dono zaroori hai&#10;fayda: retention high hota hai&#10;nuksan: har banda same chiz nahi chahta"></textarea>
+            </div>
+            <div class="btn-row-split">
+              <button type="button" class="btn" onclick="buildExamEnglishAnswer()">
+                <i class="fas fa-magic"></i> Structure Exam Answer
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="loadSampleHinglish()">
+                <i class="fas fa-flask"></i> Try Sample
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <label style="font-weight:600; font-size:13px;">Formatted Exam Answer Preview</label>
+              <button type="button" class="utility-chip" onclick="copyExamAnswer()"><i class="fas fa-copy"></i> Copy Answer</button>
+            </div>
+            <div class="answer-preview-box" id="ansPreviewBox">Enter a topic and rough Hinglish points on the left, then click "Structure Exam Answer" to get a clean university-ready MBA answer outline.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bulk Datesheet Paste & Upload Modal -->
+  <div class="modal" id="bulkDatesheetModal">
+    <div class="modal-content" style="max-width:620px;">
+      <div class="modal-header">
+        <h3><i class="fas fa-calendar-plus"></i> Bulk Upload / Paste Datesheet</h3>
+        <button class="close-modal" onclick="closeBulkDatesheetModal()">&times;</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-lighter); margin-bottom:10px;">
+        Paste lines from DU SOL / college datesheet notice, Excel, or CSV (auto-detects <code>YYYY-MM-DD</code>, <code>DD-MM-YYYY</code>, <code>DD/MM/YYYY</code>, <code>15 May 2027</code> + External/Internal):
+      </p>
+      <textarea id="bulkDatesheetText" class="form-control" rows="7" placeholder="Examples:&#10;Strategic Analysis, External, 2027-05-18, 09:30 AM&#10;15/04/2027 - Financial Management - Internal IA - 11:59 PM&#10;22 May 2027 | Organizational Behavior (External Exam)&#10;Health Economics, Internal, 12-04-2027"></textarea>
+      <div class="btn-row-split" style="margin-top:10px;">
+        <select id="bulkDsDefaultType" class="form-control">
+          <option value="external">Default Type: External Exam</option>
+          <option value="internal">Default Type: Internal Exam</option>
+        </select>
+        <select id="bulkDsImportMode" class="form-control">
+          <option value="append">Add to Existing Datesheet</option>
+          <option value="replace">Replace Current Datesheet</option>
+        </select>
+      </div>
+      <div id="bulkDsPreviewArea" style="margin-top:10px; max-height:150px; overflow-y:auto;"></div>
+      <div class="btn-row-split" style="margin-top:12px;">
+        <button type="button" class="btn btn-secondary" onclick="previewBulkDatesheet()">
+          <i class="fas fa-eye"></i> Preview Rows
+        </button>
+        <button type="button" class="btn btn-success" onclick="confirmBulkDatesheetImport()">
+          <i class="fas fa-check-circle"></i> Import Datesheet
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day Details Modal -->
+  <div class="modal" id="dayDetailsModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="dayModalTitle">Date Details</h3>
+        <button class="close-modal" onclick="closeDayDetailsModal()">&times;</button>
+      </div>
+      <div id="dayModalBody" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;"></div>
+      <button type="button" class="btn btn-secondary" onclick="quickAddAssignmentForDay()">
+        <i class="fas fa-plus"></i> Add Assignment on This Date
+      </button>
     </div>
   </div>
 
@@ -1532,234 +2495,1638 @@
   </div>
 
   <script>
-    function togglePlannerMode() {
-      const mode = document.getElementById('plannerMode').value;
-      const nameLabel = document.querySelector('label[for="semesterName"]');
-      const nameInput = document.getElementById('semesterName');
-      const coursesLabel = document.querySelector('label[for="courses"]');
-      const coursesInput = document.getElementById('courses');
-      
-      if (mode === 'exam') {
-        nameLabel.textContent = 'Exam Target';
-        nameInput.placeholder = 'e.g., UGC NET, CFA Level 1';
-        coursesLabel.textContent = 'Subjects/Topics (comma separated)';
-        coursesInput.placeholder = 'e.g., Marketing, Finance, Ethics';
-      } else {
-        nameLabel.textContent = 'Semester Name';
-        nameInput.placeholder = 'e.g., Fall 2024';
-        coursesLabel.textContent = 'Courses (comma separated)';
-        coursesInput.placeholder = 'e.g., Finance, Marketing';
-      }
+    // ========== DATE & ESCAPE HELPERS (LOCAL TIMEZONE SAFE) ==========
+    function localYMD(dateObj) {
+      const d = dateObj || new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
-    // ========== GLOBAL VARIABLES ==========
-    let editingAssignmentId = null;
-    let assignments = JSON.parse(localStorage.getItem('assignments')) || [];
-    let goals = JSON.parse(localStorage.getItem('goals')) || [
-      {
-        id: 1,
-        title: "Complete Marketing Assignment",
-        deadline: "2024-12-15",
-        progress: 75,
-        category: "academic",
-        completed: false
-      },
-      {
-        id: 2,
-        title: "Read Finance Chapter 5",
-        deadline: "2024-12-10",
-        progress: 100,
-        category: "academic",
-        completed: true
+    function addDaysYMD(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return localYMD(d);
+    }
+
+    function parseLocalDate(ymd) {
+      if (!ymd || typeof ymd !== 'string') return new Date();
+      const parts = ymd.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return new Date();
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ========== SOLMATES API BASE + PROGRAM CATALOGS (GENERAL MBA + HEALTHCARE SEM 1-4) ==========
+    function getSolApiBase() {
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        return 'https://api.solmates.in/api';
       }
-    ];
-    let examDate = localStorage.getItem('examDate') || '2024-12-30';
+      if (window.PRODUCTION_API_URL && !window.PRODUCTION_API_URL.includes('__UNCONFIGURED__')) {
+        return window.PRODUCTION_API_URL;
+      }
+      return 'https://api.solmates.in/api';
+    }
+
+    const PROGRAM_DATA = {
+      general: {
+        label: 'General MBA',
+        semesters: {
+          1: {
+            label: 'DU SOL General MBA Semester 1',
+            core: [
+              'Organisational Behaviour',
+              'Data Analysis and Decision Tools',
+              'Managerial Economics',
+              'Accounting for Managers',
+              'Marketing Management',
+              'Human Resource Management',
+              'Business Communication',
+              'Information Technology Management'
+            ]
+          },
+          2: {
+            label: 'DU SOL General MBA Semester 2',
+            core: [
+              'Organisation Effectiveness and Change',
+              'Decision Modelling and Optimisation',
+              'Economic Environment of Business',
+              'Corporate Finance',
+              'Management Accounting',
+              'Production and Operations Management',
+              'Marketing Research',
+              'Management of Information Systems'
+            ]
+          },
+          3: {
+            label: 'DU SOL General MBA Semester 3',
+            core: [
+              'Business Ethics and Sustainability',
+              'Strategic Analysis',
+              'Entrepreneurship, Creativity and Innovation'
+            ],
+            finance: [
+              'Security Analysis and Portfolio Management',
+              'International Financial Management',
+              'Financial Derivatives',
+              'Financial Markets and Institutions',
+              'Mergers and Corporate Restructuring'
+            ],
+            marketing: [
+              'Consumer Behavior',
+              'Advertising Management',
+              'Services Marketing',
+              'Brand Management',
+              'Digital Marketing'
+            ],
+            hr: [
+              'Performance Management and Training',
+              'Compensation and Rewards Management',
+              'Human Resource Development',
+              'Cross Cultural and Global Management',
+              'Leadership, Power and Politics'
+            ]
+          },
+          4: {
+            label: 'DU SOL General MBA Semester 4',
+            core: [
+              'Legal Environment of Business',
+              'Strategic Management',
+              'Global Business Management'
+            ],
+            finance: [
+              'Quantitative Analysis of Financial Decisions',
+              'Merchant Banking and Financial Services',
+              'Financial Risk Management',
+              'Fixed Income Securities',
+              'Financial Reporting'
+            ],
+            marketing: [
+              'Competitive Marketing',
+              'Business Marketing',
+              'Sales Force Management',
+              'Marketing Analytics',
+              'Rural Marketing'
+            ],
+            hr: [
+              'Human Resource Metrics and Analytics',
+              'Managing Interpersonal and Group Processes',
+              'Counseling Skills for Managers',
+              'Management of Industrial Relations',
+              'Negotiation and Influence Skills'
+            ],
+            ops: [
+              'Operations Strategy',
+              'Technology, Innovation and New Product Management',
+              'System Optimization and Management Science',
+              'Supply Chain Analytics',
+              'Supply Chain Management'
+            ],
+            strategy: [
+              'Strategic Capability Building and Innovation',
+              'Strategic Management in Social Enterprises',
+              'International Business Strategy',
+              'Strategic Management of Startups',
+              'Strategic Innovation in Health Care and Education'
+            ]
+          }
+        }
+      },
+      healthcare: {
+        label: 'MBA in Healthcare',
+        semesters: {
+          1: {
+            label: 'DU SOL MBA in Healthcare Semester 1',
+            core: [
+              'Organizational Behaviour',
+              'Quantitative Methods in Healthcare',
+              'Health Economics',
+              'Accounting for Health Sector Manager',
+              'Marketing Management in Healthcare',
+              'Financial Management for Healthcare Managers',
+              'IT in Healthcare Management'
+            ]
+          },
+          2: {
+            label: 'DU SOL MBA in Healthcare Semester 2',
+            core: []
+          },
+          3: {
+            label: 'DU SOL MBA in Healthcare Semester 3',
+            core: []
+          },
+          4: {
+            label: 'DU SOL MBA in Healthcare Semester 4',
+            core: []
+          }
+        }
+      }
+    };
+
+    // ========== STATE ==========
+    let editingAssignmentId = null;
+    let countdownInterval = null;
+    let selectedCalendarDay = null;
+    let topicFilter = 'all';
+    let datesheetFilter = 'all';
+    let countdownFilter = 'all';
+
+    let selectedProgram = localStorage.getItem('plannerProgram') || 'general';
+    let selectedSemester = parseInt(localStorage.getItem('plannerSemester') || '1', 10);
+    if (![1, 2, 3, 4].includes(selectedSemester)) selectedSemester = 1;
+
+    let syncedLibraryCache = {}; // key `${prog}_${sem}` -> { pyqSubjects, ebSubjects, fetchedAt }
+    let parsedBulkDsRows = [];
+
+    let assignments = JSON.parse(localStorage.getItem('assignments') || '[]');
+    let goals = JSON.parse(localStorage.getItem('goals') || 'null');
+    if (!Array.isArray(goals)) {
+      goals = [
+        {
+          id: 1,
+          title: 'Complete Case Study Assignment',
+          deadline: addDaysYMD(7),
+          progress: 50,
+          category: 'academic',
+          completed: false
+        },
+        {
+          id: 2,
+          title: 'Revise Core Unit 1 & PYQs',
+          deadline: addDaysYMD(3),
+          progress: 100,
+          category: 'academic',
+          completed: true
+        }
+      ];
+      localStorage.setItem('goals', JSON.stringify(goals));
+    }
+
+    let examDate = localStorage.getItem('examDate');
+    if (!examDate) {
+      examDate = addDaysYMD(30);
+    }
+
+    let examDateSheet = (JSON.parse(localStorage.getItem('examDateSheet') || '[]') || []).map(item => ({
+      ...item,
+      type: item.type === 'internal' ? 'internal' : 'external',
+      time: item.time || ''
+    }));
+    let syllabusTopics = JSON.parse(localStorage.getItem('plannerTopics') || '[]');
+    let focusLogs = JSON.parse(localStorage.getItem('focusLogs') || '[]');
+    let activeStudyPlan = JSON.parse(localStorage.getItem('activeStudyPlan') || 'null');
+
+    let focusPresetMinutes = 25;
+    let focusSecondsRemaining = 25 * 60;
+    let focusInterval = null;
+    let focusRunning = false;
+
     let currentMonth = new Date().getMonth();
     let currentYear = new Date().getFullYear();
 
     // ========== INITIALIZATION ==========
     document.addEventListener('DOMContentLoaded', function () {
-      // Set default dates
-      const today = new Date().toISOString().split('T')[0];
-      const threeMonthsLater = new Date();
-      threeMonthsLater.setMonth(threeMonthsLater.getMonth() + 3);
+      const today = localYMD(new Date());
+      const threeMonthsLater = addDaysYMD(90);
 
       document.getElementById('startDate').value = today;
-      document.getElementById('endDate').value = threeMonthsLater.toISOString().split('T')[0];
+      document.getElementById('endDate').value = threeMonthsLater;
       document.getElementById('examDate').value = examDate;
+      document.getElementById('dsDateInput').value = addDaysYMD(14);
       document.getElementById('assignmentDueDate').value = today;
-      document.getElementById('goalDeadline').value = today;
+      document.getElementById('goalDeadline').value = addDaysYMD(7);
 
-      // Load data
-      updateStats();
+      const savedMode = localStorage.getItem('plannerMode') || 'semester';
+      document.getElementById('plannerMode').value = savedMode;
+      togglePlannerMode();
+
+      hydrateSemesterForm();
+      updateProgramSemesterUI();
+      syncSubjectSelectors();
       renderAssignments();
       renderGoals();
+      renderDateSheet();
+      renderTopics();
+      renderFocusLogs();
+      updateFocusDisplay();
       updateProgressChart();
       startCountdown();
       generateCalendar();
+      updateStats();
+      syncLibraryFromSOL(false);
 
-      // Set up event listeners
+      if (activeStudyPlan) {
+        renderSavedPlanObject(activeStudyPlan);
+      }
+
       document.getElementById('semesterForm').addEventListener('submit', saveSemesterPlan);
       document.getElementById('assignmentForm').addEventListener('submit', saveAssignment);
       document.getElementById('goalForm').addEventListener('submit', saveGoal);
-      
 
-      // Touch swipe support for calendar
+      const generatePlanBtn = document.getElementById('generatePlanBtn');
+      if (generatePlanBtn) {
+        generatePlanBtn.addEventListener('click', handleGenerateStandardPlan);
+      }
+
+      // Swipe support on calendar
       let touchStartX = 0;
-      let touchEndX = 0;
-
       const calendarGrid = document.getElementById('calendarGrid');
       calendarGrid.addEventListener('touchstart', function (e) {
         touchStartX = e.changedTouches[0].screenX;
-      });
-
+      }, { passive: true });
       calendarGrid.addEventListener('touchend', function (e) {
-        touchEndX = e.changedTouches[0].screenX;
-        handleSwipe();
-      });
-
-      function handleSwipe() {
-        const swipeThreshold = 50;
-        const diff = touchStartX - touchEndX;
-
-        if (Math.abs(diff) > swipeThreshold) {
-          if (diff > 0) {
-            // Swipe left - next month
-            changeMonth(1);
-          } else {
-            // Swipe right - previous month
-            changeMonth(-1);
-          }
-        }
-      }
+        const diff = touchStartX - e.changedTouches[0].screenX;
+        if (Math.abs(diff) > 50) changeMonth(diff > 0 ? 1 : -1);
+      }, { passive: true });
     });
 
-    // ========== SMART SCHEDULE GENERATOR (LOCAL ALGORITHM) ==========
-    function generateSmartSchedule() {
-      // 1. Get courses from semester plan
-      const semesterPlan = JSON.parse(localStorage.getItem('semesterPlan'));
-      const courses = semesterPlan && semesterPlan.courses && semesterPlan.courses.length > 0
-        ? semesterPlan.courses
-        : goals.map(g => g.title).filter(Boolean); // Fallback to goals if no courses
+    function togglePlannerMode() {
+      const mode = document.getElementById('plannerMode').value;
+      localStorage.setItem('plannerMode', mode);
+      const nameLabel = document.querySelector('label[for="semesterName"]');
+      const nameInput = document.getElementById('semesterName');
+      const coursesLabel = document.querySelector('label[for="courses"]');
+      const coursesInput = document.getElementById('courses');
 
-      if (!courses || courses.length === 0) {
-        showMobileNotification('Please save a Semester Plan with courses first.');
+      if (mode === 'exam') {
+        nameLabel.textContent = 'Exam Target';
+        nameInput.placeholder = 'e.g., DU SOL MBA Sem 1 Exams';
+        coursesLabel.textContent = 'Subjects / Papers (comma separated)';
+        coursesInput.placeholder = 'e.g., Managerial Economics, Marketing Management';
+      } else {
+        nameLabel.textContent = 'Semester Name';
+        nameInput.placeholder = 'e.g., DU SOL General MBA Sem 1';
+        coursesLabel.textContent = 'Courses (comma separated)';
+        coursesInput.placeholder = 'e.g., Finance, Marketing';
+      }
+    }
+
+    function updateProgramSemesterUI() {
+      document.getElementById('progBtnGeneral').classList.toggle('active', selectedProgram === 'general');
+      document.getElementById('progBtnHealthcare').classList.toggle('active', selectedProgram === 'healthcare');
+      document.getElementById('progBtnCustom').classList.toggle('active', selectedProgram === 'custom');
+
+      document.getElementById('programSemWrap').style.display = selectedProgram === 'custom' ? 'none' : 'block';
+      document.querySelectorAll('#semPillRow .mode-pill').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.getAttribute('data-sem'), 10) === selectedSemester);
+      });
+
+      const specEl = document.getElementById('mbaSpecSelect');
+      if (specEl) {
+        specEl.style.display = (selectedProgram === 'general' && (selectedSemester === 3 || selectedSemester === 4)) ? 'block' : 'none';
+      }
+
+      const libProg = document.getElementById('libProgramSwitch');
+      const libSem = document.getElementById('libSemSwitch');
+      if (libProg && selectedProgram !== 'custom') libProg.value = selectedProgram;
+      if (libSem) libSem.value = String(selectedSemester);
+    }
+
+    window.selectProgram = function (prog) {
+      selectedProgram = prog;
+      localStorage.setItem('plannerProgram', prog);
+      updateProgramSemesterUI();
+      if (prog !== 'custom') {
+        renderLibraryQuickLinks();
+        syncLibraryFromSOL(false);
+      }
+    };
+
+    window.selectSemester = function (sem) {
+      selectedSemester = parseInt(sem, 10) || 1;
+      localStorage.setItem('plannerSemester', String(selectedSemester));
+      updateProgramSemesterUI();
+      if (selectedProgram !== 'custom') {
+        renderLibraryQuickLinks();
+        syncLibraryFromSOL(false);
+      }
+    };
+
+    window.switchLibraryContext = function () {
+      const p = document.getElementById('libProgramSwitch').value;
+      const s = parseInt(document.getElementById('libSemSwitch').value, 10) || 1;
+      selectedProgram = p;
+      selectedSemester = s;
+      localStorage.setItem('plannerProgram', p);
+      localStorage.setItem('plannerSemester', String(s));
+      updateProgramSemesterUI();
+      renderLibraryQuickLinks();
+      syncLibraryFromSOL(false);
+    };
+
+    // ========== LIVE SOLMATES LIBRARY SYNC (PYQs + E-BOOKS) ==========
+    function cleanFolderTitle(name) {
+      return String(name || '')
+        .replace(/\[FOLDER\]|\[HIDE_OTHER\]|\[OTHER\]|\[LOCKED\]|\[HIDDEN\]/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function isSystemOrLockedFolder(f) {
+      const name = String(f && f.name ? f.name : '');
+      if (!name || name.startsWith('__')) return true;
+      if (f.isLocked || /\[LOCKED\]|\[HIDDEN\]/i.test(name)) return true;
+      return false;
+    }
+
+    function normSubjectKey(str) {
+      return cleanFolderTitle(str)
+        .toLowerCase()
+        .replace(/&/g, 'and')
+        .replace(/organis/g, 'organiz')
+        .replace(/behaviour/g, 'behavior')
+        .replace(/optimis/g, 'optimiz')
+        .replace(/modelling/g, 'modeling')
+        .replace(/economics environment of businesses/g, 'economic environment of business')
+        .replace(/production and operations management/g, 'production and operation management')
+        .replace(/managers\b/g, 'manager')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    }
+
+    function getCategoryPrefix(prog) {
+      return prog === 'healthcare' ? 'hc-' : '';
+    }
+
+    function renderLibraryQuickLinks() {
+      const prog = document.getElementById('libProgramSwitch')?.value || (selectedProgram === 'healthcare' ? 'healthcare' : 'general');
+      const sem = parseInt(document.getElementById('libSemSwitch')?.value || selectedSemester, 10) || 1;
+      const prefix = getCategoryPrefix(prog);
+      const progLabel = prog === 'healthcare' ? 'MBA in Healthcare' : 'General MBA';
+
+      const subtitle = document.getElementById('libraryContextSubtitle');
+      if (subtitle) subtitle.textContent = `${progLabel} • Semester ${sem} • Live yearly PYQs, E-Books, Notes & Classes`;
+
+      const links = [
+        { title: 'PYQs Section', sub: `Sem ${sem} Question Papers`, icon: 'fa-file-alt', url: `/database/view?category=${prefix}pyqs&semester=${sem}` },
+        { title: 'E-Books', sub: `Sem ${sem} Digital Books`, icon: 'fa-book', url: `/database/elearning-subjects.html?category=${prefix}elearning&semester=${sem}` },
+        { title: 'Notes', sub: `Sem ${sem} Study Notes`, icon: 'fa-sticky-note', url: `/database/view?category=${prefix}notes&semester=${sem}` },
+        { title: 'One-Shot Revision', sub: `Sem ${sem} Quick Review`, icon: 'fa-bolt', url: `/database/view?category=${prefix}oneshot&semester=${sem}` },
+        { title: 'Recorded Classes', sub: `Sem ${sem} Video Lectures`, icon: 'fa-video', url: `/database/view?category=${prefix}recorded-class&semester=${sem}` }
+      ];
+
+      const wrap = document.getElementById('libraryQuickLinks');
+      if (wrap) {
+        wrap.innerHTML = links.map(l => `
+          <a href="${l.url}" target="_blank" rel="noopener" class="lib-shortcut-card">
+            <div class="lib-shortcut-icon"><i class="fas ${l.icon}"></i></div>
+            <div style="min-width:0;">
+              <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(l.title)}</div>
+              <div style="font-size:11px; color:var(--text-lighter);">${escapeHtml(l.sub)}</div>
+            </div>
+          </a>
+        `).join('');
+      }
+    }
+
+    function buildTreeSubjectsFromFolders(rawFolders) {
+      const visible = (rawFolders || []).filter(f => !isSystemOrLockedFolder(f));
+      const byId = new Map(visible.map(f => [String(f.id || f._id), f]));
+      const childrenByParent = new Map();
+      visible.forEach(f => {
+        const pKey = f.parentId ? String(f.parentId) : 'ROOT';
+        if (!childrenByParent.has(pKey)) childrenByParent.set(pKey, []);
+        childrenByParent.get(pKey).push(f);
+      });
+
+      const roots = childrenByParent.get('ROOT') || [];
+      const subjects = [];
+      const isYearName = n => /^(20\d{2}|19\d{2})(\s*-\s*\d{2,4})?$/i.test(cleanFolderTitle(n));
+      const isGroupName = n => /^(core courses|group\s+[a-z]|additional courses)/i.test(cleanFolderTitle(n));
+
+      roots.forEach(root => {
+        const rName = cleanFolderTitle(root.name);
+        const rId = String(root.id || root._id);
+        const kids = childrenByParent.get(rId) || [];
+
+        if (isGroupName(rName)) {
+          kids.forEach(sub => {
+            const sId = String(sub.id || sub._id);
+            const sName = cleanFolderTitle(sub.name);
+            const subKids = childrenByParent.get(sId) || [];
+            const years = subKids
+              .filter(y => isYearName(y.name))
+              .map(y => ({ id: String(y.id || y._id), name: cleanFolderTitle(y.name) }))
+              .sort((a, b) => b.name.localeCompare(a.name));
+            const isRefBook = /\[OTHER\]|\(Project Study\)|\(Art of War\)|\(SAPM\)|Evaluation\s*\(|Gregory Dess|Eisner|McNamara|\d{1,2}th\s*ed\.|\bbook\b/i.test(sub.name || '');
+            subjects.push({ id: sId, name: sName, group: rName, isOther: isRefBook, years, rawName: sub.name });
+          });
+        } else {
+          // Direct subject or reference material at root
+          const rawStr = root.name || '';
+          const isRefBook = /\[OTHER\]|\bsyllabus\b|\bprospectus\b|book by|handbook|edition|shared by|10 year|shiv das|\blpu\b|reference book|\bbook\b|\(Project Study\)|\(Art of War\)|\(SAPM\)|\d{1,2}th\s*ed\./i.test(rawStr);
+          const years = kids
+            .filter(y => isYearName(y.name))
+            .map(y => ({ id: String(y.id || y._id), name: cleanFolderTitle(y.name) }))
+            .sort((a, b) => b.name.localeCompare(a.name));
+          subjects.push({
+            id: rId,
+            name: rName,
+            group: isRefBook ? 'Reference Book' : 'Subject',
+            isOther: isRefBook,
+            years,
+            rawName: rawStr
+          });
+        }
+      });
+
+      return subjects;
+    }
+
+    async function syncLibraryFromSOL(forceNotify) {
+      renderLibraryQuickLinks();
+      const prog = document.getElementById('libProgramSwitch')?.value || (selectedProgram === 'healthcare' ? 'healthcare' : 'general');
+      const sem = parseInt(document.getElementById('libSemSwitch')?.value || selectedSemester, 10) || 1;
+      const key = `${prog}_${sem}`;
+      const prefix = getCategoryPrefix(prog);
+      const pyqCat = `${prefix}pyqs`;
+      const ebCat = `${prefix}elearning`;
+
+      const statusEl = document.getElementById('librarySyncStatus');
+      const badgeEl = document.getElementById('liveDbSyncBadge');
+      const refreshIcon = document.getElementById('libRefreshIcon');
+      if (refreshIcon) refreshIcon.classList.add('fa-spin');
+      if (statusEl) statusEl.textContent = `Syncing live ${prog === 'healthcare' ? 'MBA Healthcare' : 'General MBA'} Sem ${sem} PYQs & E-Books...`;
+
+      try {
+        const base = getSolApiBase();
+        const [pyqRes, ebRes] = await Promise.all([
+          fetch(`${base}/sol/folders/${pyqCat}/${sem}?all=true`).then(r => r.ok ? r.json() : { data: [] }).catch(() => ({ data: [] })),
+          fetch(`${base}/sol/folders/${ebCat}/${sem}?all=true`).then(r => r.ok ? r.json() : { data: [] }).catch(() => ({ data: [] }))
+        ]);
+
+        const pyqSubjects = buildTreeSubjectsFromFolders(pyqRes.data || []);
+        const ebSubjects = buildTreeSubjectsFromFolders(ebRes.data || []);
+
+        syncedLibraryCache[key] = { pyqSubjects, ebSubjects, pyqCat, ebCat, sem, prog, fetchedAt: Date.now() };
+        renderLibrarySubjects(key);
+        renderTopics(); // Refresh topic PYQ/E-Book links with live folder IDs
+        if (badgeEl) badgeEl.textContent = `Synced: ${pyqSubjects.length} PYQ • ${ebSubjects.length} E-Book`;
+        if (forceNotify) showMobileNotification(`Synced Sem ${sem} PYQs & E-Books!`);
+      } catch (err) {
+        if (badgeEl) badgeEl.textContent = 'Offline Preset Mode';
+        if (!syncedLibraryCache[key]) {
+          syncedLibraryCache[key] = { pyqSubjects: [], ebSubjects: [], pyqCat, ebCat, sem, prog, fetchedAt: 0 };
+        }
+        renderLibrarySubjects(key);
+      } finally {
+        if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+      }
+    }
+
+    function findBestLibraryMatch(subjectName, list) {
+      const target = normSubjectKey(subjectName);
+      if (!target || !Array.isArray(list)) return null;
+      return list.find(item => {
+        const candidate = normSubjectKey(item.name);
+        return candidate === target || candidate.includes(target) || target.includes(candidate);
+      }) || null;
+    }
+
+    function renderLibrarySubjects(cacheKey) {
+      const cache = syncedLibraryCache[cacheKey];
+      const grid = document.getElementById('librarySubjectsGrid');
+      const statusEl = document.getElementById('librarySyncStatus');
+      if (!grid || !cache) return;
+
+      const { pyqSubjects, ebSubjects, pyqCat, ebCat, sem, prog } = cache;
+      const presetSubjects = getProgramSubjectsForSem(prog, sem, document.getElementById('mbaSpecSelect')?.value || 'all');
+
+      // Merge live PYQ + primary E-Book folders + preset curriculum
+      const mergedMap = new Map();
+      const addEntry = (name, patch) => {
+        const norm = normSubjectKey(name);
+        if (!norm) return;
+        const existing = mergedMap.get(norm) || { name: cleanFolderTitle(name), group: patch.group || 'Core', pyq: null, eb: null };
+        if (patch.pyq) existing.pyq = patch.pyq;
+        if (patch.eb) existing.eb = patch.eb;
+        if (patch.group && existing.group === 'Core') existing.group = patch.group;
+        mergedMap.set(norm, existing);
+      };
+
+      pyqSubjects.filter(p => !p.isOther).forEach(p => addEntry(p.name, { group: p.group, pyq: p }));
+      ebSubjects.filter(e => !e.isOther).forEach(e => addEntry(e.name, { group: e.group, eb: e }));
+      presetSubjects.forEach(s => {
+        if (!mergedMap.has(normSubjectKey(s))) addEntry(s, { group: 'Curriculum' });
+      });
+
+      const allItems = Array.from(mergedMap.values());
+      const activeCoursesSet = new Set(getSavedCourses().map(normSubjectKey));
+      const allYears = Array.from(new Set(pyqSubjects.flatMap(p => (p.years || []).map(y => y.name)))).sort().reverse();
+
+      if (statusEl) {
+        statusEl.innerHTML = allItems.length
+          ? `Showing <strong>${allItems.length}</strong> subjects${allYears.length ? ` • PYQ Years Detected: <strong>${allYears.join(', ')}</strong>` : ''} • Updates automatically with SOLMATES database`
+          : `No live subjects uploaded yet for ${prog === 'healthcare' ? 'MBA in Healthcare' : 'General MBA'} Sem ${sem}. Use the quick links above or enter custom courses in Planner Setup.`;
+      }
+
+      if (!allItems.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1; padding:18px;">
+          <i class="fas fa-folder-open"></i>
+          <p>Admin has not uploaded PYQs/E-Books for ${prog === 'healthcare' ? 'MBA in Healthcare' : 'General MBA'} Semester ${sem} yet. Live items will appear here automatically once uploaded!</p>
+        </div>`;
         return;
       }
 
-      // 2. Get available hours
-      const hours = parseInt(document.getElementById('availableHours')?.value || 4, 10);
+      const parentEbLabel = prog === 'healthcare' ? 'Healthcare E-Books' : 'E-Books';
 
-      showMobileNotification('Generating smart schedule...');
+      grid.innerHTML = allItems.map(item => {
+        const pyqUrl = item.pyq
+          ? `/database/view?category=${pyqCat}&semester=${sem}&folderId=${encodeURIComponent(item.pyq.id)}&name=${encodeURIComponent(item.pyq.name)}`
+          : `/database/view?category=${pyqCat}&semester=${sem}`;
 
-      // 3. Local Algorithm: Distribute hours across courses for the week
-      const schedule = [];
+        const ebUrl = item.eb
+          ? `/database/folder-content.html?category=${ebCat}&semester=${sem}&folderId=${encodeURIComponent(item.eb.id)}&name=${encodeURIComponent(item.eb.name)}&parentName=${encodeURIComponent(parentEbLabel)}`
+          : `/database/elearning-subjects.html?category=${ebCat}&semester=${sem}`;
+
+        const yearsHtml = (item.pyq && item.pyq.years && item.pyq.years.length)
+          ? item.pyq.years.map(y => `
+              <a href="/database/view?category=${pyqCat}&semester=${sem}&folderId=${encodeURIComponent(y.id)}&name=${encodeURIComponent(y.name)}" target="_blank" rel="noopener" class="year-chip">
+                <i class="fas fa-file-pdf"></i> ${escapeHtml(y.name)} PYQ
+              </a>`).join('')
+          : `<span style="font-size:11px; color:var(--text-lighter);">${item.pyq ? 'Open PYQ Folder' : 'Check PYQs Section'}</span>`;
+
+        const alreadyTracked = activeCoursesSet.has(normSubjectKey(item.name));
+
+        return `
+          <div class="lib-subject-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+              <div style="font-size:13.5px; font-weight:700; color:var(--brand-primary); line-height:1.3;">${escapeHtml(item.name)}</div>
+              <span class="datesheet-badge" style="font-size:10px; flex-shrink:0;">${escapeHtml(truncateText(item.group, 14))}</span>
+            </div>
+            <div class="year-chip-row">${yearsHtml}</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:auto; padding-top:4px;">
+              <a href="${pyqUrl}" target="_blank" rel="noopener" class="mini-link-btn"><i class="fas fa-file-alt"></i> PYQs</a>
+              <a href="${ebUrl}" target="_blank" rel="noopener" class="mini-link-btn"><i class="fas fa-book"></i> E-Book</a>
+              <button type="button" class="mini-link-btn" onclick="quickTrackSubjectFromLibrary('${encodeURIComponent(item.name)}')" ${alreadyTracked ? 'disabled style="opacity:0.6; cursor:default;"' : ''}>
+                <i class="fas ${alreadyTracked ? 'fa-check' : 'fa-plus'}"></i> ${alreadyTracked ? 'In Plan' : 'Track'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.quickTrackSubjectFromLibrary = function (encodedName) {
+      const name = decodeURIComponent(encodedName);
+      const current = getSavedCourses();
+      if (!current.some(c => normSubjectKey(c) === normSubjectKey(name))) {
+        current.push(name);
+      }
+      const plan = JSON.parse(localStorage.getItem('semesterPlan') || '{}');
+      plan.name = document.getElementById('semesterName').value.trim() || `${selectedProgram === 'healthcare' ? 'MBA Healthcare' : 'General MBA'} Sem ${selectedSemester}`;
+      plan.startDate = document.getElementById('startDate').value || localYMD(new Date());
+      plan.endDate = document.getElementById('endDate').value || addDaysYMD(90);
+      plan.courses = current;
+      plan.availableHours = parseInt(document.getElementById('availableHours').value || '4', 10);
+      localStorage.setItem('semesterPlan', JSON.stringify(plan));
+
+      hydrateSemesterForm();
+      syncSubjectSelectors();
+      updateProgressChart();
+      renderLibrarySubjects(`${document.getElementById('libProgramSwitch').value}_${document.getElementById('libSemSwitch').value}`);
+      showMobileNotification(`Added "${name}" to your Study Plan!`);
+    };
+
+    function getProgramSubjectsForSem(prog, sem, spec) {
+      const progObj = PROGRAM_DATA[prog];
+      if (!progObj || !progObj.semesters[sem]) return [];
+      const semObj = progObj.semesters[sem];
+      let list = [...(semObj.core || [])];
+      if (prog === 'general' && (sem === 3 || sem === 4)) {
+        if (spec === 'all') {
+          ['finance', 'marketing', 'hr', 'ops', 'strategy'].forEach(k => {
+            if (semObj[k]) list = list.concat(semObj[k]);
+          });
+        } else if (spec !== 'core' && semObj[spec]) {
+          list = list.concat(semObj[spec]);
+        }
+      }
+      return Array.from(new Set(list));
+    }
+
+    async function applyProgramSelection(shouldSyncFirst) {
+      if (selectedProgram === 'custom') {
+        showMobileNotification('Enter your custom target name and courses below.');
+        return;
+      }
+
+      if (shouldSyncFirst) {
+        await syncLibraryFromSOL(false);
+      }
+
+      const spec = document.getElementById('mbaSpecSelect')?.value || 'core';
+      const progObj = PROGRAM_DATA[selectedProgram];
+      const semObj = progObj.semesters[selectedSemester];
+      const cacheKey = `${selectedProgram}_${selectedSemester}`;
+      const live = syncedLibraryCache[cacheKey];
+
+      let subjects = getProgramSubjectsForSem(selectedProgram, selectedSemester, spec);
+      // Use live DB subjects cleanly for Healthcare (all sems) or General MBA when "All Subjects" selected
+      if ((selectedProgram === 'healthcare' || spec === 'all' || !subjects.length) && live && (live.pyqSubjects.length || live.ebSubjects.length)) {
+        const livePrimary = [...live.pyqSubjects.filter(p => !p.isOther), ...live.ebSubjects.filter(e => !e.isOther)];
+        livePrimary.forEach(item => {
+          if (!subjects.some(s => normSubjectKey(s) === normSubjectKey(item.name))) {
+            subjects.push(item.name);
+          }
+        });
+      }
+
+      if (!subjects.length) {
+        showMobileNotification(`No default subjects found for ${progObj.label} Sem ${selectedSemester} yet — type your subjects manually below.`);
+        document.getElementById('semesterName').value = semObj.label;
+        return;
+      }
+
+      const specLabel = (selectedProgram === 'general' && (selectedSemester === 3 || selectedSemester === 4) && spec !== 'core')
+        ? ` (${spec.toUpperCase()})`
+        : '';
+
+      document.getElementById('semesterName').value = semObj.label + specLabel;
+      document.getElementById('courses').value = subjects.join(', ');
+
+      const semesterData = {
+        program: selectedProgram,
+        semester: selectedSemester,
+        name: document.getElementById('semesterName').value,
+        startDate: document.getElementById('startDate').value || localYMD(new Date()),
+        endDate: document.getElementById('endDate').value || addDaysYMD(90),
+        courses: subjects,
+        availableHours: parseInt(document.getElementById('availableHours').value || '4', 10)
+      };
+      localStorage.setItem('semesterPlan', JSON.stringify(semesterData));
+
+      let addedCount = 0;
+      subjects.forEach(subj => {
+        const hasAny = syllabusTopics.some(t => normSubjectKey(t.subject) === normSubjectKey(subj));
+        if (!hasAny) {
+          syllabusTopics.push(
+            { id: Date.now() + Math.floor(Math.random() * 100000) + addedCount++, subject: subj, title: 'Unit 1 & Core Concepts', done: false, important: true },
+            { id: Date.now() + Math.floor(Math.random() * 100000) + addedCount++, subject: subj, title: 'Past Year PYQs & Case Studies', done: false, important: true }
+          );
+        }
+      });
+      if (addedCount > 0) {
+        localStorage.setItem('plannerTopics', JSON.stringify(syllabusTopics));
+      }
+
+      syncSubjectSelectors();
+      renderTopics();
+      renderLibrarySubjects(cacheKey);
+      updateProgressChart();
+      updateStats();
+      showMobileNotification(`Loaded ${subjects.length} subjects for ${semObj.label}!`);
+    }
+
+    function hydrateSemesterForm() {
+      const plan = JSON.parse(localStorage.getItem('semesterPlan') || 'null');
+      if (!plan) return;
+      if (plan.program) selectedProgram = plan.program;
+      if (plan.semester) selectedSemester = parseInt(plan.semester, 10) || selectedSemester;
+      if (plan.name) document.getElementById('semesterName').value = plan.name;
+      if (plan.startDate) document.getElementById('startDate').value = plan.startDate;
+      if (plan.endDate) document.getElementById('endDate').value = plan.endDate;
+      if (Array.isArray(plan.courses) && plan.courses.length) {
+        document.getElementById('courses').value = plan.courses.join(', ');
+      }
+      if (plan.availableHours) {
+        document.getElementById('availableHours').value = plan.availableHours;
+      }
+    }
+
+    function getSavedCourses() {
+      const plan = JSON.parse(localStorage.getItem('semesterPlan') || 'null');
+      if (plan && Array.isArray(plan.courses)) {
+        return plan.courses.map(c => c.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
+    function syncSubjectSelectors() {
+      const courses = getSavedCourses();
+      const focusSelect = document.getElementById('focusSubjectSelect');
+      const topicSubjectSelect = document.getElementById('topicSubjectSelect');
+      const topicFilterSelect = document.getElementById('topicSubjectFilter');
+      const dsDatalist = document.getElementById('dsSubjectSuggestions');
+
+      const allTopicSubjects = Array.from(new Set([...courses, ...syllabusTopics.map(t => t.subject)])).filter(Boolean);
+
+      if (dsDatalist) {
+        dsDatalist.innerHTML = allTopicSubjects.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
+      }
+
+      if (focusSelect) {
+        const prev = focusSelect.value;
+        const list = allTopicSubjects.length ? allTopicSubjects : ['General Study'];
+        focusSelect.innerHTML = list.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        if (list.includes(prev)) focusSelect.value = prev;
+      }
+
+      if (topicSubjectSelect) {
+        const prev = topicSubjectSelect.value;
+        const list = allTopicSubjects.length ? allTopicSubjects : ['General'];
+        topicSubjectSelect.innerHTML = list.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        if (list.includes(prev)) topicSubjectSelect.value = prev;
+      }
+
+      if (topicFilterSelect) {
+        const prev = topicFilterSelect.value;
+        topicFilterSelect.innerHTML = '<option value="ALL">All Subjects</option>' +
+          allTopicSubjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        if (prev === 'ALL' || allTopicSubjects.includes(prev)) topicFilterSelect.value = prev;
+      }
+
+      updateFocusDisplay();
+    }
+
+    // ========== SMART WEEKLY SCHEDULE ==========
+    function generateSmartSchedule() {
+      const courses = getSavedCourses().length
+        ? getSavedCourses()
+        : goals.map(g => g.title).filter(Boolean);
+
+      if (!courses.length) {
+        showMobileNotification('Please save a Semester Plan or load a preset first.');
+        return;
+      }
+
+      const hours = Math.max(1, Math.min(16, parseInt(document.getElementById('availableHours')?.value || '4', 10)));
       const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const schedule = [];
+
+      // Prioritize courses that have incomplete important topics
+      const courseWeight = courses.map(c => {
+        const impPending = syllabusTopics.filter(t => t.subject === c && t.important && !t.done).length;
+        return { name: c, weight: impPending };
+      }).sort((a, b) => b.weight - a.weight).map(x => x.name);
 
       for (let i = 0; i < 7; i++) {
         const dayTasks = [];
-        let hoursRemaining = hours;
-
-        // On weekends, maybe study a bit less or more depending on user preference, we'll keep it consistent for logic
-        const isWeekend = (i === 5 || i === 6);
-        const effectiveHours = isWeekend ? Math.max(2, hours - 1) : hours;
-
-        // Rotate primary focus course daily
-        const primaryCourse = courses[i % courses.length];
-        const secondaryCourse = courses[(i + 1) % courses.length];
+        const effectiveHours = (i === 5 || i === 6) ? Math.max(2, hours - 1) : hours;
+        const primaryCourse = courseWeight[i % courseWeight.length];
+        const secondaryCourse = courseWeight[(i + 1) % courseWeight.length];
 
         if (effectiveHours > 0) {
-          // Assign 60% of time to primary, 40% to secondary
           const primaryHours = Math.ceil(effectiveHours * 0.6);
           const secondaryHours = effectiveHours - primaryHours;
-
           dayTasks.push({ topic: primaryCourse, duration: primaryHours });
           if (secondaryHours > 0 && primaryCourse !== secondaryCourse) {
             dayTasks.push({ topic: secondaryCourse, duration: secondaryHours });
           }
         }
-
         schedule.push({ day: daysOfWeek[i], tasks: dayTasks });
       }
 
-      // 4. Render the schedule
       const section = document.getElementById('aiScheduleSection');
       const content = document.getElementById('aiScheduleContent');
-      const headerTitle = section.querySelector('.section-header h2');
-
-      if (headerTitle) headerTitle.textContent = "Smart Weekly Schedule";
-
-      if (section && content) {
-        let html = '<div class="assignment-list">';
-        schedule.forEach((dayInfo) => {
-          html += '<div class="assignment-item" style="border-bottom:1px solid #eee;">';
-          html += '<strong style="color:#0f2b46; width: 90px; flex-shrink: 0;">' + dayInfo.day + '</strong>';
-
-          html += '<div style="flex: 1; display: flex; flex-wrap: wrap; gap: 5px;">';
-          if (dayInfo.tasks.length === 0) {
-            html += '<span style="color:#888; font-size:12px;">Rest Day</span>';
-          } else {
-            html += dayInfo.tasks.map(t =>
-              `<span style="background:#f0f4f8; padding:3px 8px; border-radius:4px; font-size:12px; color:var(--text-main); border:1px solid #e1e8ed;">
-               ${t.topic} <strong style="color:#0071e3">(${t.duration}h)</strong>
-             </span>`
-            ).join('');
-          }
-          html += '</div></div>';
-        });
-        html += '</div>';
-
-        content.innerHTML = html;
-        section.style.display = 'block';
-      }
+      let html = '<div class="assignment-list" style="max-height:none;">';
+      schedule.forEach(dayInfo => {
+        html += `<div class="assignment-item" style="border-bottom:1px solid var(--border-color);">
+          <strong style="color:var(--brand-primary); width: 100px; flex-shrink: 0;">${escapeHtml(dayInfo.day)}</strong>
+          <div style="flex: 1; display: flex; flex-wrap: wrap; gap: 6px;">
+            ${dayInfo.tasks.map(t => `<span style="background:#f0f4f8; padding:4px 10px; border-radius:6px; font-size:12.5px; border:1px solid #d7e2ee;">${escapeHtml(t.topic)} <strong style="color:#0071e3;">(${t.duration}h)</strong></span>`).join('')}
+          </div>
+        </div>`;
+      });
+      html += '</div>';
+      content.innerHTML = html;
+      section.style.display = 'block';
+      section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showMobileNotification('Weekly Smart Timetable generated!');
     }
 
-    // ========== SEMESTER PLANNER ==========
-    
-      window.deleteSemesterPlan = function() {
-        if (confirm('Are you sure you want to delete your Semester Plan?')) {
-          localStorage.removeItem('semesterPlan');
-          document.getElementById('semesterForm').reset();
-          updateProgressChart();
-          showMobileNotification('Semester Plan deleted!');
-        }
-      };
-      
-      function saveSemesterPlan(e) {
+    // ========== SEMESTER PLANNER SAVE / DELETE ==========
+    window.deleteSemesterPlan = function () {
+      if (confirm('Are you sure you want to reset your saved Semester Plan?')) {
+        localStorage.removeItem('semesterPlan');
+        document.getElementById('semesterForm').reset();
+        document.getElementById('startDate').value = localYMD(new Date());
+        document.getElementById('endDate').value = addDaysYMD(90);
+        document.getElementById('availableHours').value = 4;
+        document.getElementById('aiScheduleSection').style.display = 'none';
+        syncSubjectSelectors();
+        updateProgressChart();
+        updateStats();
+        showMobileNotification('Semester Plan reset!');
+      }
+    };
+
+    function saveSemesterPlan(e) {
       e.preventDefault();
+      const rawCourses = document.getElementById('courses').value
+        .split(',')
+        .map(c => c.trim())
+        .filter(Boolean);
+
+      if (!rawCourses.length) {
+        showMobileNotification('Please enter at least one course.');
+        return;
+      }
 
       const semesterData = {
-        name: document.getElementById('semesterName').value,
+        program: selectedProgram,
+        semester: selectedSemester,
+        name: document.getElementById('semesterName').value.trim(),
         startDate: document.getElementById('startDate').value,
         endDate: document.getElementById('endDate').value,
-        courses: document.getElementById('courses').value.split(',').map(c => c.trim())
+        courses: rawCourses,
+        availableHours: Math.max(1, Math.min(16, parseInt(document.getElementById('availableHours').value || '4', 10)))
       };
 
       localStorage.setItem('semesterPlan', JSON.stringify(semesterData));
-
-      // Mobile-friendly notification
-      showMobileNotification('Semester plan saved successfully!');
-
-      // Reset form
-      document.getElementById('semesterForm').reset();
-
-      // Set default dates again
-      const today = new Date().toISOString().split('T')[0];
-      const threeMonthsLater = new Date();
-      threeMonthsLater.setMonth(threeMonthsLater.getMonth() + 3);
-
-      document.getElementById('startDate').value = today;
-      document.getElementById('endDate').value = threeMonthsLater.toISOString().split('T')[0];
-
-      // Update progress chart
+      syncSubjectSelectors();
       updateProgressChart();
+      updateStats();
+      if (selectedProgram !== 'custom') {
+        renderLibrarySubjects(`${selectedProgram}_${selectedSemester}`);
+      }
+      showMobileNotification('Semester plan saved!');
     }
 
-    // ========== ASSIGNMENT TRACKER ==========
+    // ========== FOCUS STUDY TIMER (MY PLAN) ==========
+    function setFocusDuration(minutes, btn) {
+      if (focusRunning) {
+        pauseFocusTimer();
+      }
+      focusPresetMinutes = minutes;
+      focusSecondsRemaining = minutes * 60;
+      document.querySelectorAll('#focusPresetPills .mode-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('focusActiveLabel').textContent = `Ready (${minutes}m session)`;
+      updateFocusDisplay();
+    }
+
+    function toggleFocusTimer() {
+      if (focusRunning) {
+        pauseFocusTimer();
+      } else {
+        startFocusTimer();
+      }
+    }
+
+    function startFocusTimer() {
+      if (focusSecondsRemaining <= 0) {
+        focusSecondsRemaining = focusPresetMinutes * 60;
+      }
+      focusRunning = true;
+      const btn = document.getElementById('focusStartPauseBtn');
+      btn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+      const subj = document.getElementById('focusSubjectSelect')?.value || 'Study Session';
+      document.getElementById('focusActiveLabel').textContent = `Focusing: ${subj}`;
+
+      clearInterval(focusInterval);
+      focusInterval = setInterval(() => {
+        focusSecondsRemaining--;
+        updateFocusDisplay();
+        if (focusSecondsRemaining <= 0) {
+          clearInterval(focusInterval);
+          focusRunning = false;
+          btn.innerHTML = '<i class="fas fa-play"></i> Start Session';
+          playGentleChime();
+          recordFocusSession(focusPresetMinutes, subj);
+          focusSecondsRemaining = focusPresetMinutes * 60;
+          document.getElementById('focusActiveLabel').textContent = 'Session Completed! Great job!';
+          updateFocusDisplay();
+        }
+      }, 1000);
+    }
+
+    function pauseFocusTimer() {
+      clearInterval(focusInterval);
+      focusRunning = false;
+      document.getElementById('focusStartPauseBtn').innerHTML = '<i class="fas fa-play"></i> Resume';
+      document.getElementById('focusActiveLabel').textContent = 'Paused';
+    }
+
+    function resetFocusTimer() {
+      clearInterval(focusInterval);
+      focusRunning = false;
+      focusSecondsRemaining = focusPresetMinutes * 60;
+      document.getElementById('focusStartPauseBtn').innerHTML = '<i class="fas fa-play"></i> Start Session';
+      document.getElementById('focusActiveLabel').textContent = 'Ready to Focus';
+      updateFocusDisplay();
+    }
+
+    function completeAndLogFocus() {
+      const elapsedSeconds = (focusPresetMinutes * 60) - focusSecondsRemaining;
+      const loggedMins = elapsedSeconds >= 60 ? Math.round(elapsedSeconds / 60) : focusPresetMinutes;
+      const subj = document.getElementById('focusSubjectSelect')?.value || 'General Study';
+      recordFocusSession(loggedMins, subj);
+      resetFocusTimer();
+    }
+
+    function recordFocusSession(minutes, subject) {
+      const today = localYMD(new Date());
+      focusLogs.unshift({
+        id: Date.now(),
+        date: today,
+        minutes: minutes,
+        subject: subject,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      if (focusLogs.length > 100) focusLogs = focusLogs.slice(0, 100);
+      localStorage.setItem('focusLogs', JSON.stringify(focusLogs));
+      renderFocusLogs();
+      updateFocusDisplay();
+      updateStats();
+      showMobileNotification(`Logged ${minutes}m study session for ${subject}!`);
+    }
+
+    function calculateStudyStreak() {
+      const dates = Array.from(new Set(focusLogs.map(l => l.date))).sort().reverse();
+      if (!dates.length) return 0;
+      const today = localYMD(new Date());
+      const yesterday = addDaysYMD(-1);
+      if (dates[0] !== today && dates[0] !== yesterday) return 0;
+      let streak = 0;
+      let cursor = dates[0];
+      const set = new Set(dates);
+      while (set.has(cursor)) {
+        streak++;
+        const dt = parseLocalDate(cursor);
+        dt.setDate(dt.getDate() - 1);
+        cursor = localYMD(dt);
+      }
+      return streak;
+    }
+
+    function updateFocusDisplay() {
+      const mins = Math.floor(Math.max(0, focusSecondsRemaining) / 60);
+      const secs = Math.max(0, focusSecondsRemaining) % 60;
+      document.getElementById('focusClock').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      const today = localYMD(new Date());
+      const todayLogs = focusLogs.filter(l => l.date === today);
+      const todayMins = todayLogs.reduce((sum, l) => sum + (l.minutes || 0), 0);
+      const targetHours = parseInt(document.getElementById('availableHours')?.value || '4', 10);
+      const targetMins = Math.max(30, targetHours * 60);
+      const pct = Math.min(100, Math.round((todayMins / targetMins) * 100));
+      const streak = calculateStudyStreak();
+
+      document.getElementById('focusTodayDisplay').textContent = `${todayMins} min`;
+      document.getElementById('focusDailyGoalDisplay').textContent = `${targetHours} hrs (${targetMins}m)`;
+      document.getElementById('focusSessionCount').textContent = todayLogs.length;
+      document.getElementById('focusTargetFill').style.width = `${pct}%`;
+      document.getElementById('streakBadge').textContent = `🔥 ${streak}d Streak`;
+    }
+
+    function renderFocusLogs() {
+      const list = document.getElementById('studyLogList');
+      if (!list) return;
+      if (!focusLogs.length) {
+        list.innerHTML = '<div style="font-size:12px; color:var(--text-lighter); text-align:center; padding:6px;">No focus sessions logged yet. Start a timer!</div>';
+        return;
+      }
+      list.innerHTML = focusLogs.slice(0, 6).map(log => `
+        <div class="study-log-item">
+          <span><strong>${escapeHtml(log.subject)}</strong> • <span style="opacity:0.75;">${escapeHtml(log.date)} ${escapeHtml(log.time || '')}</span></span>
+          <span class="datesheet-badge">${log.minutes}m</span>
+        </div>
+      `).join('');
+    }
+
+    function playGentleChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+      } catch (e) {}
+    }
+
+    // ========== SYLLABUS & IMPORTANT TOPICS TRACKER ==========
+    function addSyllabusTopic() {
+      const subject = document.getElementById('topicSubjectSelect').value || 'General';
+      const titleInput = document.getElementById('topicTitleInput');
+      const title = titleInput.value.trim();
+      const important = document.getElementById('topicImportantCheck').checked;
+
+      if (!title) {
+        showMobileNotification('Please enter a topic or unit name.');
+        return;
+      }
+
+      syllabusTopics.unshift({
+        id: Date.now(),
+        subject: subject,
+        title: title,
+        done: false,
+        important: important
+      });
+      localStorage.setItem('plannerTopics', JSON.stringify(syllabusTopics));
+      titleInput.value = '';
+      document.getElementById('topicImportantCheck').checked = false;
+      syncSubjectSelectors();
+      renderTopics();
+      updateProgressChart();
+      updateStats();
+      showMobileNotification('Topic added to Mastery Tracker!');
+    }
+
+    function seedUnitsForCourses() {
+      const courses = getSavedCourses();
+      if (!courses.length) {
+        showMobileNotification('Save a Semester Plan or load an MBA preset first!');
+        return;
+      }
+      let added = 0;
+      courses.forEach(subj => {
+        for (let u = 1; u <= 4; u++) {
+          const unitTitle = `Unit ${u}`;
+          const exists = syllabusTopics.some(t => t.subject.toLowerCase() === subj.toLowerCase() && t.title.toLowerCase().startsWith(unitTitle.toLowerCase()));
+          if (!exists) {
+            syllabusTopics.push({
+              id: Date.now() + Math.floor(Math.random() * 100000) + added++,
+              subject: subj,
+              title: `${unitTitle} — Core Concepts & PYQs`,
+              done: false,
+              important: u <= 2
+            });
+          }
+        }
+      });
+      localStorage.setItem('plannerTopics', JSON.stringify(syllabusTopics));
+      syncSubjectSelectors();
+      renderTopics();
+      updateProgressChart();
+      updateStats();
+      showMobileNotification(added ? `Added ${added} starter units across your courses!` : 'Starter units already exist for all courses.');
+    }
+
+    function setTopicFilter(filter, btn) {
+      topicFilter = filter;
+      document.querySelectorAll('#topicFilterPills .mode-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderTopics();
+    }
+
+    function toggleTopicDone(id) {
+      const item = syllabusTopics.find(t => t.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      localStorage.setItem('plannerTopics', JSON.stringify(syllabusTopics));
+      renderTopics();
+      updateProgressChart();
+      updateStats();
+    }
+
+    function toggleTopicImportant(id) {
+      const item = syllabusTopics.find(t => t.id === id);
+      if (!item) return;
+      item.important = !item.important;
+      localStorage.setItem('plannerTopics', JSON.stringify(syllabusTopics));
+      renderTopics();
+    }
+
+    function deleteTopic(id) {
+      syllabusTopics = syllabusTopics.filter(t => t.id !== id);
+      localStorage.setItem('plannerTopics', JSON.stringify(syllabusTopics));
+      renderTopics();
+      updateProgressChart();
+      updateStats();
+    }
+
+    function renderTopics() {
+      const list = document.getElementById('topicList');
+      const subjectFilter = document.getElementById('topicSubjectFilter')?.value || 'ALL';
+      const total = syllabusTopics.length;
+      const doneCount = syllabusTopics.filter(t => t.done).length;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+      document.getElementById('masteryBadge').textContent = `${doneCount}/${total} Mastered (${pct}%)`;
+
+      const filtered = syllabusTopics.filter(t => {
+        if (subjectFilter !== 'ALL' && t.subject !== subjectFilter) return false;
+        if (topicFilter === 'important') return t.important;
+        if (topicFilter === 'pending') return !t.done;
+        if (topicFilter === 'done') return t.done;
+        return true;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty-state" style="padding:20px;">
+          <i class="fas fa-book-open"></i>
+          <p>${total === 0 ? 'No syllabus topics yet. Load a DU SOL MBA Preset or add topics above!' : 'No topics match the selected filter.'}</p>
+        </div>`;
+        return;
+      }
+
+      const cacheKey = `${document.getElementById('libProgramSwitch')?.value || (selectedProgram === 'healthcare' ? 'healthcare' : 'general')}_${document.getElementById('libSemSwitch')?.value || selectedSemester}`;
+      const lib = syncedLibraryCache[cacheKey];
+      const prefix = getCategoryPrefix((lib && lib.prog) || (selectedProgram === 'healthcare' ? 'healthcare' : 'general'));
+      const semNum = (lib && lib.sem) || selectedSemester;
+      const parentEbLabel = prefix ? 'Healthcare E-Books' : 'E-Books';
+
+      list.innerHTML = filtered.map(t => {
+        const q = encodeURIComponent(`${t.subject} ${t.title}`);
+        const pyqMatch = lib ? findBestLibraryMatch(t.subject, lib.pyqSubjects) : null;
+        const ebMatch = lib ? findBestLibraryMatch(t.subject, lib.ebSubjects.filter(e => !e.isOther)) : null;
+
+        const pyqHref = pyqMatch
+          ? `/database/view?category=${prefix}pyqs&semester=${semNum}&folderId=${encodeURIComponent(pyqMatch.id)}&name=${encodeURIComponent(pyqMatch.name)}`
+          : `/database/view?category=${prefix}pyqs&semester=${semNum}`;
+        const ebHref = ebMatch
+          ? `/database/folder-content.html?category=${prefix}elearning&semester=${semNum}&folderId=${encodeURIComponent(ebMatch.id)}&name=${encodeURIComponent(ebMatch.name)}&parentName=${encodeURIComponent(parentEbLabel)}`
+          : `/database/elearning-subjects.html?category=${prefix}elearning&semester=${semNum}`;
+
+        return `
+          <div class="topic-item ${t.done ? 'done' : ''} ${t.important ? 'important' : ''}">
+            <div class="topic-left">
+              <div class="goal-checkbox ${t.done ? 'checked' : ''}" onclick="toggleTopicDone(${t.id})" title="Mark mastered">
+                <i class="fas fa-check"></i>
+              </div>
+              <div style="min-width:0;">
+                <div style="font-size:13.5px; font-weight:600; ${t.done ? 'text-decoration:line-through; opacity:0.7;' : ''}">${escapeHtml(t.title)}</div>
+                <div style="font-size:11.5px; color:var(--text-lighter);">${escapeHtml(t.subject)}</div>
+              </div>
+            </div>
+            <div class="topic-actions">
+              <button type="button" class="mini-link-btn imp-toggle ${t.important ? 'active' : ''}" onclick="toggleTopicImportant(${t.id})" title="Toggle Important Priority">
+                <i class="fas fa-fire"></i> ${t.important ? 'Important' : 'Mark Imp'}
+              </button>
+              <a href="${pyqHref}" target="_blank" rel="noopener" class="mini-link-btn" title="Open SOLMATES PYQs for ${escapeHtml(t.subject)}"><i class="fas fa-file-alt"></i> PYQs</a>
+              <a href="${ebHref}" target="_blank" rel="noopener" class="mini-link-btn" title="Open SOLMATES E-Book for ${escapeHtml(t.subject)}"><i class="fas fa-book"></i> E-Book</a>
+              <a href="/tools/ai-study-companion?topic=${q}" class="mini-link-btn" title="AI Notes & Easy Explanation"><i class="fas fa-brain"></i> Notes</a>
+              <a href="/tools/mcq-generator?topic=${q}" class="mini-link-btn" title="MCQ Practice"><i class="fas fa-check-double"></i> MCQ</a>
+              <button type="button" class="action-btn action-delete" onclick="deleteTopic(${t.id})" title="Delete topic" style="min-width:28px; min-height:28px; padding:4px 8px;">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ========== EXAM COUNTDOWN & MANUAL INTERNAL/EXTERNAL DATESHEET ==========
+    function addExamDateSheetEntry() {
+      const subject = document.getElementById('dsSubjectInput').value.trim();
+      const type = document.getElementById('dsTypeInput').value === 'internal' ? 'internal' : 'external';
+      const date = document.getElementById('dsDateInput').value;
+      const time = document.getElementById('dsTimeInput').value.trim();
+      if (!subject || !date) {
+        showMobileNotification('Please enter exam subject and date.');
+        return;
+      }
+      examDateSheet.push({ id: Date.now(), subject, type, date, time });
+      examDateSheet.sort((a, b) => a.date.localeCompare(b.date));
+      localStorage.setItem('examDateSheet', JSON.stringify(examDateSheet));
+      document.getElementById('dsSubjectInput').value = '';
+      document.getElementById('dsTimeInput').value = '';
+      renderDateSheet();
+      startCountdown();
+      generateCalendar();
+      showMobileNotification(`Added ${subject} (${type.toUpperCase()}) to Datesheet!`);
+    }
+
+    window.setDatesheetFilter = function (filter, btn) {
+      datesheetFilter = filter;
+      document.querySelectorAll('#dsFilterTabs .mode-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderDateSheet();
+    };
+
+    window.setCountdownFilter = function (filter, btn) {
+      countdownFilter = filter;
+      document.querySelectorAll('#countdownFilterPills .mode-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      startCountdown();
+    };
+
+    window.clearDatesheetAll = function () {
+      if (!examDateSheet.length) return;
+      if (confirm('Clear all entries in your Exam Datesheet?')) {
+        examDateSheet = [];
+        localStorage.setItem('examDateSheet', JSON.stringify(examDateSheet));
+        renderDateSheet();
+        startCountdown();
+        generateCalendar();
+        showMobileNotification('Datesheet cleared.');
+      }
+    };
+
+    function deleteExamDateSheetEntry(id) {
+      examDateSheet = examDateSheet.filter(item => item.id !== id);
+      localStorage.setItem('examDateSheet', JSON.stringify(examDateSheet));
+      renderDateSheet();
+      startCountdown();
+      generateCalendar();
+    }
+
+    function renderDateSheet() {
+      const list = document.getElementById('dateSheetList');
+      if (!list) return;
+
+      const filtered = examDateSheet.filter(item => {
+        if (datesheetFilter === 'all') return true;
+        return (item.type || 'external') === datesheetFilter;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div style="font-size:12px; color:var(--text-lighter); padding:8px 0;">${examDateSheet.length ? 'No papers match this filter.' : 'No exam papers added yet. Add Internal/External rows manually or use Paste / Upload CSV above!'}</div>`;
+        return;
+      }
+      const todayYMD = localYMD(new Date());
+      list.innerHTML = filtered.map(item => {
+        const diffDays = Math.ceil((parseLocalDate(item.date).getTime() - parseLocalDate(todayYMD).getTime()) / (1000 * 60 * 60 * 24));
+        let badgeClass = 'datesheet-badge';
+        let badgeText = `${diffDays}d left`;
+        if (diffDays < 0) {
+          badgeClass += ' done';
+          badgeText = 'Done';
+        } else if (diffDays === 0) {
+          badgeClass += ' urgent';
+          badgeText = 'TODAY!';
+        } else if (diffDays <= 5) {
+          badgeClass += ' urgent';
+        }
+        const exType = item.type === 'internal' ? 'internal' : 'external';
+        return `
+          <div class="datesheet-item">
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="ds-type-badge ${exType}">${exType === 'internal' ? 'Internal' : 'External'}</span>
+                <span style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(item.subject)}</span>
+              </div>
+              <div style="font-size:11.5px; color:var(--text-lighter); margin-top:2px;">
+                ${formatDateShort(item.date)}${item.time ? ' • ' + escapeHtml(item.time) : ''}
+              </div>
+            </div>
+            <span class="${badgeClass}">${badgeText}</span>
+            <button type="button" class="action-btn action-delete" onclick="deleteExamDateSheetEntry(${item.id})" style="min-width:26px; min-height:26px; padding:4px 7px;" title="Remove">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ========== BULK PASTE & CSV/TXT/JSON DATESHEET UPLOAD ==========
+    const MONTH_MAP = { jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9, september: 9, oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12 };
+
+    function extractDateFromText(line) {
+      let m = line.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/);
+      if (m) return { ymd: `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`, raw: m[0] };
+
+      m = line.match(/\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2})\b/);
+      if (m) return { ymd: `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`, raw: m[0] };
+
+      m = line.match(/\b(\d{1,2})\s+([A-Za-z]+),?\s+(20\d{2})\b/);
+      if (m && MONTH_MAP[m[2].toLowerCase()]) {
+        return { ymd: `${m[3]}-${String(MONTH_MAP[m[2].toLowerCase()]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`, raw: m[0] };
+      }
+      return null;
+    }
+
+    function parseDatesheetText(rawText, defaultType) {
+      const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const rows = [];
+      lines.forEach((line, idx) => {
+        if (idx === 0 && /^(subject|paper|course)\s*[,|\t]/i.test(line)) return; // skip CSV header
+        const dateFound = extractDateFromText(line);
+        if (!dateFound) return;
+
+        let type = defaultType === 'internal' ? 'internal' : 'external';
+        if (/\b(internal|ia|assignment|viva|sessional|quiz)\b/i.test(line)) type = 'internal';
+        else if (/\b(external|theory|end\s*term|final\s*exam|sem\s*exam)\b/i.test(line)) type = 'external';
+
+        let time = '';
+        const tm = line.match(/\b(\d{1,2}:\d{2}\s*(?:AM|PM)?(?:\s*[-–to]+\s*\d{1,2}:\d{2}\s*(?:AM|PM)?)?)\b/i);
+        if (tm) time = tm[1].trim();
+
+        let subj = line
+          .replace(dateFound.raw, ' ')
+          .replace(tm ? tm[0] : '', ' ')
+          .replace(/\b(internal\s*ia|internal\s*exam|external\s*exam|internal|external|theory|ia)\b/gi, ' ')
+          .replace(/[,|\t()[\]-]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (!subj) subj = `Paper ${rows.length + 1}`;
+        rows.push({
+          id: Date.now() + idx + Math.floor(Math.random() * 1000),
+          subject: subj,
+          type,
+          date: dateFound.ymd,
+          time
+        });
+      });
+      return rows;
+    }
+
+    window.openBulkDatesheetModal = function () {
+      parsedBulkDsRows = [];
+      document.getElementById('bulkDsPreviewArea').innerHTML = '';
+      document.getElementById('bulkDatesheetModal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    };
+
+    window.closeBulkDatesheetModal = function () {
+      document.getElementById('bulkDatesheetModal').style.display = 'none';
+      document.body.style.overflow = 'auto';
+    };
+
+    window.previewBulkDatesheet = function () {
+      const text = document.getElementById('bulkDatesheetText').value;
+      const defType = document.getElementById('bulkDsDefaultType').value;
+      parsedBulkDsRows = parseDatesheetText(text, defType);
+      const area = document.getElementById('bulkDsPreviewArea');
+      if (!parsedBulkDsRows.length) {
+        area.innerHTML = '<div style="font-size:12px; color:#dc3545; padding:8px;">Could not detect any valid dates. Make sure each line includes a date like <code>2027-05-18</code>, <code>18/05/2027</code>, or <code>18 May 2027</code>.</div>';
+        return;
+      }
+      area.innerHTML = `<div style="font-size:12px; font-weight:700; margin-bottom:6px;">Detected ${parsedBulkDsRows.length} entries:</div>` +
+        parsedBulkDsRows.map(r => `
+          <div class="datesheet-item" style="margin-bottom:5px;">
+            <span class="ds-type-badge ${r.type}">${r.type}</span>
+            <strong style="flex:1;">${escapeHtml(r.subject)}</strong>
+            <span style="font-size:12px;">${escapeHtml(r.date)}${r.time ? ' • ' + escapeHtml(r.time) : ''}</span>
+          </div>
+        `).join('');
+    };
+
+    window.confirmBulkDatesheetImport = function () {
+      if (!parsedBulkDsRows.length) previewBulkDatesheet();
+      if (!parsedBulkDsRows.length) return;
+      const mode = document.getElementById('bulkDsImportMode').value;
+      examDateSheet = (mode === 'replace') ? [...parsedBulkDsRows] : examDateSheet.concat(parsedBulkDsRows);
+      examDateSheet.sort((a, b) => a.date.localeCompare(b.date));
+      localStorage.setItem('examDateSheet', JSON.stringify(examDateSheet));
+      renderDateSheet();
+      startCountdown();
+      generateCalendar();
+      closeBulkDatesheetModal();
+      showMobileNotification(`Imported ${parsedBulkDsRows.length} exam datesheet entries!`);
+    };
+
+    window.handleDatesheetFileUpload = function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        const content = String(evt.target.result || '');
+        if (file.name.toLowerCase().endsWith('.json')) {
+          try {
+            const arr = JSON.parse(content);
+            if (Array.isArray(arr)) {
+              const cleaned = arr.filter(x => x && x.subject && x.date).map((x, idx) => ({
+                id: x.id || (Date.now() + idx),
+                subject: String(x.subject),
+                type: x.type === 'internal' ? 'internal' : 'external',
+                date: String(x.date),
+                time: String(x.time || '')
+              }));
+              examDateSheet = examDateSheet.concat(cleaned).sort((a, b) => a.date.localeCompare(b.date));
+              localStorage.setItem('examDateSheet', JSON.stringify(examDateSheet));
+              renderDateSheet();
+              startCountdown();
+              generateCalendar();
+              showMobileNotification(`Uploaded ${cleaned.length} rows from ${file.name}!`);
+              return;
+            }
+          } catch (_) {}
+        }
+        document.getElementById('bulkDatesheetText').value = content;
+        openBulkDatesheetModal();
+        previewBulkDatesheet();
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    };
+
+    window.downloadSampleDatesheetCSV = function () {
+      const courses = getSavedCourses();
+      const s1 = courses[0] || 'Strategic Analysis';
+      const s2 = courses[1] || 'Financial Management';
+      const csv = [
+        'Subject,Type,Date,Time',
+        `"${s1}",Internal,${addDaysYMD(7)},11:59 PM`,
+        `"${s2}",Internal,${addDaysYMD(10)},11:59 PM`,
+        `"${s1}",External,${addDaysYMD(25)},09:30 AM - 12:30 PM`,
+        `"${s2}",External,${addDaysYMD(28)},09:30 AM - 12:30 PM`
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'solmates-datesheet-template.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showMobileNotification('Sample Datesheet CSV downloaded!');
+    };
+
+    window.exportDatesheetCSV = function () {
+      if (!examDateSheet.length) {
+        showMobileNotification('No datesheet entries to export yet.');
+        return;
+      }
+      const csv = ['Subject,Type,Date,Time'].concat(
+        examDateSheet.map(x => `"${String(x.subject).replace(/"/g, '""')}",${x.type || 'external'},${x.date},"${String(x.time || '').replace(/"/g, '""')}"`)
+      ).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `solmates-exam-datesheet-${localYMD(new Date())}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showMobileNotification('Datesheet CSV exported!');
+    };
+
+    function getActiveNextExamTarget() {
+      const todayYMD = localYMD(new Date());
+      const upcoming = examDateSheet
+        .filter(e => e.date >= todayYMD && (countdownFilter === 'all' || (e.type || 'external') === countdownFilter))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      if (upcoming.length) {
+        const next = upcoming[0];
+        const tag = next.type === 'internal' ? 'INTERNAL' : 'EXTERNAL';
+        return {
+          date: next.date,
+          label: `Next ${tag}: ${next.subject}`,
+          meta: `${formatDateShort(next.date)}${next.time ? ' • ' + next.time : ''}`
+        };
+      }
+      return { date: examDate, label: 'Next Major Exam', meta: formatDateShort(examDate) };
+    }
+
+    function setExamDate() {
+      const examDateInput = document.getElementById('examDate').value;
+      if (examDateInput) {
+        examDate = examDateInput;
+        localStorage.setItem('examDate', examDate);
+        startCountdown();
+        generateCalendar();
+        showMobileNotification('Exam date updated!');
+      }
+    }
+
+    function startCountdown() {
+      clearInterval(countdownInterval);
+      updateCountdown();
+      countdownInterval = setInterval(updateCountdown, 1000);
+    }
+
+    function updateCountdown() {
+      const target = getActiveNextExamTarget();
+      const labelEl = document.getElementById('countdownExamLabel');
+      const metaEl = document.getElementById('countdownExamMeta');
+      if (labelEl) labelEl.textContent = target.label;
+      if (metaEl) metaEl.textContent = target.meta || '';
+
+      const targetDate = parseLocalDate(target.date);
+      targetDate.setHours(9, 0, 0, 0);
+      const timeLeft = targetDate.getTime() - Date.now();
+
+      if (timeLeft <= 0) {
+        document.getElementById('daysUntilExam').textContent = '0';
+        document.getElementById('days').textContent = '00';
+        document.getElementById('hours').textContent = '00';
+        document.getElementById('minutes').textContent = '00';
+        document.getElementById('seconds').textContent = '00';
+        return;
+      }
+
+      const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+      document.getElementById('daysUntilExam').textContent = days;
+      document.getElementById('days').textContent = String(days).padStart(2, '0');
+      document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+    }
+
+    // ========== PROGRESS ANALYTICS ==========
+    window.deleteCourseByIndex = function (idx) {
+      const semesterPlan = JSON.parse(localStorage.getItem('semesterPlan') || 'null');
+      if (!semesterPlan || !Array.isArray(semesterPlan.courses)) return;
+      const target = semesterPlan.courses[idx];
+      if (!target) return;
+      if (confirm(`Delete "${target}" from Semester Plan?`)) {
+        semesterPlan.courses.splice(idx, 1);
+        localStorage.setItem('semesterPlan', JSON.stringify(semesterPlan));
+        hydrateSemesterForm();
+        syncSubjectSelectors();
+        updateProgressChart();
+        showMobileNotification('Course removed from progress!');
+      }
+    };
+
+    function updateProgressChart() {
+      const progressChart = document.getElementById('progressChart');
+      const courses = getSavedCourses();
+
+      if (!courses.length) {
+        progressChart.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-chart-pie"></i>
+            <p>Set up your semester plan or load an MBA preset to see progress analytics</p>
+          </div>`;
+        return;
+      }
+
+      const progressData = courses.map((course, idx) => {
+        const norm = course.toLowerCase().trim();
+        const courseTopics = syllabusTopics.filter(t => t.subject.toLowerCase().trim() === norm);
+        const courseAssignments = assignments.filter(a => a.course.toLowerCase().trim() === norm);
+
+        const totalItems = courseTopics.length + courseAssignments.length;
+        const doneItems = courseTopics.filter(t => t.done).length +
+                          courseAssignments.filter(a => a.status === 'completed').length;
+
+        let progress = 0;
+        let details = '0 items';
+        if (totalItems > 0) {
+          progress = Math.round((doneItems / totalItems) * 100);
+          details = `${doneItems}/${totalItems} done`;
+        }
+
+        return { idx, name: course, progress, details };
+      });
+
+      progressChart.innerHTML = progressData.map(course => `
+        <div style="margin-bottom: 12px; width: 100%;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:13px; font-weight:600; gap:8px;">
+            <span style="color:var(--text-main); display:flex; align-items:center; gap:8px; min-width:0;">
+              ${escapeHtml(truncateText(course.name, 28))}
+              <i class="fas fa-trash" style="color:#dc3545; cursor:pointer; font-size:11px; padding:2px;" onclick="deleteCourseByIndex(${course.idx})" title="Remove Course"></i>
+            </span>
+            <div style="white-space:nowrap;">
+              <span style="color:var(--text-lighter); font-size:11px; margin-right:8px; font-weight:normal;">${escapeHtml(course.details)}</span>
+              <span style="color:#0071e3;">${course.progress}%</span>
+            </div>
+          </div>
+          <div class="progress-bar-empty" style="width:100%; height:8px; background:#e9ecef; border-radius:4px; overflow:hidden;">
+            <div class="progress-bar-fill" style="height:100%; width:${course.progress}%; background:linear-gradient(to right, #0071e3, #60a5fa); border-radius:4px;"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ========== ASSIGNMENTS ==========
     function openAssignmentModal() {
       document.getElementById('assignmentModal').style.display = 'flex';
       document.body.style.overflow = 'hidden';
-      // If we are not editing, ensure title is Add
       if (!editingAssignmentId) {
         document.querySelector('#assignmentModal .modal-header h3').textContent = 'Add New Assignment';
       }
@@ -1774,234 +4141,98 @@
 
     function editAssignment(id) {
       const assignment = assignments.find(a => a.id === id);
-      if (assignment) {
-        editingAssignmentId = id;
-        document.getElementById('assignmentTitle').value = assignment.title;
-        document.getElementById('assignmentCourse').value = assignment.course;
-        document.getElementById('assignmentDueDate').value = assignment.dueDate;
-        document.getElementById('assignmentPriority').value = assignment.priority;
-        document.getElementById('assignmentStatus').value = assignment.status;
-        document.getElementById('assignmentNotes').value = assignment.notes || '';
-        
-        document.querySelector('#assignmentModal .modal-header h3').textContent = 'Edit Assignment';
-        openAssignmentModal();
-      }
+      if (!assignment) return;
+      editingAssignmentId = id;
+      document.getElementById('assignmentTitle').value = assignment.title;
+      document.getElementById('assignmentCourse').value = assignment.course;
+      document.getElementById('assignmentDueDate').value = assignment.dueDate;
+      document.getElementById('assignmentPriority').value = assignment.priority;
+      document.getElementById('assignmentStatus').value = assignment.status;
+      document.getElementById('assignmentNotes').value = assignment.notes || '';
+      document.querySelector('#assignmentModal .modal-header h3').textContent = 'Edit Assignment';
+      openAssignmentModal();
     }
 
     function saveAssignment(e) {
       e.preventDefault();
-
       const assignmentData = {
-        title: document.getElementById('assignmentTitle').value,
-        course: document.getElementById('assignmentCourse').value,
+        title: document.getElementById('assignmentTitle').value.trim(),
+        course: document.getElementById('assignmentCourse').value.trim(),
         dueDate: document.getElementById('assignmentDueDate').value,
         priority: document.getElementById('assignmentPriority').value,
         status: document.getElementById('assignmentStatus').value,
-        notes: document.getElementById('assignmentNotes').value
+        notes: document.getElementById('assignmentNotes').value.trim()
       };
 
       if (editingAssignmentId) {
-        const index = assignments.findIndex(a => a.id === editingAssignmentId);
-        if (index !== -1) {
-          assignments[index] = { ...assignments[index], ...assignmentData };
-        }
-        showMobileNotification('Assignment updated successfully!');
+        const idx = assignments.findIndex(a => a.id === editingAssignmentId);
+        if (idx !== -1) assignments[idx] = { ...assignments[idx], ...assignmentData };
+        showMobileNotification('Assignment updated!');
       } else {
         assignmentData.id = Date.now();
         assignmentData.createdAt = new Date().toISOString();
         assignments.push(assignmentData);
-        showMobileNotification('Assignment added successfully!');
+        showMobileNotification('Assignment added!');
       }
 
       localStorage.setItem('assignments', JSON.stringify(assignments));
-
       renderAssignments();
       updateStats();
-      updateProgressChart(); // Update chart in case status changed
-      generateCalendar(); // Update calendar markers
+      updateProgressChart();
+      generateCalendar();
       closeAssignmentModal();
     }
 
     function deleteAssignment(id) {
-      if (confirm('Are you sure you want to delete this assignment?')) {
-        assignments = assignments.filter(assignment => assignment.id !== id);
-        localStorage.setItem('assignments', JSON.stringify(assignments));
-        renderAssignments();
-        updateStats();
-        showMobileNotification('Assignment deleted!');
-      }
+      if (!confirm('Are you sure you want to delete this assignment?')) return;
+      assignments = assignments.filter(a => a.id !== id);
+      localStorage.setItem('assignments', JSON.stringify(assignments));
+      renderAssignments();
+      updateStats();
+      updateProgressChart();
+      generateCalendar();
+      showMobileNotification('Assignment deleted!');
     }
 
     function renderAssignments() {
       const assignmentList = document.getElementById('assignmentList');
-
-      if (assignments.length === 0) {
+      if (!assignments.length) {
         assignmentList.innerHTML = `
-        <div class="empty-state">
-          <i class="fas fa-clipboard"></i>
-          <p>No assignments added yet</p>
-          <p style="font-size: 12px; margin-top: 5px;">Add your first assignment to get started</p>
-        </div>
-      `;
+          <div class="empty-state">
+            <i class="fas fa-clipboard"></i>
+            <p>No assignments added yet</p>
+            <p style="font-size: 12px; margin-top: 5px;">Add your first assignment or tap any calendar date</p>
+          </div>`;
         return;
       }
 
-      // Sort by due date
-      assignments.sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
-
+      assignments.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
       assignmentList.innerHTML = assignments.map(assignment => `
-      <div class="assignment-item">
-        <div class="assignment-info">
-          <h4>${assignment.title}</h4>
-          <p>
-            <i class="fas fa-book"></i> ${assignment.course}
-            <i class="fas fa-calendar-alt"></i> ${formatDateShort(assignment.dueDate)}
-            <span class="status-badge status-${assignment.status.replace(' ', '-')}">
-              ${assignment.status.charAt(0).toUpperCase() + assignment.status.slice(1)}
-            </span>
-          </p>
-          ${assignment.notes ? `<p style="margin-top: 5px; color: #888; font-size: 11px;">${truncateText(assignment.notes, 60)}</p>` : ''}
-        </div>
-        <div class="assignment-actions">
-          <button class="action-btn action-edit" onclick="editAssignment(${assignment.id})" title="Edit">
-            <i class="fas fa-edit"></i>
-          </button>
-          <button class="action-btn action-delete" onclick="deleteAssignment(${assignment.id})" title="Delete">
-            <i class="fas fa-trash"></i>
-          </button>
-        </div>
-      </div>
-    `).join('');
-    }
-
-    // ========== EXAM COUNTDOWN ==========
-    function setExamDate() {
-      const examDateInput = document.getElementById('examDate').value;
-      if (examDateInput) {
-        examDate = examDateInput;
-        localStorage.setItem('examDate', examDate);
-        startCountdown();
-        showMobileNotification('Exam date set successfully!');
-      }
-    }
-
-    function startCountdown() {
-      updateCountdown();
-      setInterval(updateCountdown, 1000);
-    }
-
-    function updateCountdown() {
-      const now = new Date().getTime();
-      const examTime = new Date(examDate).getTime();
-      const timeLeft = examTime - now;
-
-      if (timeLeft < 0) {
-        document.getElementById('daysUntilExam').textContent = '0';
-        document.getElementById('days').textContent = '0';
-        document.getElementById('hours').textContent = '00';
-        document.getElementById('minutes').textContent = '00';
-        document.getElementById('seconds').textContent = '00';
-        return;
-      }
-
-      const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
-
-      document.getElementById('daysUntilExam').textContent = days;
-      document.getElementById('days').textContent = days.toString().padStart(2, '0');
-      document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
-      document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
-      document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
-    }
-
-    // ========== PROGRESS ANALYTICS ==========
-    
-      window.deleteCourse = function(courseName) {
-        if (confirm('Are you sure you want to delete this course from progress?')) {
-          const semesterPlan = JSON.parse(localStorage.getItem('semesterPlan'));
-          if (semesterPlan && semesterPlan.courses) {
-            semesterPlan.courses = semesterPlan.courses.filter(c => c.trim() !== courseName.trim());
-            localStorage.setItem('semesterPlan', JSON.stringify(semesterPlan));
-            updateProgressChart();
-            showMobileNotification('Course deleted from progress!');
-          }
-        }
-      };
-      
-      function updateProgressChart() {
-      const progressChart = document.getElementById('progressChart');
-      const semesterPlan = JSON.parse(localStorage.getItem('semesterPlan'));
-
-      if (!semesterPlan || !semesterPlan.courses || semesterPlan.courses.length === 0) {
-        progressChart.innerHTML = `
-        <div class="empty-state">
-          <i class="fas fa-chart-pie"></i>
-          <p>Set up your semester plan to see progress analytics</p>
-        </div>
-      `;
-        return;
-      }
-
-      // Use actual courses from semester plan
-      const courses = semesterPlan.courses;
-      const progressData = courses.map(course => {
-        // Calculate progress based on assignments for this course
-        const courseAssignments = assignments.filter(a => a.course.toLowerCase().trim() === course.toLowerCase().trim());
-        let progress = 0;
-          let details = "";
-          
-          if (courseAssignments.length > 0) {
-            const completed = courseAssignments.filter(a => a.status === 'completed').length;
-            progress = Math.round((completed / courseAssignments.length) * 100);
-            details = `${completed}/${courseAssignments.length} tasks`;
-          } else {
-            const courseGoals = goals.filter(g => g.title.toLowerCase().includes(course.toLowerCase().trim()));
-            if (courseGoals.length > 0) {
-               const compGoals = courseGoals.filter(g => g.completed).length;
-               progress = Math.round((compGoals / courseGoals.length) * 100);
-               details = `${compGoals}/${courseGoals.length} tasks`;
-            } else {
-               details = `0 tasks`;
-            }
-          }
-        
-        return {
-          name: course,
-          progress: progress
-        };
-      });
-
-      progressChart.innerHTML = progressData.map(course => `
-      <div style="margin-bottom: 12px; width: 100%;">
-        <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:13px; font-weight:600;">
-          <span style="color:var(--text-main, #333); display:flex; align-items:center; gap:8px;">
-            ${truncateText(course.name, 25)}
-            <i class="fas fa-trash" style="color:#dc3545; cursor:pointer; font-size:11px; padding:2px;" onclick="deleteCourse('${course.name.replace(/'/g, "\\'")}')" title="Delete Course"></i>
-          </span>
-          <div>
-            <span style="color:var(--text-muted); font-size:11px; margin-right:8px; font-weight:normal;">${course.details}</span>
-            <span style="color:#0071e3;">${course.progress}%</span>
+        <div class="assignment-item">
+          <div class="assignment-info">
+            <h4>${escapeHtml(assignment.title)}</h4>
+            <p>
+              <i class="fas fa-book"></i> ${escapeHtml(assignment.course)}
+              <i class="fas fa-calendar-alt"></i> ${formatDateShort(assignment.dueDate)}
+              <span class="status-badge status-${escapeHtml(assignment.status.replace(' ', '-'))}">
+                ${escapeHtml(assignment.status.charAt(0).toUpperCase() + assignment.status.slice(1))}
+              </span>
+            </p>
+            ${assignment.notes ? `<p style="margin-top: 5px; font-size: 11px;">${escapeHtml(truncateText(assignment.notes, 60))}</p>` : ''}
+          </div>
+          <div class="assignment-actions">
+            <button class="action-btn action-edit" onclick="editAssignment(${assignment.id})" title="Edit">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="action-btn action-delete" onclick="deleteAssignment(${assignment.id})" title="Delete">
+              <i class="fas fa-trash"></i>
+            </button>
           </div>
         </div>
-        <div class="progress-bar-empty" style="width:100%; height:8px; background:#e9ecef; border-radius:4px; overflow:hidden;">
-          <div class="progress-bar-fill" style="height:100%; width:${course.progress}%; background:linear-gradient(to right, #0071e3, #60a5fa); border-radius:4px;"></div>
-        </div>
-      </div>
       `).join('');
-
-      // Update overall progress
-      const totalProgress = progressData.reduce((sum, course) => sum + course.progress, 0) / (progressData.length || 1);
-      document.getElementById('progressPercentage').textContent = Math.round(totalProgress) + '%';
     }
 
-    function updateProgress() {
-      updateProgressChart();
-      showMobileNotification('Progress updated!');
-    }
-
-    // ========== GOAL SETTING ==========
+    // ========== GOAL SETTING (ID-BASED) ==========
     function openGoalModal() {
       document.getElementById('goalModal').style.display = 'flex';
       document.body.style.overflow = 'hidden';
@@ -2011,440 +4242,622 @@
       document.getElementById('goalModal').style.display = 'none';
       document.body.style.overflow = 'auto';
       document.getElementById('goalForm').reset();
-      
+      document.getElementById('goalDeadline').value = addDaysYMD(7);
     }
 
     function saveGoal(e) {
       e.preventDefault();
-
-      const goal = {
+      goals.push({
         id: Date.now(),
-        title: document.getElementById('goalTitle').value,
+        title: document.getElementById('goalTitle').value.trim(),
         deadline: document.getElementById('goalDeadline').value,
         progress: 0,
         category: document.getElementById('goalCategory').value,
         completed: false
-      };
-
-      goals.push(goal);
+      });
       localStorage.setItem('goals', JSON.stringify(goals));
-
       renderGoals();
       updateStats();
+      generateCalendar();
       closeGoalModal();
-      showMobileNotification('Goal added successfully!');
+      showMobileNotification('Goal added!');
     }
 
-    function toggleGoal(checkbox) {
-      const goalItem = checkbox.closest('.goal-item');
-      const goalTitle = goalItem.querySelector('h4').textContent;
+    window.toggleGoalById = function (id) {
+      const goal = goals.find(g => g.id === id);
+      if (!goal) return;
+      goal.completed = !goal.completed;
+      goal.progress = goal.completed ? 100 : 50;
+      localStorage.setItem('goals', JSON.stringify(goals));
+      renderGoals();
+      updateStats();
+      showMobileNotification(goal.completed ? 'Goal completed!' : 'Goal marked pending');
+    };
 
-      const goal = goals.find(g => g.title === goalTitle);
-      if (goal) {
-        goal.completed = !goal.completed;
-        goal.progress = goal.completed ? 100 : 75;
-        localStorage.setItem('goals', JSON.stringify(goals));
-        renderGoals();
-        updateStats();
+    window.deleteGoalById = function (id) {
+      if (!confirm('Are you sure you want to delete this goal?')) return;
+      goals = goals.filter(g => g.id !== id);
+      localStorage.setItem('goals', JSON.stringify(goals));
+      renderGoals();
+      updateStats();
+      generateCalendar();
+      showMobileNotification('Goal deleted!');
+    };
 
-        showMobileNotification(goal.completed ? 'Goal completed! ??' : 'Goal marked as pending');
-      }
-
-      checkbox.classList.toggle('checked');
-    }
-
-    
-      window.deleteGoal = function(title) {
-        if (confirm('Are you sure you want to delete this goal?')) {
-          goals = goals.filter(g => g.title !== title);
-          localStorage.setItem('goals', JSON.stringify(goals));
-          renderGoals();
-          updateStats();
-          updateProgressChart();
-          showMobileNotification('Goal deleted!');
-        }
-      };
-      
-      function renderGoals() {
+    function renderGoals() {
       const goalsList = document.getElementById('goalsList');
-
-      if (goals.length === 0) {
+      if (!goals.length) {
         goalsList.innerHTML = `
-        <div class="empty-state">
-          <i class="fas fa-bullseye"></i>
-          <p>No goals set yet. Add your first goal!</p>
-        </div>
-      `;
+          <div class="empty-state">
+            <i class="fas fa-bullseye"></i>
+            <p>No goals set yet. Add your first goal!</p>
+          </div>`;
         return;
       }
 
-      goalsList.innerHTML = goals.slice(0, 4).map(goal => `
-      <div class="goal-item" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-          <div style="display:flex; gap:12px; align-items:center; flex:1;">
-            <div class="goal-checkbox ${goal.completed ? 'checked' : ''}" onclick="toggleGoal(this)">
+      goalsList.innerHTML = `<div style="max-height:260px; overflow-y:auto;">` + goals.map(goal => `
+        <div class="goal-item" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+          <div style="display:flex; gap:12px; align-items:center; flex:1; min-width:0;">
+            <div class="goal-checkbox ${goal.completed ? 'checked' : ''}" onclick="toggleGoalById(${goal.id})">
               <i class="fas fa-check"></i>
             </div>
             <div class="goal-details">
-              <h4 style="margin:0;">${truncateText(goal.title, 30)}</h4>
+              <h4 style="margin:0; ${goal.completed ? 'text-decoration:line-through; opacity:0.7;' : ''}">${escapeHtml(goal.title)}</h4>
               <p style="margin-top:2px;">${goal.completed ? 'Completed' : 'Due'}: ${formatDateShort(goal.deadline)}</p>
             </div>
           </div>
-          <button class="action-btn action-delete" onclick="deleteGoal('${goal.title.replace(/'/g, "\\'")}')" title="Delete" style="background:transparent; border:none; color:#dc3545; font-size:16px; padding:8px; cursor:pointer;">
+          <button class="action-btn action-delete" onclick="deleteGoalById(${goal.id})" title="Delete" style="background:transparent; border:none; color:#dc3545; font-size:16px; padding:8px; cursor:pointer;">
             <i class="fas fa-trash"></i>
           </button>
         </div>
-    `).join('');
+      `).join('') + `</div>`;
     }
 
-    // ========== CALENDAR ==========
+    // ========== CALENDAR (LOCAL DATE + CLICK DAY MODAL) ==========
     function generateCalendar() {
       const calendarGrid = document.getElementById('calendarGrid');
-      const monthNames = ["January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December"];
-
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       document.getElementById('currentMonth').textContent = `${monthNames[currentMonth]} ${currentYear}`;
-
-      // Clear existing calendar
       calendarGrid.innerHTML = '';
 
-      // Add day headers
-      const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-      dayNames.forEach(day => {
+      ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(day => {
         const dayHeader = document.createElement('div');
         dayHeader.className = 'calendar-day-header';
         dayHeader.textContent = day;
         calendarGrid.appendChild(dayHeader);
       });
 
-      // Get first day of month and total days
       const firstDay = new Date(currentYear, currentMonth, 1).getDay();
       const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
       const today = new Date();
 
-      // Add empty cells for days before first day
       for (let i = 0; i < firstDay; i++) {
         const emptyDay = document.createElement('div');
         emptyDay.className = 'calendar-day';
+        emptyDay.style.cursor = 'default';
         calendarGrid.appendChild(emptyDay);
       }
 
-      // Add days of the month
       for (let day = 1; day <= daysInMonth; day++) {
         const dayElement = document.createElement('div');
         dayElement.className = 'calendar-day';
-
-        // Check if this is today
         if (day === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear()) {
           dayElement.classList.add('today');
         }
 
-        dayElement.innerHTML = `
-        <div class="day-number">${day}</div>
-      `;
+        const dayDate = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        dayElement.innerHTML = `<div class="day-number">${day}</div>`;
+        dayElement.onclick = () => openDayDetailsModal(dayDate);
 
-        // Add events based on assignments
-        const dayDate = new Date(currentYear, currentMonth, day).toISOString().split('T')[0];
+        // Exam markers (External vs Internal)
+        const dayExams = examDateSheet.filter(e => e.date === dayDate);
+        dayExams.slice(0, 2).forEach(ex => {
+          const isInt = ex.type === 'internal';
+          const icon = isInt ? '📝' : '🏛️';
+          const cls = isInt ? 'calendar-event internal-event' : 'calendar-event exam-event';
+          dayElement.innerHTML += `<div class="${cls}" title="${isInt ? 'Internal' : 'External'}: ${escapeHtml(ex.subject)}">${icon} ${escapeHtml(truncateText(ex.subject, 8))}</div>`;
+        });
+        if (!dayExams.length && examDate === dayDate) {
+          dayElement.innerHTML += `<div class="calendar-event exam-event" title="Exam Day">🏛️ Exam</div>`;
+        }
+
+        // Assignment markers
         const dayAssignments = assignments.filter(a => a.dueDate === dayDate);
-
-        if (dayAssignments.length > 0) {
-          const eventCount = Math.min(dayAssignments.length, 2); // Max 2 events per day on mobile
-          for (let i = 0; i < eventCount; i++) {
-            const assignment = dayAssignments[i];
-            dayElement.innerHTML += `<div class="calendar-event" title="${assignment.title}">${truncateText(assignment.title, 8)}</div>`;
-          }
-          if (dayAssignments.length > 2) {
-            dayElement.innerHTML += `<div class="calendar-event">+${dayAssignments.length - 2} more</div>`;
-          }
+        dayAssignments.slice(0, 2).forEach(a => {
+          dayElement.innerHTML += `<div class="calendar-event" title="${escapeHtml(a.title)}">${escapeHtml(truncateText(a.title, 8))}</div>`;
+        });
+        if (dayAssignments.length > 2) {
+          dayElement.innerHTML += `<div class="calendar-event">+${dayAssignments.length - 2} more</div>`;
         }
 
         calendarGrid.appendChild(dayElement);
-        }
-        
-        const totalCells = firstDay + daysInMonth;
-        const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
-        for (let i = 0; i < remainingCells; i++) {
-          const emptyDay = document.createElement('div');
-          emptyDay.className = 'calendar-day';
-          calendarGrid.appendChild(emptyDay);
-        }
       }
+
+      const totalCells = firstDay + daysInMonth;
+      const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+      for (let i = 0; i < remainingCells; i++) {
+        const emptyDay = document.createElement('div');
+        emptyDay.className = 'calendar-day';
+        emptyDay.style.cursor = 'default';
+        calendarGrid.appendChild(emptyDay);
+      }
+    }
+
+    function openDayDetailsModal(dayDate) {
+      selectedCalendarDay = dayDate;
+      document.getElementById('dayModalTitle').textContent = `Schedule: ${formatDateShort(dayDate)}`;
+      const body = document.getElementById('dayModalBody');
+
+      const dayExams = examDateSheet.filter(e => e.date === dayDate);
+      const dayAssignments = assignments.filter(a => a.dueDate === dayDate);
+      const dayGoals = goals.filter(g => g.deadline === dayDate);
+
+      let itemsHtml = '';
+      dayExams.forEach(ex => {
+        const isInt = ex.type === 'internal';
+        itemsHtml += `<div class="datesheet-item"><span class="ds-type-badge ${isInt ? 'internal' : 'external'}">${isInt ? 'Internal' : 'External'}</span><div style="flex:1;"><strong>${escapeHtml(ex.subject)}</strong>${ex.time ? `<div style="font-size:11.5px; color:var(--text-lighter);">${escapeHtml(ex.time)}</div>` : ''}</div></div>`;
+      });
+      if (!dayExams.length && examDate === dayDate) {
+        itemsHtml += `<div class="datesheet-item"><span class="datesheet-badge urgent">EXAM</span><strong style="flex:1;">Scheduled Major Exam</strong></div>`;
+      }
+      dayAssignments.forEach(a => {
+        itemsHtml += `<div class="datesheet-item"><span class="datesheet-badge">${escapeHtml(a.status)}</span><div style="flex:1;"><strong>${escapeHtml(a.title)}</strong><div style="font-size:11.5px; color:var(--text-lighter);">${escapeHtml(a.course)}</div></div></div>`;
+      });
+      dayGoals.forEach(g => {
+        itemsHtml += `<div class="datesheet-item"><span class="datesheet-badge">${g.completed ? 'Done' : 'Goal'}</span><strong style="flex:1;">${escapeHtml(g.title)}</strong></div>`;
+      });
+
+      if (!itemsHtml) {
+        itemsHtml = '<div style="font-size:13px; color:var(--text-lighter); text-align:center; padding:12px;">No exams, assignments, or goals due on this day.</div>';
+      }
+
+      body.innerHTML = itemsHtml;
+      document.getElementById('dayDetailsModal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDayDetailsModal() {
+      document.getElementById('dayDetailsModal').style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    function quickAddAssignmentForDay() {
+      const targetDate = selectedCalendarDay || localYMD(new Date());
+      closeDayDetailsModal();
+      editingAssignmentId = null;
+      openAssignmentModal();
+      document.getElementById('assignmentDueDate').value = targetDate;
+    }
 
     function changeMonth(direction) {
       if (direction === 0) {
-        // Reset to current month
         currentMonth = new Date().getMonth();
         currentYear = new Date().getFullYear();
       } else {
         currentMonth += direction;
-        if (currentMonth < 0) {
-          currentMonth = 11;
-          currentYear--;
-        } else if (currentMonth > 11) {
-          currentMonth = 0;
-          currentYear++;
-        }
+        if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+        else if (currentMonth > 11) { currentMonth = 0; currentYear++; }
       }
       generateCalendar();
     }
 
-    // ========== STATS UPDATER ==========
+    // ========== SMART PLAN & LAST-NIGHT CRAM MODE ==========
+    function switchPlanBuilderTab(tab) {
+      const isStandard = tab === 'standard';
+      document.getElementById('standardPlanBuilder').style.display = isStandard ? 'block' : 'none';
+      document.getElementById('cramPlanBuilder').style.display = isStandard ? 'none' : 'block';
+      document.getElementById('tabBtnStandardPlan').classList.toggle('active', isStandard);
+      document.getElementById('tabBtnCramPlan').classList.toggle('active', !isStandard);
+    }
+
+    function handleGenerateStandardPlan() {
+      const subject = document.getElementById('aiSubject').value.trim();
+      const timeframe = document.getElementById('aiTimeframe').value;
+      const hours = Math.max(1, parseInt(document.getElementById('aiHours').value || '10', 10));
+      const aiError = document.getElementById('aiError');
+      const aiLoading = document.getElementById('aiLoading');
+      const aiPlanResult = document.getElementById('aiPlanResult');
+      const btn = document.getElementById('generatePlanBtn');
+
+      if (!subject) {
+        aiError.textContent = 'Please enter a Subject or Goal.';
+        aiError.style.display = 'block';
+        return;
+      }
+
+      aiError.style.display = 'none';
+      aiPlanResult.style.display = 'none';
+      aiLoading.style.display = 'block';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        const plan = generateLocalStudyPlan(subject, timeframe, hours);
+        activeStudyPlan = plan;
+        localStorage.setItem('activeStudyPlan', JSON.stringify(plan));
+        renderSavedPlanObject(plan);
+        aiLoading.style.display = 'none';
+        btn.disabled = false;
+      }, 300);
+    }
+
+    function generateLocalStudyPlan(subject, timeframeStr, weeklyHours) {
+      let numWeeks = 4;
+      if (timeframeStr === '1 week') numWeeks = 1;
+      else if (timeframeStr === '3 months') numWeeks = 12;
+      else if (timeframeStr === '6 months') numWeeks = 24;
+
+      const blocks = [];
+      for (let i = 1; i <= numWeeks; i++) {
+        const pct = i / numWeeks;
+        let focusArea = '';
+        let tasks = [];
+
+        if (numWeeks === 1) {
+          focusArea = 'Intensive 7-Day Sprint';
+          tasks = [
+            `Day 1-2: Core Definitions & Frameworks of ${subject}`,
+            `Day 3-4: High-Weightage PYQs & Case Studies`,
+            `Day 5-6: Timed Practice Paper & Weak Areas`,
+            `Day 7: Rapid Formula / Key-Point Revision`
+          ];
+        } else if (pct <= 0.25) {
+          focusArea = `Foundations of ${subject}`;
+          tasks = [`Read introductory units & syllabus outline`, `Create crisp summary sheets for key models`, `Review Unit 1 terminology`];
+        } else if (pct <= 0.6) {
+          focusArea = `Core Concepts & Analytical Frameworks`;
+          tasks = [`Complete core units & numericals/cases`, `Practice structured 10-mark exam answers`, `Take 15-question chapter MCQ check`];
+        } else if (pct <= 0.85) {
+          focusArea = `Applied Cases & PYQ Mastery`;
+          tasks = [`Solve past 3 years DU SOL PYQs`, `Prepare real-world Indian business examples`, `Consolidate revision flashcards`];
+        } else {
+          focusArea = `Final Exam Mock & Polish`;
+          tasks = [`Attempt full 3-hour 70-mark mock paper`, `Fix weak topics & diagrams`, `Light revision only (no new topics)`];
+        }
+
+        blocks.push({
+          heading: `Week ${i}: ${focusArea}`,
+          badge: `${weeklyHours} hrs`,
+          tasks: tasks.map(text => ({ text, done: false }))
+        });
+      }
+
+      return {
+        title: `${subject} Mastery Plan`,
+        subtitle: `Total Duration: ${timeframeStr} • Interactive Checklist`,
+        blocks: blocks,
+        tips: [
+          `Use the 25/5 Pomodoro timer above to maintain focus on ${subject}.`,
+          `Pair every answer with a framework/diagram + real business example for higher MBA grades.`,
+          `Solve at least 2–3 past question papers under timed conditions before exam day.`
+        ]
+      };
+    }
+
+    window.generateLastNightCram = function () {
+      const typedSubject = document.getElementById('cramSubject').value.trim();
+      const windowHours = parseInt(document.getElementById('cramWindow').value || '12', 10);
+      const focusStyle = document.getElementById('cramFocus').value || 'balanced';
+
+      const pendingImportant = syllabusTopics.filter(t => t.important && !t.done);
+      const pendingAll = syllabusTopics.filter(t => !t.done);
+      const targetTopics = (pendingImportant.length ? pendingImportant : pendingAll).slice(0, 6);
+
+      const subjLabel = typedSubject || (targetTopics.length ? Array.from(new Set(targetTopics.map(t => t.subject))).slice(0, 2).join(' & ') : 'Exam Revision');
+      const topicListText = targetTopics.length
+        ? targetTopics.map(t => `${t.subject}: ${t.title}`)
+        : [`Unit 1 & 2 High-Yield Core Models`, `Most Repeated PYQ Topics`, `Diagrams, Definitions & Keywords`];
+
+      const blocks = [];
+      if (windowHours === 6) {
+        blocks.push(
+          { heading: 'Hour 0–2: High-Probability Core Concepts', badge: '2 hrs', tasks: [{ text: `Revise ${topicListText[0] || subjLabel}`, done: false }, { text: `Memorize definitions & 3–4 key frameworks`, done: false }] },
+          { heading: 'Hour 2–4: Repeated PYQs & Case Structure', badge: '2 hrs', tasks: [{ text: `Scan last 3 years PYQ questions & outline answers`, done: false }, { text: `Practice ${topicListText[1] || 'second priority unit'}`, done: false }] },
+          { heading: 'Hour 4–5: Diagrams, Keywords & Answer Framing', badge: '1 hr', tasks: [{ text: `Write bullet-point outlines for 10/15-mark questions`, done: false }, { text: `Use Exam English Structurer below for polished openings`, done: false }] },
+          { heading: 'Hour 5–6: Quick Flash Recall + Hydrate & Rest', badge: '1 hr', tasks: [{ text: `20-min rapid scan of short notes`, done: false }, { text: `Pack admit card / stationery & take brief rest`, done: false }] }
+        );
+      } else if (windowHours === 12) {
+        blocks.push(
+          { heading: 'Block 1 (Hours 1–3): Priority Units Deep Sweep', badge: '3 hrs', tasks: topicListText.slice(0, 2).map(x => ({ text: `Cover ${x}`, done: false })) },
+          { heading: 'Block 2 (Hours 3–6): PYQ Pattern + Frameworks', badge: '3 hrs', tasks: [{ text: `Solve/outline top 6 repeated PYQ questions (${focusStyle})`, done: false }, { text: `Prepare 1–2 Indian company examples per unit`, done: false }] },
+          { heading: 'Block 3 (Hours 6–10): Sleep / Recovery Window', badge: '4 hrs', tasks: [{ text: `Essential memory consolidation sleep — do NOT skip`, done: false }] },
+          { heading: 'Block 4 (Hours 10–12): Morning Rapid Recall', badge: '2 hrs', tasks: [{ text: `Revise remaining priority points: ${topicListText.slice(2, 4).join('; ') || 'Key summaries'}`, done: false }, { text: `Review Exam English transitions & headings`, done: false }] }
+        );
+      } else {
+        blocks.push(
+          { heading: 'Phase 1 (Hours 1–6): Core & High-Weightage Units', badge: '6 hrs', tasks: (topicListText.slice(0, 3).length ? topicListText.slice(0, 3) : [`Core Syllabus Units`]).map(x => ({ text: `Master ${x}`, done: false })) },
+          { heading: 'Phase 2 (Hours 6–12): Applied PYQs & Mock Outlines', badge: '6 hrs', tasks: [{ text: `Attempt 1 timed mock or outline full 70-mark PYQ paper`, done: false }, { text: `Drill weak areas via SOLMATES MCQ Generator`, done: false }] },
+          { heading: 'Phase 3 (Hours 12–19): Overnight Rest', badge: '7 hrs', tasks: [{ text: `Proper rest before exam day for peak recall`, done: false }] },
+          { heading: 'Phase 4 (Hours 19–24): Final Polish & Confidence Pass', badge: '5 hrs', tasks: [{ text: `Rapid revision of all Important starred topics & formulas`, done: false }, { text: `Review 15-mark case study answer structure`, done: false }] }
+        );
+      }
+
+      const plan = {
+        title: `🔥 ${windowHours}-Hour Last-Night Cram Plan: ${subjLabel}`,
+        subtitle: `High-Yield Mode (${focusStyle.toUpperCase()}) • ${targetTopics.length || 3} priority focus items`,
+        blocks: blocks,
+        tips: [
+          `Never try to read an entire textbook overnight — focus 80% effort on Important topics + repeated PYQs.`,
+          `In MBA exams, clear subheadings + bullet points + a labeled diagram score significantly higher than dense paragraphs.`,
+          `Keep at least 3–4 hours of rest so your recall stays sharp in the exam hall.`
+        ]
+      };
+
+      activeStudyPlan = plan;
+      localStorage.setItem('activeStudyPlan', JSON.stringify(plan));
+      renderSavedPlanObject(plan);
+      showMobileNotification(`${windowHours}-Hour Crash Revision Plan ready!`);
+    };
+
+    function renderSavedPlanObject(plan) {
+      if (!plan || !Array.isArray(plan.blocks)) return;
+      document.getElementById('aiPlanTitle').textContent = plan.title || 'Your Study Plan';
+      document.getElementById('aiPlanDuration').textContent = plan.subtitle || '';
+
+      const modulesContainer = document.getElementById('aiPlanModules');
+      modulesContainer.innerHTML = plan.blocks.map((block, bIdx) => {
+        const tasksHtml = (block.tasks || []).map((task, tIdx) => `
+          <label class="plan-check-item ${task.done ? 'checked' : ''}">
+            <input type="checkbox" ${task.done ? 'checked' : ''} onchange="togglePlanTask(${bIdx}, ${tIdx}, this)">
+            <span>${escapeHtml(task.text)}</span>
+          </label>
+        `).join('');
+
+        return `
+          <div style="background: var(--bg-card, white); border: 1px solid var(--border-color, #e6e6e6); border-radius: 10px; padding: 15px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color, #eee); padding-bottom:10px; margin-bottom:10px; gap:8px;">
+              <h4 style="color:var(--brand-primary); font-size:15.5px; margin:0;">${escapeHtml(block.heading)}</h4>
+              <span class="week-badge" style="background:#e8f4fd; color:#0071e3; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:600; white-space:nowrap;">${escapeHtml(block.badge)}</span>
+            </div>
+            <div>${tasksHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      const tipsContainer = document.getElementById('aiStudyTips');
+      tipsContainer.innerHTML = (plan.tips || []).map(tip => `<li>${escapeHtml(tip)}</li>`).join('');
+      document.getElementById('aiPlanResult').style.display = 'block';
+    }
+
+    window.togglePlanTask = function (bIdx, tIdx, checkboxEl) {
+      if (!activeStudyPlan || !activeStudyPlan.blocks[bIdx] || !activeStudyPlan.blocks[bIdx].tasks[tIdx]) return;
+      const newState = !activeStudyPlan.blocks[bIdx].tasks[tIdx].done;
+      activeStudyPlan.blocks[bIdx].tasks[tIdx].done = newState;
+      localStorage.setItem('activeStudyPlan', JSON.stringify(activeStudyPlan));
+      if (checkboxEl && checkboxEl.closest) {
+        const lbl = checkboxEl.closest('.plan-check-item');
+        if (lbl) lbl.classList.toggle('checked', newState);
+      } else {
+        renderSavedPlanObject(activeStudyPlan);
+      }
+    };
+
+    // ========== EXAM ENGLISH & ANSWER STRUCTURER ==========
+    const HINGLISH_ACADEMIC_MAP = [
+      [/\biska matlab hai\b|\biska matlab\b|\bmatlab\b/gi, 'this signifies that'],
+      [/\bisliye\b|\bisiliye\b|\btabhi\b/gi, 'consequently,'],
+      [/\bjaise ki\b|\bjaise\b/gi, 'for instance'],
+      [/\bbohot important hai\b|\bbahut important hai\b|\bbohot zaroori hai\b|\bzaroori hai\b/gi, 'is strategically critical'],
+      [/\bfayda:\b|\bfayda\b|\bfayde\b/gi, 'Strategic Advantage:'],
+      [/\bnuksan:\b|\bnuksan\b|\bnuqsan\b/gi, 'Key Limitation:'],
+      [/\bkyunki\b|\bkyoki\b/gi, 'primarily because'],
+      [/\bsirf\b/gi, 'merely'],
+      [/\bkaafi nahi hai\b|\bkaafi nahi\b/gi, 'is insufficient on its own'],
+      [/\bsamajh paata hai\b|\bsamajh sakte hai\b/gi, 'can recognize that'],
+      [/\bbadhana\b/gi, 'increasing'],
+      [/\bghatana\b|\bkam karna\b/gi, 'reducing'],
+      [/\bbadhta hai\b|\bbadhati hai\b/gi, 'significantly enhances'],
+      [/\bghatata hai\b|\bkam karta hai\b/gi, 'effectively minimizes'],
+      [/\balag factors se hote hai\b|\balag factors se hota hai\b/gi, 'arise from distinct workplace factors'],
+      [/\bbasic need hai\b/gi, 'serve as foundational baseline requirements'],
+      [/\baur\b/gi, 'and'],
+      [/\bdono\b/gi, 'both dimensions'],
+      [/\bhar banda\b|\bhar koi\b/gi, 'every stakeholder'],
+      [/\bsame chiz nahi chahta\b/gi, 'does not share identical motivational drivers'],
+      [/\bchiz\b|\bcheez\b/gi, 'factor'],
+      [/\bso\b/gi, 'therefore'],
+      [/\bhota hai\b|\bhoti hai\b|\bhote hai\b/gi, 'occurs'],
+      [/\bhai\b/gi, '']
+    ];
+
+    function upgradeHinglishLine(line) {
+      let clean = line.trim().replace(/^[-*•\d.)]+\s*/, '');
+      HINGLISH_ACADEMIC_MAP.forEach(([regex, rep]) => {
+        clean = clean.replace(regex, rep);
+      });
+      clean = clean.replace(/\s+/g, ' ').trim();
+      if (!clean) return '';
+      return clean.charAt(0).toUpperCase() + clean.slice(1) + (/[.!?]$/.test(clean) ? '' : '.');
+    }
+
+    window.loadSampleHinglish = function () {
+      document.getElementById('ansTopic').value = "Herzberg's Two-Factor Motivation Theory";
+      document.getElementById('ansMarks').value = '10';
+      document.getElementById('ansInput').value =
+        'iska matlab job satisfaction aur dissatisfaction alag factors se hote hai\n' +
+        'hygiene factors jaise ki salary aur company policy basic need hai\n' +
+        'motivators jaise recognition aur growth isliye employee retention badhta hai\n' +
+        'fayda: manager samajh paata hai sirf salary badhana kaafi nahi\n' +
+        'nuksan: har banda same chiz nahi chahta';
+      buildExamEnglishAnswer();
+    };
+
+    window.buildExamEnglishAnswer = function () {
+      const topic = document.getElementById('ansTopic').value.trim() || 'Management Concept';
+      const marks = document.getElementById('ansMarks').value;
+      const rawLines = document.getElementById('ansInput').value.split('\n').map(upgradeHinglishLine).filter(Boolean);
+
+      const formattedPoints = rawLines.length
+        ? rawLines.map((pt, i) => `   ${i + 1}. ${pt}`).join('\n')
+        : '   1. Define the core principle clearly using management terminology.\n   2. Highlight key drivers, trade-offs, and organizational impact.';
+
+      const wordHint = marks === '5' ? '150–200 words (2 concise pages)' : marks === '10' ? '350–450 words (3–4 pages)' : '550–700 words (4–5 pages + Case Synthesis)';
+      const diagramTip = marks === '5'
+        ? '[Draw a neat 3-box summary flowchart]'
+        : '[Insert a labeled 2x2 matrix / process flowchart here to boost examiner clarity]';
+
+      const output =
+`QUESTION: Critically analyze ${topic} (${marks} Marks Pattern)
+TARGET LENGTH: ${wordHint}
+
+1. INTRODUCTION & DEFINITION
+${topic} is a foundational concept in modern management decision-making. It provides managers with a structured framework to align organizational resources, stakeholder expectations, and sustainable performance.
+
+2. CORE ANALYTICAL POINTS
+${formattedPoints}
+
+3. VISUAL / FRAMEWORK CUE
+${diagramTip}
+
+4. PRACTICAL BUSINESS EXAMPLE
+In leading Indian enterprises (e.g., Tata Group, ITC, or Infosys), managers apply ${topic} to balance short-term operational efficiency with long-term competitive advantage.
+${marks === '15' ? '\n5. CASE-BASED RECOMMENDATION\nAssess internal capability gaps first, pilot the strategy across high-impact business units, and measure KPI outcomes quarterly.\n' : ''}
+CONCLUSION
+To summarize, ${topic} remains indispensable for strategic execution when adapted to organizational context and continuously evaluated against measurable goals.`;
+
+      document.getElementById('ansPreviewBox').textContent = output;
+    };
+
+    window.copyExamAnswer = function () {
+      const text = document.getElementById('ansPreviewBox').textContent;
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        showMobileNotification('Structured Exam Answer copied!');
+      }).catch(() => {
+        showMobileNotification('Could not copy automatically — select text manually.');
+      });
+    };
+
+    // ========== BACKUP EXPORT / RESTORE ==========
+    window.exportPlannerBackup = function () {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        semesterPlan: JSON.parse(localStorage.getItem('semesterPlan') || 'null'),
+        assignments,
+        goals,
+        examDate,
+        examDateSheet,
+        syllabusTopics,
+        focusLogs,
+        activeStudyPlan
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `solmates-study-planner-backup-${localYMD(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showMobileNotification('Backup JSON downloaded!');
+    };
+
+    window.importPlannerBackup = function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const data = JSON.parse(evt.target.result);
+          if (data.semesterPlan) localStorage.setItem('semesterPlan', JSON.stringify(data.semesterPlan));
+          if (Array.isArray(data.assignments)) { assignments = data.assignments; localStorage.setItem('assignments', JSON.stringify(assignments)); }
+          if (Array.isArray(data.goals)) { goals = data.goals; localStorage.setItem('goals', JSON.stringify(goals)); }
+          if (data.examDate) { examDate = data.examDate; localStorage.setItem('examDate', examDate); }
+          if (Array.isArray(data.examDateSheet)) { examDateSheet = data.examDateSheet; localStorage.setItem('examDateSheet', JSON.stringify(examDateSheet)); }
+          if (Array.isArray(data.syllabusTopics)) { syllabusTopics = data.syllabusTopics; localStorage.setItem('plannerTopics', JSON.stringify(syllabusTopics)); }
+          if (Array.isArray(data.focusLogs)) { focusLogs = data.focusLogs; localStorage.setItem('focusLogs', JSON.stringify(focusLogs)); }
+          if (data.activeStudyPlan) { activeStudyPlan = data.activeStudyPlan; localStorage.setItem('activeStudyPlan', JSON.stringify(activeStudyPlan)); }
+
+          hydrateSemesterForm();
+          syncSubjectSelectors();
+          renderAssignments();
+          renderGoals();
+          renderDateSheet();
+          renderTopics();
+          renderFocusLogs();
+          updateFocusDisplay();
+          updateProgressChart();
+          startCountdown();
+          generateCalendar();
+          updateStats();
+          if (activeStudyPlan) renderSavedPlanObject(activeStudyPlan);
+          showMobileNotification('Planner backup restored successfully!');
+        } catch (err) {
+          showMobileNotification('Invalid backup JSON file.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    };
+
+    // ========== STATS & UTILITIES ==========
     function updateStats() {
       document.getElementById('totalAssignments').textContent = assignments.length;
 
-      const completedGoals = goals.filter(goal => goal.completed).length;
+      const completedGoals = goals.filter(g => g.completed).length;
       document.getElementById('goalsCompleted').textContent = `${completedGoals}/${goals.length}`;
+
+      const totalTopics = syllabusTopics.length;
+      const doneTopics = syllabusTopics.filter(t => t.done).length;
+      document.getElementById('topicMasteryStat').textContent = `${doneTopics}/${totalTopics}`;
+
+      const today = localYMD(new Date());
+      const todayMins = focusLogs.filter(l => l.date === today).reduce((s, l) => s + (l.minutes || 0), 0);
+      const streak = calculateStudyStreak();
+      document.getElementById('focusTodayStat').textContent = todayMins >= 60
+        ? `${Math.floor(todayMins / 60)}h ${todayMins % 60}m`
+        : `${todayMins}m`;
+      document.getElementById('streakSubLabel').textContent = `Focus Today (${streak}d streak)`;
     }
 
-    // ========== HELPER FUNCTIONS ==========
     function formatDateShort(dateString) {
-      const date = new Date(dateString);
-      const now = new Date();
-      const diffTime = Math.abs(date - now);
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-      if (diffDays <= 7) {
-        return date.toLocaleDateString('en-US', {
-          month: 'short',
-          day: 'numeric'
-        });
-      } else {
-        return date.toLocaleDateString('en-US', {
-          month: 'short',
-          day: 'numeric',
-          year: 'numeric'
-        });
-      }
+      if (!dateString) return '';
+      const date = parseLocalDate(dateString);
+      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
     function truncateText(text, maxLength) {
-      if (text.length <= maxLength) return text;
+      if (!text || text.length <= maxLength) return text || '';
       return text.substring(0, maxLength) + '...';
     }
 
     function showMobileNotification(message) {
-      // Create notification element
+      if (!document.getElementById('planner-toast-keyframes')) {
+        const style = document.createElement('style');
+        style.id = 'planner-toast-keyframes';
+        style.textContent = `
+          @keyframes slideDown { from { top: 50px; opacity: 0; } to { top: 70px; opacity: 1; } }
+          @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+        `;
+        document.head.appendChild(style);
+      }
+
       const notification = document.createElement('div');
       notification.style.cssText = `
-      position: fixed;
-      top: 70px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f2b46;
-      color: white;
-      padding: 12px 20px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 500;
-      z-index: 3000;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-      animation: slideDown 0.3s ease, fadeOut 0.3s ease 2s forwards;
-      max-width: 90%;
-      text-align: center;
-    `;
-
+        position: fixed;
+        top: 70px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #0f2b46;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        z-index: 3000;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+        animation: slideDown 0.25s ease, fadeOut 0.3s ease 2s forwards;
+        max-width: 90%;
+        text-align: center;
+      `;
       notification.textContent = message;
       document.body.appendChild(notification);
-
-      // Remove after animation
-      setTimeout(() => {
-        if (notification.parentNode) {
-          notification.parentNode.removeChild(notification);
-        }
-      }, 2300);
-
-      // Add keyframes
-      const style = document.createElement('style');
-      style.textContent = `
-      @keyframes slideDown {
-        from { top: 50px; opacity: 0; }
-        to { top: 70px; opacity: 1; }
-      }
-      @keyframes fadeOut {
-        from { opacity: 1; }
-        to { opacity: 0; }
-      }
-    `;
-      document.head.appendChild(style);
+      setTimeout(() => { if (notification.parentNode) notification.parentNode.removeChild(notification); }, 2350);
     }
 
-    // Close modals when clicking outside
     window.addEventListener('click', function (event) {
-      const assignmentModal = document.getElementById('assignmentModal');
-      const goalModal = document.getElementById('goalModal');
-
-      if (event.target === assignmentModal) {
-        closeAssignmentModal();
-      }
-      if (event.target === goalModal) {
-        closeGoalModal();
-      }
-    });
-
-    // Prevent body scroll when modal is open
-    document.addEventListener('touchmove', function (e) {
-
-      if (document.getElementById('assignmentModal').style.display === 'flex' ||
-        document.getElementById('goalModal').style.display === 'flex') {
-        e.preventDefault();
-      }
-    }, { passive: false });
-    // ========== SMART PLAN GENERATION (LOCAL ALGORITHM) ==========
-    document.addEventListener('DOMContentLoaded', () => {
-      const generatePlanBtn = document.getElementById('generatePlanBtn');
-      const aiSubject = document.getElementById('aiSubject');
-      const aiTimeframe = document.getElementById('aiTimeframe');
-      const aiHours = document.getElementById('aiHours');
-      const aiLoading = document.getElementById('aiLoading');
-      const aiError = document.getElementById('aiError');
-      const aiPlanResult = document.getElementById('aiPlanResult');
-
-      if (generatePlanBtn) {
-        generatePlanBtn.addEventListener('click', () => {
-          const subject = aiSubject.value.trim();
-          const timeframe = aiTimeframe.value;
-          const hours = parseInt(aiHours.value, 10);
-
-          if (!subject) {
-            aiError.textContent = 'Please enter a Subject or Goal.';
-            aiError.style.display = 'block';
-            return;
-          }
-
-          aiError.style.display = 'none';
-          aiPlanResult.style.display = 'none';
-          aiLoading.style.display = 'block';
-          generatePlanBtn.disabled = true;
-
-          // Simulate a slight thought process for UI feedback
-          setTimeout(() => {
-            try {
-              const planData = generateLocalStudyPlan(subject, timeframe, hours);
-              renderAIPlan(planData);
-            } catch (err) {
-              console.error(err);
-              aiError.textContent = 'An error occurred building your study plan.';
-              aiError.style.display = 'block';
-            } finally {
-              aiLoading.style.display = 'none';
-              generatePlanBtn.disabled = false;
-            }
-          }, 800);
-        });
-      }
-
-      function generateLocalStudyPlan(subject, timeframeStr, weeklyHours) {
-        let numWeeks = 4;
-        if (timeframeStr === '1 week') numWeeks = 1;
-        else if (timeframeStr === '3 months') numWeeks = 12;
-        else if (timeframeStr === '6 months') numWeeks = 24;
-
-        const weeklyPlan = [];
-        const baseSubject = subject.split(' ')[0] || subject;
-
-        // Build the progressive phases
-        for (let i = 1; i <= numWeeks; i++) {
-          let focusArea = '';
-          let tasks = [];
-          const percentComplete = i / numWeeks;
-
-          // Smart heuristics based on how far along we are
-          if (numWeeks === 1) {
-            focusArea = `Intensive Review & Practice`;
-            tasks = [
-              `Day 1-2: Core Concepts of ${subject}`,
-              `Day 3-4: Practice Problems & Application`,
-              `Day 5-6: Mock Tests & Weakness Review`,
-              `Day 7: Final Polish`
-            ];
-          } else if (percentComplete <= 0.25) {
-            focusArea = `Foundations of ${subject}`;
-            tasks = [
-              `Read Introductory Chapters / Materials`,
-              `Setup Development / Study Environment`,
-              `Summarize Key Terms`
-            ];
-          } else if (percentComplete <= 0.60) {
-            focusArea = `Deep Dive into Core Topics`;
-            tasks = [
-              `Break down complex ${baseSubject} modules`,
-              `Complete mid-level assignments/practice`,
-              `Review previous week's notes`
-            ];
-          } else if (percentComplete <= 0.85) {
-            focusArea = `Advanced Concepts & Application`;
-            tasks = [
-              `Work on major projects or case studies`,
-              `Relate ${baseSubject} concepts to real-world scenarios`,
-              `Start compiling a comprehensive study guide`
-            ];
-          } else {
-            focusArea = `Final Review & Mastery`;
-            tasks = [
-              `Take full-length mock exams`,
-              `Identify and tackle final completely weak areas`,
-              `Rest and mentally prepare for actual test/goal`
-            ];
-          }
-
-          weeklyPlan.push({
-            week: i,
-            focusArea: focusArea,
-            estimatedHours: weeklyHours,
-            tasks: tasks
-          });
-        }
-
-        return {
-          title: `${subject} Mastery Plan`,
-          totalDuration: timeframeStr,
-          weeklyPlan: weeklyPlan,
-          studyTips: [
-            `Use the Pomodoro Technique: Study for 25 mins, rest for 5 mins to maximize focus on ${baseSubject}.`,
-            `Active Recall: Instead of re-reading, try to teach the concept to an imaginary friend.`,
-            `Consistency is key: Sticking to ${weeklyHours} hours/week is better than cramming multiple hours at the end.`
-          ]
-        };
-      }
-
-      function renderAIPlan(data) {
-        document.getElementById('aiPlanTitle').textContent = data.title || 'Your Personalized Study Plan';
-        document.getElementById('aiPlanDuration').textContent = `Total Duration: ${data.totalDuration || 'Not specified'}`;
-
-        const modulesContainer = document.getElementById('aiPlanModules');
-        modulesContainer.innerHTML = '';
-
-        if (data.weeklyPlan && Array.isArray(data.weeklyPlan)) {
-          data.weeklyPlan.forEach(week => {
-            const weekCard = document.createElement('div');
-            weekCard.style.cssText = 'background: var(--bg-card, white); border: 1px solid #e6e6e6; border-radius: 10px; padding: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);';
-
-            const tasksHtml = (week.tasks || []).map(task => `<li style="margin-bottom:5px; display:flex; gap:8px;"><i class="fas fa-check-circle" style="color:#28a745; margin-top:3px;"></i> <span>${task}</span></li>`).join('');
-
-            weekCard.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding-bottom:10px; margin-bottom:10px;">
-            <h4 style="color:#0f2b46; font-size:16px;">Week ${week.week}: ${week.focusArea || 'General Study'}</h4>
-            <span class="week-badge" style="background:#e8f4fd; color:#0071e3; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:600;">${week.estimatedHours || 0} hrs</span>
-          </div>
-          <ul style="list-style:none; padding:0; color:#555; font-size:14px;">
-            ${tasksHtml}
-          </ul>
-        `;
-            modulesContainer.appendChild(weekCard);
-          });
-        }
-
-        const tipsContainer = document.getElementById('aiStudyTips');
-        tipsContainer.innerHTML = '';
-        if (data.studyTips && Array.isArray(data.studyTips)) {
-          data.studyTips.forEach(tip => {
-            const li = document.createElement('li');
-            li.textContent = tip;
-            tipsContainer.appendChild(li);
-          });
-        }
-
-        aiPlanResult.style.display = 'block';
-      }
+      if (event.target === document.getElementById('assignmentModal')) closeAssignmentModal();
+      if (event.target === document.getElementById('goalModal')) closeGoalModal();
+      if (event.target === document.getElementById('dayDetailsModal')) closeDayDetailsModal();
+      if (event.target === document.getElementById('bulkDatesheetModal')) closeBulkDatesheetModal();
     });
   </script>
 
