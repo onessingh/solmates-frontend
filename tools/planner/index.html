@@ -1686,8 +1686,241 @@
       }
     }
 
+    /* Mobile Bottom App Navigation Bar (< 768px) + Collapsible Setup + Quiz & 3-Hr Simulator */
+    .mobile-bottom-nav {
+      display: none;
+    }
+
+    .setup-advanced-box {
+      margin-top: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+    .setup-advanced-box > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+    .setup-advanced-box > summary::-webkit-details-marker { display: none; }
+    .setup-advanced-box > summary .summary-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .setup-advanced-box > summary .summary-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--brand-primary);
+      background: #e0f2fe;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .setup-advanced-box[open] > summary {
+      border-bottom: 1px solid var(--border-color);
+      background: #f1f5f9;
+    }
+    .setup-advanced-box[open] > summary .summary-chevron {
+      transform: rotate(180deg);
+    }
+    .setup-advanced-body {
+      padding: 14px;
+    }
+
+    .quiz-meta-bar, .sim-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 14px 0;
+    }
+    .quiz-card, .sim-question-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .quiz-q-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .quiz-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .quiz-opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: #f8fafc;
+      color: var(--text-dark);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      line-height: 1.35;
+    }
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--brand-primary);
+      background: #eff6ff;
+    }
+    .quiz-opt-btn.correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+      font-weight: 700;
+    }
+    .quiz-opt-btn.wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+    .quiz-explain-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      background: #f0f9ff;
+      border-left: 3px solid var(--brand-primary);
+      color: #0f2b46;
+      display: none;
+    }
+    .sim-timer-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--brand-primary);
+      background: #e0f2fe;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .sim-q-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ede9fe;
+      color: #5b21b6;
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 767px) {
+      body {
+        padding-bottom: 88px !important;
+      }
+      .workspace-tabs-wrap {
+        display: none !important;
+      }
+      .mobile-bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 950;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 2px;
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border-color);
+        box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+      }
+      .mob-nav-btn {
+        border: none;
+        background: transparent;
+        color: var(--text-lighter);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 6px 2px;
+        border-radius: 10px;
+        font-size: 10.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        min-height: 48px;
+      }
+      .mob-nav-btn i {
+        font-size: 16px;
+      }
+      .mob-nav-btn.active {
+        color: var(--brand-primary);
+        background: #eff6ff;
+        font-weight: 700;
+      }
+      .planner-container {
+        padding: 12px 10px 24px !important;
+        gap: 14px !important;
+      }
+      .planner-header {
+        padding: 16px 14px !important;
+        border-radius: 16px !important;
+      }
+      .planner-section {
+        padding: 14px 12px !important;
+        border-radius: 14px !important;
+      }
+      .stats-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      .stat-card {
+        padding: 10px 8px !important;
+      }
+      .stat-value {
+        font-size: 20px !important;
+      }
+      .quiz-options-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .plan-tab-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px !important;
+      }
+      .plan-tab-btn {
+        flex: 1 1 calc(50% - 6px);
+        justify-content: center;
+        padding: 8px 10px !important;
+        font-size: 12px !important;
+      }
+      .btn, .mode-pill, .utility-chip {
+        min-height: 40px;
+      }
+      .sol-ad-bottom {
+        margin-bottom: 84px !important;
+      }
+    }
+
     @media print {
-      .top-nav, .header-bar, .header-actions-bar, .sol-ad-banner, .modal, .btn, button, .preset-bar, .topic-add-row, .datesheet-add-grid, .swipe-hint {
+      .top-nav, .header-bar, .header-actions-bar, .sol-ad-banner, .modal, .btn, button, .preset-bar, .topic-add-row, .datesheet-add-grid, .swipe-hint, .mobile-bottom-nav, .workspace-tabs-wrap {
         display: none !important;
       }
       .planner-container {
@@ -1819,6 +2052,15 @@
         .ws-tab-btn:hover { background: #334155 !important; color: #fff !important; }
         .ws-tab-btn.active { background: #0071e3 !important; color: #fff !important; }
         .active-context-pill { background: #1e3a8a !important; border-color: #3b82f6 !important; color: #eff6ff !important; }
+        .mobile-bottom-nav { background: rgba(15, 23, 42, 0.96) !important; border-top-color: #334155 !important; }
+        .mob-nav-btn { color: #94a3b8 !important; }
+        .mob-nav-btn.active { background: #1e3a8a !important; color: #eff6ff !important; }
+        .setup-advanced-box { background: #0f172a !important; border-color: #334155 !important; }
+        .setup-advanced-box > summary { color: #e2e8f0 !important; }
+        .setup-advanced-box[open] > summary { background: #1e293b !important; border-color: #334155 !important; }
+        .quiz-meta-bar, .sim-top-bar, .quiz-card, .sim-question-card { background: #0f172a !important; border-color: #334155 !important; }
+        .quiz-opt-btn { background: #1e293b !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+        .quiz-explain-box { background: #1e293b !important; color: #e2e8f0 !important; }
 </style>
 <script>
     (function() {
@@ -2034,41 +2276,52 @@
             </div>
           </div>
 
-          <form id="semesterForm" class="semester-form">
-            <div class="form-group">
-              <label for="semesterName">Semester Name</label>
-              <input type="text" id="semesterName" class="form-control" placeholder="e.g., DU SOL MBA Sem 1" required>
+          <details class="setup-advanced-box" id="manualSetupDetails">
+            <summary>
+              <span class="summary-left"><i class="fas fa-sliders-h"></i> Customize Dates, Courses &amp; Study Hours</span>
+              <span style="display:flex; align-items:center; gap:8px;">
+                <span class="summary-badge">Optional</span>
+                <i class="fas fa-chevron-down summary-chevron" style="transition:transform 0.2s;"></i>
+              </span>
+            </summary>
+            <div class="setup-advanced-body">
+              <form id="semesterForm" class="semester-form">
+                <div class="form-group">
+                  <label for="semesterName">Semester Name</label>
+                  <input type="text" id="semesterName" class="form-control" placeholder="e.g., DU SOL MBA Sem 1" required>
+                </div>
+                <div class="btn-row-split">
+                  <div class="form-group">
+                    <label for="startDate">Start Date</label>
+                    <input type="date" id="startDate" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="endDate">End Date</label>
+                    <input type="date" id="endDate" class="form-control" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="courses">Courses (comma separated)</label>
+                  <input type="text" id="courses" class="form-control" placeholder="e.g., Strategic Analysis, Financial Management" required>
+                </div>
+                <div class="form-group">
+                  <label for="availableHours">Available Study Hours/Day</label>
+                  <input type="number" id="availableHours" class="form-control" placeholder="4" min="1" max="16" value="4">
+                </div>
+                <div class="btn-row-split">
+                  <button type="submit" class="btn">
+                    <i class="fas fa-save"></i> Save Plan
+                  </button>
+                  <button type="button" class="btn btn-success" onclick="generateSmartSchedule()">
+                    <i class="fas fa-magic"></i> Smart Timetable
+                  </button>
+                </div>
+                <button type="button" class="btn btn-danger-outline" onclick="deleteSemesterPlan()" style="margin-top:6px;">
+                  <i class="fas fa-trash-alt"></i> Reset Saved Plan
+                </button>
+              </form>
             </div>
-            <div class="btn-row-split">
-              <div class="form-group">
-                <label for="startDate">Start Date</label>
-                <input type="date" id="startDate" class="form-control" required>
-              </div>
-              <div class="form-group">
-                <label for="endDate">End Date</label>
-                <input type="date" id="endDate" class="form-control" required>
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="courses">Courses (comma separated)</label>
-              <input type="text" id="courses" class="form-control" placeholder="e.g., Strategic Analysis, Financial Management" required>
-            </div>
-            <div class="form-group">
-              <label for="availableHours">Available Study Hours/Day</label>
-              <input type="number" id="availableHours" class="form-control" placeholder="4" min="1" max="16" value="4">
-            </div>
-            <div class="btn-row-split">
-              <button type="submit" class="btn">
-                <i class="fas fa-save"></i> Save Plan
-              </button>
-              <button type="button" class="btn btn-success" onclick="generateSmartSchedule()">
-                <i class="fas fa-magic"></i> Smart Timetable
-              </button>
-            </div>
-            <button type="button" class="btn btn-danger-outline" onclick="deleteSemesterPlan()" style="margin-top:6px;">
-              <i class="fas fa-trash-alt"></i> Reset Saved Plan
-            </button>
-          </form>
+          </details>
         </div>
 
         <!-- Right Column: Subject Progress + Quick SOLMATES Study Tools -->
@@ -2090,6 +2343,9 @@
                 <p>Select a Program &amp; Semester on the left to see progress bars</p>
               </div>
             </div>
+            <button type="button" class="btn btn-primary" style="margin-top:12px;" onclick="showPlannerTab('library')">
+              <i class="fas fa-book-open"></i> Open PYQs, Notes &amp; Important Topics →
+            </button>
           </div>
 
           <div class="planner-section">
@@ -2392,10 +2648,16 @@
                 <i class="fas fa-calendar-alt"></i> Study Plan
               </button>
               <button type="button" class="plan-tab-btn" id="tabBtnCramPlan" onclick="switchPlanBuilderTab('cram')">
-                <i class="fas fa-fire"></i> Last-Night Cram (6h/12h/24h)
+                <i class="fas fa-fire"></i> Last-Night Cram
               </button>
               <button type="button" class="plan-tab-btn" id="tabBtnAnswerBuilder" onclick="switchPlanBuilderTab('answer')">
-                <i class="fas fa-pen-fancy"></i> Exam English Structurer
+                <i class="fas fa-pen-fancy"></i> Exam English
+              </button>
+              <button type="button" class="plan-tab-btn" id="tabBtnDailyQuiz" onclick="switchPlanBuilderTab('quiz')">
+                <i class="fas fa-bullseye"></i> 5-Q Daily Quiz
+              </button>
+              <button type="button" class="plan-tab-btn" id="tabBtnExamSimulator" onclick="switchPlanBuilderTab('simulator')">
+                <i class="fas fa-stopwatch"></i> 3-Hr Simulator
               </button>
             </div>
           </div>
@@ -2498,6 +2760,46 @@
                 <div class="answer-preview-box" id="ansPreviewBox">Enter a topic and rough Hinglish points on the left, then click "Structure Exam Answer" to get a clean university-ready MBA answer outline.</div>
               </div>
             </div>
+          </div>
+
+          <!-- Sub-tab 4: 5-Q Daily Practice Quiz (Offline MBA + Hinglish Explanations) -->
+          <div id="dailyQuizBuilder" style="display:none;">
+            <div class="quiz-meta-bar">
+              <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; flex:1; min-width:220px;">
+                <select id="quizSubjectSelect" class="form-control" style="max-width:280px; font-size:13px;">
+                  <option value="ALL">All Active MBA Subjects (Mixed)</option>
+                </select>
+                <button type="button" class="btn btn-primary" style="width:auto; padding:8px 16px; margin:0;" onclick="generateDailyQuiz(true)">
+                  <i class="fas fa-random"></i> New 5 Questions
+                </button>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <span id="dailyQuizScoreBadge" class="datesheet-badge">Score: 0 / 5</span>
+                <button type="button" class="utility-chip" onclick="logQuizToFocusStreak()"><i class="fas fa-fire"></i> Log to Streak</button>
+              </div>
+            </div>
+            <div id="dailyQuizList"></div>
+          </div>
+
+          <!-- Sub-tab 5: 3-Hour / 70-Mark DU SOL Exam Simulator -->
+          <div id="examSimulatorBuilder" style="display:none;">
+            <div class="sim-top-bar">
+              <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; flex:1; min-width:220px;">
+                <select id="simSubjectSelect" class="form-control" style="max-width:280px; font-size:13px;">
+                  <option value="Organisational Behaviour">Organisational Behaviour</option>
+                </select>
+                <button type="button" class="btn btn-primary" style="width:auto; padding:8px 14px; margin:0;" onclick="buildExamSimulatorPaper()">
+                  <i class="fas fa-file-signature"></i> Load 70-Mark Paper
+                </button>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <span class="sim-timer-pill" id="simTimerDisplay">03:00:00</span>
+                <button type="button" class="utility-chip" id="simStartPauseBtn" onclick="toggleSimTimer()"><i class="fas fa-play"></i> Start</button>
+                <button type="button" class="utility-chip" onclick="resetSimTimer()"><i class="fas fa-redo"></i> Reset</button>
+              </div>
+            </div>
+            <div id="simPaperStatus" style="font-size:12.5px; color:var(--text-lighter); margin-bottom:10px;">Select your subject and tap Load 70-Mark Paper (uses live synced Predicted/PYQ questions automatically when loaded).</div>
+            <div id="simPaperQuestions"></div>
           </div>
 
           <!-- Loading State -->
@@ -2807,6 +3109,29 @@
       return 'https://api.solmates.in/api';
     }
 
+    let workingSolApiBase = '';
+    async function fetchSolApiJson(path, fallbackValue = null, timeoutMs = 4500) {
+      const primary = getSolApiBase();
+      const backup = 'https://api-backup.solmates.in/api';
+      const bases = Array.from(new Set([workingSolApiBase, primary, backup].filter(Boolean)));
+      for (const baseUrl of bases) {
+        let timer = null;
+        try {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          if (ctrl) timer = setTimeout(() => ctrl.abort(), timeoutMs);
+          const res = await fetch(`${baseUrl}${path}`, ctrl ? { signal: ctrl.signal } : undefined);
+          if (timer) clearTimeout(timer);
+          if (res.ok) {
+            workingSolApiBase = baseUrl;
+            return await res.json();
+          }
+        } catch (err) {
+          if (timer) clearTimeout(timer);
+        }
+      }
+      return fallbackValue;
+    }
+
     const PROGRAM_DATA = {
       general: {
         label: 'General MBA',
@@ -3089,11 +3414,14 @@
       document.querySelectorAll('.workspace-pane').forEach(p => {
         p.classList.toggle('active', p.id === `pane-${target}`);
       });
-      document.querySelectorAll('#plannerMainTabs .ws-tab-btn').forEach(b => {
+      document.querySelectorAll('#plannerMainTabs .ws-tab-btn, #mobileBottomNav .mob-nav-btn').forEach(b => {
         b.classList.toggle('active', b.getAttribute('data-ws-tab') === target);
       });
       if (!skipSave) {
         localStorage.setItem('plannerActiveTab', target);
+      }
+      if (window.innerWidth < 768 && !skipSave) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
       if (target === 'library') {
         const key = `${document.getElementById('libProgramSwitch')?.value || 'general'}_${document.getElementById('libSemSwitch')?.value || selectedSemester}`;
@@ -3315,12 +3643,11 @@
       if (statusEl) statusEl.textContent = `Syncing live ${prog === 'healthcare' ? 'MBA Healthcare' : 'General MBA'} Sem ${sem} PYQs, Notes, E-Books & One-Shot...`;
 
       try {
-        const base = getSolApiBase();
         const [pyqRes, ebRes, osRes, notesRes] = await Promise.all([
-          fetch(`${base}/sol/folders/${pyqCat}/${sem}?all=true`).then(r => r.ok ? r.json() : { data: [] }).catch(() => ({ data: [] })),
-          fetch(`${base}/sol/folders/${ebCat}/${sem}?all=true`).then(r => r.ok ? r.json() : { data: [] }).catch(() => ({ data: [] })),
-          fetch(`${base}/sol/folders/${osCat}/${sem}?all=true`).then(r => r.ok ? r.json() : { data: [] }).catch(() => ({ data: [] })),
-          fetch(`${base}/sol/folders/${notesCat}/${sem}?all=true`).then(r => r.ok ? r.json() : { data: [] }).catch(() => ({ data: [] }))
+          fetchSolApiJson(`/sol/folders/${pyqCat}/${sem}?all=true`, { data: [] }),
+          fetchSolApiJson(`/sol/folders/${ebCat}/${sem}?all=true`, { data: [] }),
+          fetchSolApiJson(`/sol/folders/${osCat}/${sem}?all=true`, { data: [] }),
+          fetchSolApiJson(`/sol/folders/${notesCat}/${sem}?all=true`, { data: [] })
         ]);
 
         const pyqSubjects = buildTreeSubjectsFromFolders(pyqRes.data || []);
@@ -3476,7 +3803,7 @@
         return pyqAnalysisCache[key];
       }
       try {
-        const res = await fetch(`${getSolApiBase()}/sol/pyq-analyzer/${sem}/${encodeURIComponent(folderId)}`).then(r => r.ok ? r.json() : null);
+        const res = await fetchSolApiJson(`/sol/pyq-analyzer/${sem}/${encodeURIComponent(folderId)}`, null);
         const data = (res && res.data) ? res.data : null;
         pyqAnalysisCache[key] = data;
         return data;
@@ -3519,7 +3846,6 @@
       document.getElementById('subjectIntelModal').style.display = 'flex';
       document.body.style.overflow = 'hidden';
 
-      const base = getSolApiBase();
       const osCat = `${prefix}oneshot`;
 
       // 1. Fetch One-Shot PDFs (root folder + non-restricted child subfolders; strictly skips BRAHMASTRA & TRINETRA)
@@ -3535,10 +3861,8 @@
           });
           const itemArrays = await Promise.all(
             childFolderIds.map(fid =>
-              fetch(`${base}/sol/${osCat}/${sem}?folderId=${encodeURIComponent(fid)}`)
-                .then(r => r.ok ? r.json() : { data: [] })
-                .then(d => d.data || [])
-                .catch(() => [])
+              fetchSolApiJson(`/sol/${osCat}/${sem}?folderId=${encodeURIComponent(fid)}`, { data: [] })
+                .then(d => (d && d.data) || [])
             )
           );
           oneShotPdfs = itemArrays.flat().filter(it => {
@@ -3907,6 +4231,22 @@
         topicFilterSelect.innerHTML = '<option value="ALL">All Subjects</option>' +
           allTopicSubjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
         if (prev === 'ALL' || allTopicSubjects.includes(prev)) topicFilterSelect.value = prev;
+      }
+
+      const quizSelect = document.getElementById('quizSubjectSelect');
+      if (quizSelect) {
+        const prev = quizSelect.value;
+        quizSelect.innerHTML = '<option value="ALL">All Active MBA Subjects (Mixed)</option>' +
+          allTopicSubjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        if (prev === 'ALL' || allTopicSubjects.includes(prev)) quizSelect.value = prev;
+      }
+
+      const simSelect = document.getElementById('simSubjectSelect');
+      if (simSelect) {
+        const prev = simSelect.value;
+        const list = allTopicSubjects.length ? allTopicSubjects : ['Organisational Behaviour', 'Managerial Economics', 'Marketing Management'];
+        simSelect.innerHTML = list.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        if (list.includes(prev)) simSelect.value = prev;
       }
 
       updateFocusDisplay();
@@ -5076,25 +5416,42 @@
       generateCalendar();
     }
 
-    // ========== SMART PLAN, LAST-NIGHT CRAM & EXAM ENGLISH SUB-TABS ==========
+    // ========== SMART PLAN, CRAM, EXAM ENGLISH, QUIZ & 3-HR SIMULATOR SUB-TABS ==========
     function switchPlanBuilderTab(tab) {
       const isStd = tab === 'standard';
       const isCram = tab === 'cram';
       const isAns = tab === 'answer';
+      const isQuiz = tab === 'quiz';
+      const isSim = tab === 'simulator';
 
       document.getElementById('standardPlanBuilder').style.display = isStd ? 'block' : 'none';
       document.getElementById('cramPlanBuilder').style.display = isCram ? 'block' : 'none';
       const ansEl = document.getElementById('examEnglishBuilder');
       if (ansEl) ansEl.style.display = isAns ? 'block' : 'none';
+      const quizEl = document.getElementById('dailyQuizBuilder');
+      if (quizEl) quizEl.style.display = isQuiz ? 'block' : 'none';
+      const simEl = document.getElementById('examSimulatorBuilder');
+      if (simEl) simEl.style.display = isSim ? 'block' : 'none';
 
       const resEl = document.getElementById('aiPlanResult');
-      if (resEl && isAns) resEl.style.display = 'none';
-      else if (resEl && !isAns && activeStudyPlan) resEl.style.display = 'block';
+      if (resEl && (isAns || isQuiz || isSim)) resEl.style.display = 'none';
+      else if (resEl && (isStd || isCram) && activeStudyPlan) resEl.style.display = 'block';
 
       document.getElementById('tabBtnStandardPlan').classList.toggle('active', isStd);
       document.getElementById('tabBtnCramPlan').classList.toggle('active', isCram);
       const ansBtn = document.getElementById('tabBtnAnswerBuilder');
       if (ansBtn) ansBtn.classList.toggle('active', isAns);
+      const quizBtn = document.getElementById('tabBtnDailyQuiz');
+      if (quizBtn) quizBtn.classList.toggle('active', isQuiz);
+      const simBtn = document.getElementById('tabBtnExamSimulator');
+      if (simBtn) simBtn.classList.toggle('active', isSim);
+
+      if (isQuiz && !document.getElementById('dailyQuizList')?.children.length) {
+        generateDailyQuiz(false);
+      }
+      if (isSim && !document.getElementById('simPaperQuestions')?.children.length) {
+        buildExamSimulatorPaper();
+      }
     }
 
     function handleGenerateStandardPlan() {
@@ -5282,28 +5639,40 @@
     const HINGLISH_ACADEMIC_MAP = [
       [/\biska matlab hai\b|\biska matlab\b|\bmatlab\b/gi, 'this signifies that'],
       [/\bisliye\b|\bisiliye\b|\btabhi\b/gi, 'consequently,'],
-      [/\bjaise ki\b|\bjaise\b/gi, 'for instance'],
+      [/\bjaise ki\b|\bjaise\b/gi, 'for instance,'],
       [/\bbohot important hai\b|\bbahut important hai\b|\bbohot zaroori hai\b|\bzaroori hai\b/gi, 'is strategically critical'],
+      [/\bbohot zaroorat hai\b|\bzaroorat hai\b/gi, 'is essential'],
       [/\bfayda:\b|\bfayda\b|\bfayde\b/gi, 'Strategic Advantage:'],
       [/\bnuksan:\b|\bnuksan\b|\bnuqsan\b/gi, 'Key Limitation:'],
       [/\bkyunki\b|\bkyoki\b/gi, 'primarily because'],
-      [/\bsirf\b/gi, 'merely'],
+      [/\bsirf\b|\bkeval\b/gi, 'merely'],
       [/\bkaafi nahi hai\b|\bkaafi nahi\b/gi, 'is insufficient on its own'],
-      [/\bsamajh paata hai\b|\bsamajh sakte hai\b/gi, 'can recognize that'],
+      [/\bsamajh paata hai\b|\bsamajh sakte hai\b|\bsamajh sakte hain\b/gi, 'can recognize that'],
+      [/\bsamajhna\b/gi, 'comprehending'],
+      [/\bkar sakta hai\b|\bkar sakti hai\b|\bkar sakte hai\b|\bkar sakte hain\b/gi, 'can effectively'],
+      [/\bmadad karta hai\b|\bmadad karti hai\b/gi, 'directly assists in'],
       [/\bbadhana\b/gi, 'increasing'],
       [/\bghatana\b|\bkam karna\b/gi, 'reducing'],
-      [/\bbadhta hai\b|\bbadhati hai\b/gi, 'significantly enhances'],
+      [/\bbadhta hai\b|\bbadhati hai\b|\bbadhata hai\b/gi, 'significantly enhances'],
       [/\bghatata hai\b|\bkam karta hai\b/gi, 'effectively minimizes'],
       [/\balag factors se hote hai\b|\balag factors se hota hai\b/gi, 'arise from distinct workplace factors'],
+      [/\balag hoti hai\b|\balag hota hai\b|\balag hote hai\b/gi, 'differs significantly'],
       [/\bbasic need hai\b/gi, 'serve as foundational baseline requirements'],
+      [/\bchahiye\b/gi, 'is recommended'],
+      [/\bapna\b|\bapni\b|\bapne\b/gi, 'their own'],
+      [/\bisse\b|\bisase\b/gi, 'through this approach,'],
+      [/\bunke\b|\bunhe\b/gi, 'them'],
       [/\baur\b/gi, 'and'],
+      [/\blekin\b|\bpar\b|\bmagar\b/gi, 'however,'],
+      [/\bagar\b/gi, 'if'],
       [/\bdono\b/gi, 'both dimensions'],
       [/\bhar banda\b|\bhar koi\b/gi, 'every stakeholder'],
       [/\bsame chiz nahi chahta\b/gi, 'does not share identical motivational drivers'],
-      [/\bchiz\b|\bcheez\b/gi, 'factor'],
+      [/\bchiz\b|\bcheez\b/gi, 'element'],
+      [/\bmein\b|\bme\b/gi, 'within'],
       [/\bso\b/gi, 'therefore'],
       [/\bhota hai\b|\bhoti hai\b|\bhote hai\b/gi, 'occurs'],
-      [/\bhai\b/gi, '']
+      [/\bhai\b|\bhain\b/gi, '']
     ];
 
     function upgradeHinglishLine(line) {
@@ -5372,6 +5741,213 @@ To summarize, ${topic} remains indispensable for strategic execution when adapte
       }).catch(() => {
         showMobileNotification('Could not copy automatically — select text manually.');
       });
+    };
+
+    // ========== 5-Q DAILY PRACTICE QUIZ (OFFLINE MBA + HINGLISH) ==========
+    const MBA_DAILY_QUIZ_BANK = [
+      { tag: 'Organisational Behaviour', q: 'According to Herzberg’s Two-Factor Theory, which of the following is a "Motivator" rather than a Hygiene factor?', opts: ['Recognition & career growth', 'Company administrative policy', 'Fixed base monthly salary', 'Air conditioning at workspace'], ans: 0, exp: 'Motivators (Recognition, Achievement, Growth) create intrinsic satisfaction. Salary & workplace conditions are Hygiene factors that mainly prevent dissatisfaction (Hinglish: Salary sirf dissatisfaction rokti hai, asli motivation recognition aur growth se aata hai).' },
+      { tag: 'Organisational Behaviour', q: 'In Tuckman’s 5-stage model of group development, conflict over leadership and roles peaks during which stage?', opts: ['Forming', 'Storming', 'Norming', 'Adjourning'], ans: 1, exp: 'Storming is characterized by interpersonal friction and role clarity negotiation before Norming establishes shared standards (Hinglish: Storming stage me team members ke beech role aur decision control ko lekar friction sabse zyada hoti hai).' },
+      { tag: 'Managerial Economics', q: 'When price elasticity of demand (Ed) is greater than 1 (elastic), cutting product price will:', opts: ['Decrease total revenue', 'Leave total revenue unchanged', 'Increase total revenue', 'Make marginal revenue zero'], ans: 2, exp: 'With elastic demand (% change in Qty > % change in Price), a small price drop generates proportionally larger sales volume, raising TR (Hinglish: Jab demand elastic hoti hai toh price thoda kam karne se bikri zyada badhti hai).' },
+      { tag: 'Managerial Economics', q: 'Which market structure features few interdependent firms, high entry barriers, and a kinked demand curve?', opts: ['Perfect Competition', 'Monopolistic Competition', 'Oligopoly', 'Pure Monopoly'], ans: 2, exp: 'Sweezy’s Kinked Demand Curve explains price rigidity in Oligopoly due to asymmetric competitor reactions (Hinglish: Oligopoly me thodi si companies hoti hain aur sab ek-dusre ke price move ko dhyan me rakhti hain).' },
+      { tag: 'Accounting & Finance', q: 'Which capital budgeting method explicitly uses the Weighted Average Cost of Capital (WACC) as its discount rate and directly measures shareholder value added?', opts: ['Payback Period', 'Accounting Rate of Return (ARR)', 'Net Present Value (NPV)', 'Gross Profit Ratio'], ans: 2, exp: 'NPV discounts future cash flows at WACC and adds positive wealth directly to firm value (Hinglish: NPV time value of money aur cost of capital dono ko consider karke real profit value dikhata hai).' },
+      { tag: 'Accounting & Finance', q: 'Current Ratio equals Current Assets divided by Current Liabilities. The widely used benchmark ratio in MBA working-capital analysis is:', opts: ['0.5 : 1', '1.0 : 1', '2.0 : 1', '5.0 : 1'], ans: 2, exp: 'A 2:1 current ratio provides a comfortable short-term liquidity cushion (Hinglish: Current ratio 2:1 ka matlab company ke paas short-term bills chukane ke liye double liquid assets hain).' },
+      { tag: 'Marketing Management', q: 'In Kotler’s STP framework, dividing buyers by lifestyle, personality, and values is known as:', opts: ['Demographic segmentation', 'Geographic segmentation', 'Psychographic segmentation', 'Behavioral segmentation'], ans: 2, exp: 'Psychographic segmentation focuses on AIO (Activities, Interests, Opinions) & values (Hinglish: Age/income demographic hai, jabki lifestyle aur mindset psychographic segmentation hota hai).' },
+      { tag: 'Marketing Management', q: 'During which stage of the Product Life Cycle (PLC) do industry profits typically peak while competition intensifies rapidly?', opts: ['Introduction', 'Growth', 'Maturity', 'Decline'], ans: 1, exp: 'In the Growth stage, sales scale rapidly and early unit economies yield peak profits before Maturity squeezes margins (Hinglish: Growth stage me demand tezi se badhti hai aur profit margin peak par hota hai).' },
+      { tag: 'Human Resource Management', q: '360-degree performance appraisal reduces rater bias primarily because feedback is collected from:', opts: ['Only the immediate supervisor', 'External government auditors', 'Supervisors, peers, subordinates & self', 'Payroll automation logs only'], ans: 2, exp: 'Multi-source feedback eliminates single-boss halo or recency bias (Hinglish: 360-degree appraisal me boss ke sath teammates aur juniors ka bhi feedback liya jata hai).' },
+      { tag: 'Data Analysis & Operations', q: 'In Statistical Quality Control (SQC), an R-chart (Range chart) monitors which aspect of a manufacturing or service process?', opts: ['Process mean accuracy', 'Process dispersion / variability', 'Total annual revenue', 'Inventory reorder lead time'], ans: 1, exp: 'X-bar charts track process average while R-charts track sample variability/spread (Hinglish: X-bar chart average check karta hai aur R-chart variation ya consistency dekhta hai).' },
+      { tag: 'Healthcare Management', q: 'NABH accreditation in Indian hospitals primarily standardizes:', opts: ['Stock market IPO pricing', 'Patient safety & clinical quality benchmarks', 'Drug import customs tariffs', 'Staff political union rules'], ans: 1, exp: 'NABH (National Accreditation Board for Hospitals & Healthcare Providers) enforces evidence-based clinical safety & quality protocols (Hinglish: NABH accreditation hospital me patient safety aur standardized treatment quality ensure karta hai).' },
+      { tag: 'Strategic & IT Management', q: 'In Porter’s Five Forces framework, low switching costs for consumers directly strengthen:', opts: ['Barrier to entry', 'Bargaining power of buyers', 'Supplier monopoly pricing', 'Government subsidy control'], ans: 1, exp: 'When buyers can switch brands at zero cost, their bargaining power over prices and service rises sharply (Hinglish: Jab customer aasani se dusre brand pe shift ho sake, toh buyer ki bargaining power strong hoti hai).' }
+    ];
+
+    let activeQuizQuestions = [];
+    let quizAnswersState = {};
+
+    window.generateDailyQuiz = function (shuffleNow) {
+      const subjEl = document.getElementById('quizSubjectSelect');
+      const subj = subjEl ? subjEl.value : 'ALL';
+      const listEl = document.getElementById('dailyQuizList');
+      if (!listEl) return;
+
+      let pool = [...MBA_DAILY_QUIZ_BANK];
+      if (subj && subj !== 'ALL') {
+        const kw = subj.toLowerCase().split(/\s+/)[0];
+        const matching = pool.filter(item =>
+          item.tag.toLowerCase().includes(kw) ||
+          (/health|hospital|nabh/i.test(subj) && item.tag.includes('Healthcare')) ||
+          (/finance|account/i.test(subj) && item.tag.includes('Accounting')) ||
+          (/econ/i.test(subj) && item.tag.includes('Economics')) ||
+          (/market/i.test(subj) && item.tag.includes('Marketing')) ||
+          (/hr|human|organis|effect/i.test(subj) && (item.tag.includes('Organisational') || item.tag.includes('Human'))) ||
+          (/data|oper|decision|research|it|mis/i.test(subj) && (item.tag.includes('Data') || item.tag.includes('Strategic')))
+        );
+        const others = pool.filter(x => !matching.includes(x));
+        pool = [...matching, ...others];
+      }
+
+      if (shuffleNow) {
+        pool.sort(() => Math.random() - 0.5);
+      }
+      activeQuizQuestions = pool.slice(0, 5);
+      quizAnswersState = {};
+      updateQuizScoreBadge();
+
+      listEl.innerHTML = activeQuizQuestions.map((item, qIdx) => `
+        <div class="quiz-card" id="quizCard_${qIdx}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <span class="datesheet-badge">${escapeHtml(item.tag)}</span>
+            <span style="font-size:11.5px; color:var(--text-lighter); font-weight:600;">Q${qIdx + 1} of 5</span>
+          </div>
+          <div class="quiz-q-title">${escapeHtml(item.q)}</div>
+          <div class="quiz-options-grid">
+            ${item.opts.map((opt, oIdx) => `
+              <button type="button" class="quiz-opt-btn" onclick="selectDailyQuizOption(${qIdx}, ${oIdx})">
+                <strong>${String.fromCharCode(65 + oIdx)}.</strong> ${escapeHtml(opt)}
+              </button>
+            `).join('')}
+          </div>
+          <div class="quiz-explain-box" id="quizExp_${qIdx}"></div>
+        </div>
+      `).join('');
+    };
+
+    window.selectDailyQuizOption = function (qIdx, chosenIdx) {
+      const qObj = activeQuizQuestions[qIdx];
+      if (!qObj || Object.prototype.hasOwnProperty.call(quizAnswersState, qIdx)) return;
+
+      quizAnswersState[qIdx] = chosenIdx;
+      const card = document.getElementById(`quizCard_${qIdx}`);
+      if (card) {
+        const btns = card.querySelectorAll('.quiz-opt-btn');
+        btns.forEach((b, idx) => {
+          b.disabled = true;
+          if (idx === qObj.ans) b.classList.add('correct');
+          else if (idx === chosenIdx) b.classList.add('wrong');
+        });
+      }
+      const expEl = document.getElementById(`quizExp_${qIdx}`);
+      if (expEl) {
+        const isCorrect = chosenIdx === qObj.ans;
+        expEl.style.display = 'block';
+        expEl.innerHTML = `<strong>${isCorrect ? '✅ Correct!' : '❌ Review Concept:'}</strong> ${escapeHtml(qObj.exp)}`;
+      }
+      updateQuizScoreBadge();
+    };
+
+    function updateQuizScoreBadge() {
+      const badge = document.getElementById('dailyQuizScoreBadge');
+      if (!badge) return;
+      const answered = Object.keys(quizAnswersState).length;
+      const correctCount = Object.entries(quizAnswersState).filter(([qi, ansIdx]) => activeQuizQuestions[Number(qi)]?.ans === ansIdx).length;
+      badge.textContent = `Score: ${correctCount} / ${answered || activeQuizQuestions.length || 5}`;
+    }
+
+    window.logQuizToFocusStreak = function () {
+      const subj = document.getElementById('quizSubjectSelect')?.value || 'MBA Daily Quiz';
+      const correctCount = Object.entries(quizAnswersState).filter(([qi, ansIdx]) => activeQuizQuestions[Number(qi)]?.ans === ansIdx).length;
+      focusLogs.unshift({
+        id: 'quiz_' + Date.now(),
+        subject: subj === 'ALL' ? 'MBA 5-Q Challenge' : subj,
+        minutes: 10,
+        note: `Completed 5-Q Daily Quiz (${correctCount}/5)`,
+        date: localYMD(new Date())
+      });
+      localStorage.setItem('focusLogs', JSON.stringify(focusLogs));
+      renderFocusLogs();
+      showMobileNotification(`Logged 5-Q Quiz (${correctCount}/5) to Study Streak!`);
+    };
+
+    // ========== 3-HOUR / 70-MARK DU SOL EXAM SIMULATOR ==========
+    let simRemainingSeconds = 10800; // 3 hours
+    let simTimerHandle = null;
+
+    function renderSimTimerDisplay() {
+      const el = document.getElementById('simTimerDisplay');
+      if (!el) return;
+      const hrs = Math.floor(simRemainingSeconds / 3600);
+      const mins = Math.floor((simRemainingSeconds % 3600) / 60);
+      const secs = simRemainingSeconds % 60;
+      el.textContent = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    window.toggleSimTimer = function () {
+      const btn = document.getElementById('simStartPauseBtn');
+      if (simTimerHandle) {
+        clearInterval(simTimerHandle);
+        simTimerHandle = null;
+        if (btn) btn.innerHTML = '<i class="fas fa-play"></i> Resume';
+        return;
+      }
+      if (btn) btn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+      simTimerHandle = setInterval(() => {
+        if (simRemainingSeconds > 0) {
+          simRemainingSeconds -= 1;
+          renderSimTimerDisplay();
+        } else {
+          clearInterval(simTimerHandle);
+          simTimerHandle = null;
+          if (btn) btn.innerHTML = '<i class="fas fa-check"></i> Time Up';
+          showMobileNotification('3-Hour Exam Simulator Finished!');
+        }
+      }, 1000);
+    };
+
+    window.resetSimTimer = function () {
+      if (simTimerHandle) { clearInterval(simTimerHandle); simTimerHandle = null; }
+      simRemainingSeconds = 10800;
+      renderSimTimerDisplay();
+      const btn = document.getElementById('simStartPauseBtn');
+      if (btn) btn.innerHTML = '<i class="fas fa-play"></i> Start';
+    };
+
+    window.buildExamSimulatorPaper = function () {
+      const subj = document.getElementById('simSubjectSelect')?.value || 'Organisational Behaviour';
+      const statusEl = document.getElementById('simPaperStatus');
+      const wrap = document.getElementById('simPaperQuestions');
+      if (!wrap) return;
+
+      // Try pulling cached live PYQ predicted/high-frequency questions if present for active context
+      let livePrompts = [];
+      Object.values(pyqAnalysisCache).forEach(analysis => {
+        if (!analysis) return;
+        const folderLabel = (analysis.subjectName || analysis.folderName || '').toLowerCase();
+        if (!folderLabel || folderLabel.includes(subj.toLowerCase().split(' ')[0])) {
+          const preds = Array.isArray(analysis.predictedQuestions) ? analysis.predictedQuestions : [];
+          preds.forEach(p => {
+            const txt = typeof p === 'string' ? p : (p.question || p.title || '');
+            if (txt) livePrompts.push(txt);
+          });
+        }
+      });
+
+      const subjTopics = syllabusTopics.filter(t => normSubjectKey(t.subject) === normSubjectKey(subj)).slice(0, 6);
+      const t0 = subjTopics[0]?.title || `Core Principles & Frameworks of ${subj}`;
+      const t1 = subjTopics[1]?.title || `Strategic Models & Decision Applications in ${subj}`;
+      const t2 = subjTopics[2]?.title || `Emerging Trends & Indian Enterprise Practices`;
+
+      const fallbackQuestions = [
+        { qNo: 'Q1 (Compulsory Case / Short Notes)', marks: '14 Marks', prompt: livePrompts[0] || `Critically evaluate a practical business scenario involving ${t0}. Outline your strategic diagnosis and management recommendations.` },
+        { qNo: 'Q2 (Analytical Essay)', marks: '14 Marks', prompt: livePrompts[1] || `Explain key theoretical models under ${t1}. Illustrate your answer with labeled diagrams and Indian corporate examples.` },
+        { qNo: 'Q3 (Compare & Contrast)', marks: '14 Marks', prompt: livePrompts[2] || `Differentiate core approaches in ${subj} and examine how managers measure operational effectiveness.` },
+        { qNo: 'Q4 (Applied Problem)', marks: '14 Marks', prompt: livePrompts[3] || `Discuss challenges in implementing ${t2} across Indian organizations and suggest a phased execution roadmap.` },
+        { qNo: 'Q5 (Short Notes — Any Two)', marks: '14 Marks', prompt: livePrompts[4] || `Write structured short notes on any two high-frequency ${subj} concepts from recent DU SOL question papers.` }
+      ];
+
+      if (statusEl) {
+        statusEl.textContent = livePrompts.length
+          ? `Loaded ${livePrompts.length} live Predicted/PYQ prompts for ${subj} • 70 Marks Pattern (3 Hours)`
+          : `DU SOL 70-Mark Pattern ready for ${subj} (${subjTopics.length ? 'grounded in your synced chapters' : 'standard pattern'}). Tip: Open Insights on any PYQ subject first to inject live Predicted Questions!`;
+      }
+
+      wrap.innerHTML = fallbackQuestions.map((q, idx) => `
+        <div class="sim-question-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span class="sim-q-badge">${escapeHtml(q.qNo)}</span>
+            <span style="font-size:12px; font-weight:700; color:var(--brand-primary);">${escapeHtml(q.marks)} • Recommended ~32 mins</span>
+          </div>
+          <div style="font-size:14px; font-weight:600; color:var(--text-dark); margin:6px 0 10px; line-height:1.45;">${escapeHtml(q.prompt)}</div>
+          <textarea class="form-control" rows="3" placeholder="Write your key headings, diagram idea & Indian business example for Q${idx + 1}..."></textarea>
+        </div>
+      `).join('');
     };
 
     // ========== BACKUP EXPORT / RESTORE ==========
@@ -5512,6 +6088,30 @@ To summarize, ${topic} remains indispensable for strategic execution when adapte
 
 
 
+
+  <!-- Fixed Mobile Bottom App Navigation (< 768px) -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile Study Planner Navigation">
+    <button type="button" class="mob-nav-btn active" data-ws-tab="setup" onclick="showPlannerTab('setup')">
+      <i class="fas fa-sliders-h"></i>
+      <span>Setup</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-ws-tab="library" onclick="showPlannerTab('library')">
+      <i class="fas fa-book-open"></i>
+      <span>PYQs</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-ws-tab="exams" onclick="showPlannerTab('exams')">
+      <i class="fas fa-calendar-check"></i>
+      <span>Exams</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-ws-tab="focus" onclick="showPlannerTab('focus')">
+      <i class="fas fa-bullseye"></i>
+      <span>Practice</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-ws-tab="tasks" onclick="showPlannerTab('tasks')">
+      <i class="fas fa-tasks"></i>
+      <span>Tasks</span>
+    </button>
+  </nav>
 
     <!-- Clean Non-Intrusive Bottom Ad Banner -->
   <div class="sol-ad-banner sol-ad-bottom">

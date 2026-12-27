@@ -1,9 +1,9 @@
 /**
- * SOLMATES Service Worker (v976 - Active Backup Backend & Instant Cache Sync)
+ * SOLMATES Service Worker (v977 - Study Planner Mobile App Bar, Quiz & 3-Hr Simulator)
  * Handles offline static caching & lets browser HTTP ETags handle API revalidation.
  */
 
-const CACHE_NAME = 'solmates-cache-v976';
+const CACHE_NAME = 'solmates-cache-v977';
 
 const STATIC_ASSETS = [
     '/android-chrome-192x192.png',
