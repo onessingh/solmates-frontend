@@ -306,19 +306,29 @@
     .section-header {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 15px;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
       padding-bottom: 12px;
-      border-bottom: 1px solid #f0f0f0;
+      border-bottom: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 220px;
     }
 
     .section-header i {
-      font-size: 20px;
+      font-size: 18px;
       color: var(--brand-primary);
       width: 36px;
       height: 36px;
-      background: rgba(15, 43, 70, 0.1);
-      border-radius: 50%;
+      background: rgba(15, 43, 70, 0.08);
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -326,14 +336,127 @@
     }
 
     .section-header h2 {
-      font-size: 18px;
+      font-size: 17px;
+      font-weight: 700;
       color: var(--brand-primary);
-      line-height: 1.3;
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .section-subtitle {
+      font-size: 12px;
+      color: var(--text-lighter);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    .mode-switch-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .mode-seg-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .mode-seg-btn.active {
+      background: #0f2b46;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 43, 70, 0.18);
+    }
+
+    .mode-seg-btn.exam-active {
+      background: #b91c1c;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(185, 28, 28, 0.22);
+    }
+
+    .mode-guide-banner {
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .mode-guide-banner.exam-mode {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .progress-row-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .progress-row-title {
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .progress-row-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .progress-del-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #dc2626;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 11px;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .progress-del-btn:hover {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
     }
 
     @media (min-width: 768px) {
       .section-header h2 {
-        font-size: 20px;
+        font-size: 19px;
       }
     }
 
@@ -1911,6 +2034,71 @@
         padding: 8px 10px !important;
         font-size: 12px !important;
       }
+      .section-header {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 10px !important;
+      }
+      .section-header > div:last-child:not(.section-title-group),
+      .section-header > button,
+      .section-header > select,
+      .section-header > span.datesheet-badge {
+        align-self: flex-start;
+      }
+      .section-header .plan-tab-bar,
+      .library-ctrl-bar {
+        width: 100%;
+      }
+      .library-ctrl-bar {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px !important;
+      }
+      .library-ctrl-bar > button {
+        grid-column: 1 / -1;
+        justify-content: center;
+      }
+      .focus-display {
+        padding: 16px 12px !important;
+      }
+      .focus-clock {
+        font-size: 40px !important;
+      }
+      .focus-meta-row {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        text-align: center;
+        font-size: 11.5px !important;
+      }
+      .assignment-item {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+      }
+      .ds-toolbar {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px !important;
+      }
+      .ds-toolbar .utility-chip {
+        justify-content: center;
+      }
+      .datesheet-item {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px !important;
+      }
+      .answer-builder-grid textarea.form-control,
+      .sim-question-card textarea.form-control,
+      .form-control {
+        font-size: 14px !important;
+      }
+      .answer-preview-box {
+        padding: 12px !important;
+        font-size: 13px !important;
+        min-height: 150px !important;
+      }
       .btn, .mode-pill, .utility-chip {
         min-height: 40px;
       }
@@ -1920,18 +2108,43 @@
     }
 
     @media print {
-      .top-nav, .header-bar, .header-actions-bar, .sol-ad-banner, .modal, .btn, button, .preset-bar, .topic-add-row, .datesheet-add-grid, .swipe-hint, .mobile-bottom-nav, .workspace-tabs-wrap {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body, .page-content {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .top-nav, .header-bar, .header-actions-bar, .sol-ad-banner, .modal, .btn, button, .preset-bar, .topic-add-row, .datesheet-add-grid, .ds-toolbar, .pill-group, .swipe-hint, .mobile-bottom-nav, .workspace-tabs-wrap, .setup-advanced-box:not([open]) {
         display: none !important;
       }
       .planner-container {
         display: block !important;
         padding: 0 !important;
+        max-width: 100% !important;
       }
-      .planner-section, .planner-header {
+      .planner-section, .planner-header, .quiz-card, .sim-question-card {
+        background: #ffffff !important;
+        color: #0f172a !important;
         box-shadow: none !important;
-        border: 1px solid #ccc !important;
+        border: 1px solid #cbd5e1 !important;
         margin-bottom: 12px !important;
         break-inside: avoid;
+      }
+      .stat-card {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      .stat-value, .stat-label {
+        color: #0f172a !important;
+      }
+      .workspace-pane.active {
+        display: block !important;
       }
     }
 
@@ -2061,6 +2274,11 @@
         .quiz-meta-bar, .sim-top-bar, .quiz-card, .sim-question-card { background: #0f172a !important; border-color: #334155 !important; }
         .quiz-opt-btn { background: #1e293b !important; border-color: #334155 !important; color: #e2e8f0 !important; }
         .quiz-explain-box { background: #1e293b !important; color: #e2e8f0 !important; }
+        .mode-switch-bar { background: #0f172a !important; }
+        .mode-seg-btn { color: #cbd5e1 !important; }
+        .mode-guide-banner { background: #1e3a8a !important; border-color: #3b82f6 !important; color: #eff6ff !important; }
+        .mode-guide-banner.exam-mode { background: #450a0a !important; border-color: #dc2626 !important; color: #fecaca !important; }
+        .progress-del-btn { background: #450a0a !important; border-color: #991b1b !important; color: #fca5a5 !important; }
 </style>
 <script>
     (function() {
@@ -2220,18 +2438,31 @@
       <div class="workspace-pane active" id="pane-setup">
         <!-- Planner Setup -->
         <div class="planner-section">
-          <div class="section-header" style="justify-content: space-between;">
-            <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="section-header">
+            <div class="section-title-group">
               <i class="fas fa-calendar-plus"></i>
               <div>
-                <h2 style="margin:0;">Program &amp; Semester Setup</h2>
-                <div class="section-subtitle">Choose General MBA or Healthcare, Semester 1–4 &amp; daily hours</div>
+                <h2>Program &amp; Semester Setup</h2>
+                <div class="section-subtitle">Choose General MBA or Healthcare, Sem 1–4 &amp; Mode</div>
               </div>
             </div>
-            <select id="plannerMode" class="form-control" style="width: auto; padding: 6px 10px; font-size: 12.5px;" onchange="togglePlannerMode()">
+            <select id="plannerMode" style="display:none;" onchange="togglePlannerMode()">
               <option value="semester">Semester Mode</option>
               <option value="exam">Exam Prep Mode</option>
             </select>
+          </div>
+
+          <div class="mode-switch-bar" id="modeSwitchBar" role="group" aria-label="Study Mode">
+            <button type="button" class="mode-seg-btn active" id="modeBtnSemester" onclick="togglePlannerMode('semester')">
+              <i class="fas fa-book-open"></i> Semester Mode
+            </button>
+            <button type="button" class="mode-seg-btn" id="modeBtnExam" onclick="togglePlannerMode('exam')">
+              <i class="fas fa-bullseye"></i> Exam Prep Mode
+            </button>
+          </div>
+          <div class="mode-guide-banner" id="modeBehaviorBanner">
+            <i class="fas fa-info-circle" style="margin-top:2px;"></i>
+            <span><strong>Semester Mode:</strong> Balanced weekly schedule across all units, notes &amp; assignments.</span>
           </div>
 
           <div class="preset-bar">
@@ -2382,15 +2613,15 @@
       <div class="workspace-pane" id="pane-library">
         <!-- Connected SOLMATES Library -->
         <div class="planner-section planner-section-full" id="librarySyncSection">
-          <div class="section-header" style="justify-content: space-between; flex-wrap:wrap; gap:10px;">
-            <div style="display:flex; align-items:center; gap:10px;">
+          <div class="section-header">
+            <div class="section-title-group">
               <i class="fas fa-book-reader"></i>
               <div>
-                <h2 style="margin:0;">SOLMATES Library (PYQs, E-Books &amp; One-Shot)</h2>
+                <h2>SOLMATES Library (PYQs, E-Books &amp; Notes)</h2>
                 <div id="libraryContextSubtitle" class="section-subtitle">General MBA • Semester 1 • Live yearly PYQ &amp; E-Book sync</div>
               </div>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <div class="library-ctrl-bar" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <select id="libProgramSwitch" class="form-control" style="width:auto; padding:6px 10px; font-size:12.5px;" onchange="switchLibraryContext()">
                 <option value="general">General MBA</option>
                 <option value="healthcare">MBA in Healthcare</option>
@@ -2414,12 +2645,12 @@
 
         <!-- Syllabus & Important Topics Mastery Tracker -->
         <div class="planner-section planner-section-full">
-          <div class="section-header" style="justify-content: space-between; flex-wrap:wrap; gap:10px;">
-            <div style="display:flex; align-items:center; gap:10px;">
+          <div class="section-header">
+            <div class="section-title-group">
               <i class="fas fa-list-check"></i>
               <div>
-                <h2 style="margin:0;">Important Topics &amp; Syllabus Tracker</h2>
-                <div class="section-subtitle">Import real PYQ weightage chapters or add your own checklist</div>
+                <h2>Important Topics &amp; Syllabus Tracker</h2>
+                <div class="section-subtitle" id="topicsSubtitleMode">Import PYQ chapters or add custom topics — AI Help &amp; MCQ auto-fill!</div>
               </div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -2512,10 +2743,12 @@
         <!-- Manual Internal / External Datesheet Upload -->
         <div class="planner-section">
           <div class="section-header">
-            <i class="fas fa-calendar-week"></i>
-            <div>
-              <h2 style="margin:0;">Internal &amp; External Datesheet</h2>
-              <div class="section-subtitle">Add manually, paste college notice text, or upload CSV</div>
+            <div class="section-title-group">
+              <i class="fas fa-calendar-week"></i>
+              <div>
+                <h2>Internal &amp; External Datesheet</h2>
+                <div class="section-subtitle">Add manually, paste college notice text, or upload CSV</div>
+              </div>
             </div>
           </div>
 
@@ -2558,11 +2791,11 @@
       <div class="workspace-pane" id="pane-focus">
         <!-- Focus Study Timer -->
         <div class="planner-section">
-          <div class="section-header" style="justify-content: space-between;">
-            <div style="display:flex; align-items:center; gap:10px;">
+          <div class="section-header">
+            <div class="section-title-group">
               <i class="fas fa-stopwatch"></i>
               <div>
-                <h2 style="margin:0;">Focus Study Timer</h2>
+                <h2>Focus Study Timer</h2>
                 <div class="section-subtitle">Track daily study minutes &amp; maintain streak</div>
               </div>
             </div>
@@ -2613,15 +2846,15 @@
 
         <!-- Weekly Smart Timetable -->
         <div class="planner-section" id="aiScheduleSection">
-          <div class="section-header" style="justify-content: space-between;">
-            <div style="display:flex; align-items:center; gap:10px;">
+          <div class="section-header">
+            <div class="section-title-group">
               <i class="fas fa-calendar-check"></i>
               <div>
-                <h2 style="margin:0;">Weekly Smart Timetable</h2>
+                <h2>Weekly Smart Timetable</h2>
                 <div class="section-subtitle">Auto-distributes hours across priority subjects</div>
               </div>
             </div>
-            <button type="button" class="btn btn-success" style="width:auto; margin:0; padding:8px 12px; font-size:12px;" onclick="generateSmartSchedule()">
+            <button type="button" class="btn btn-success" style="width:auto; margin:0; padding:8px 14px; font-size:12.5px;" onclick="generateSmartSchedule()">
               <i class="fas fa-magic"></i> Generate
             </button>
           </div>
@@ -2635,12 +2868,12 @@
 
         <!-- Unified Revision Toolkit: Weekly Plan / Last-Night Cram / Exam English -->
         <div class="planner-section planner-section-full">
-          <div class="section-header" style="justify-content: space-between; flex-wrap:wrap; gap:10px;">
-            <div style="display:flex; align-items:center; gap:10px;">
+          <div class="section-header">
+            <div class="section-title-group">
               <i class="fas fa-bolt"></i>
               <div>
-                <h2 style="margin:0;">Revision Plans &amp; Exam English Builder</h2>
-                <div class="section-subtitle">Switch between Weekly Plan, Last-Night Cram, or Answer Structurer</div>
+                <h2>Revision Plans &amp; Practice</h2>
+                <div class="section-subtitle">Study Plan, Last-Night Cram, Exam English, 5-Q Quiz &amp; 3-Hr Simulator</div>
               </div>
             </div>
             <div class="plan-tab-bar" style="margin-bottom:0;">
@@ -3429,24 +3662,55 @@
       }
     };
 
-    function togglePlannerMode() {
-      const mode = document.getElementById('plannerMode').value;
+    function togglePlannerMode(modeOverride) {
+      const selectEl = document.getElementById('plannerMode');
+      if (modeOverride === 'semester' || modeOverride === 'exam') {
+        selectEl.value = modeOverride;
+      }
+      const mode = selectEl.value === 'exam' ? 'exam' : 'semester';
       localStorage.setItem('plannerMode', mode);
+
+      const btnSem = document.getElementById('modeBtnSemester');
+      const btnExam = document.getElementById('modeBtnExam');
+      const banner = document.getElementById('modeBehaviorBanner');
+      const topicsSub = document.getElementById('topicsSubtitleMode');
       const nameLabel = document.querySelector('label[for="semesterName"]');
       const nameInput = document.getElementById('semesterName');
       const coursesLabel = document.querySelector('label[for="courses"]');
       const coursesInput = document.getElementById('courses');
+
+      if (btnSem) btnSem.classList.toggle('active', mode === 'semester');
+      if (btnExam) btnExam.classList.toggle('exam-active', mode === 'exam');
 
       if (mode === 'exam') {
         nameLabel.textContent = 'Exam Target';
         nameInput.placeholder = 'e.g., DU SOL MBA Sem 1 Exams';
         coursesLabel.textContent = 'Subjects / Papers (comma separated)';
         coursesInput.placeholder = 'e.g., Managerial Economics, Marketing Management';
+        if (banner) {
+          banner.classList.add('exam-mode');
+          banner.innerHTML = '<i class="fas fa-fire" style="margin-top:2px;"></i><span><strong>Exam Prep Mode:</strong> Prioritizes Important PYQ topics first, targets nearest Exam Datesheet in Timetable &amp; unlocks Cram/Simulator focus!</span>';
+        }
+        if (topicsSub) topicsSub.textContent = 'Exam Mode: 🔥 Important & pending PYQ chapters are sorted to the top automatically!';
       } else {
         nameLabel.textContent = 'Semester Name';
         nameInput.placeholder = 'e.g., DU SOL General MBA Sem 1';
         coursesLabel.textContent = 'Courses (comma separated)';
         coursesInput.placeholder = 'e.g., Finance, Marketing';
+        if (banner) {
+          banner.classList.remove('exam-mode');
+          banner.innerHTML = '<i class="fas fa-info-circle" style="margin-top:2px;"></i><span><strong>Semester Mode:</strong> Balanced weekly schedule across all units, E-Books, Notes &amp; regular assignments.</span>';
+        }
+        if (topicsSub) topicsSub.textContent = 'Import PYQ chapters or add custom topics — AI Help & MCQ auto-fill!';
+      }
+
+      if (typeof renderTopics === 'function') renderTopics();
+      const schContent = document.getElementById('aiScheduleContent');
+      if (schContent && schContent.querySelector('.assignment-list') && typeof generateSmartSchedule === 'function') {
+        generateSmartSchedule(true);
+      }
+      if (modeOverride && typeof showMobileNotification === 'function') {
+        showMobileNotification(mode === 'exam' ? '🎯 Exam Prep Mode Active: PYQs & Datesheet prioritized!' : '📚 Semester Mode Active: Balanced full-syllabus plan!');
       }
     }
 
@@ -4253,7 +4517,7 @@
     }
 
     // ========== SMART WEEKLY SCHEDULE ==========
-    function generateSmartSchedule() {
+    function generateSmartSchedule(silentTabSwitch) {
       const courses = getSavedCourses().length
         ? getSavedCourses()
         : goals.map(g => g.title).filter(Boolean);
@@ -4263,24 +4527,36 @@
         return;
       }
 
+      const mode = document.getElementById('plannerMode')?.value || 'semester';
+      const todayYMD = localYMD(new Date());
       const hours = Math.max(1, Math.min(16, parseInt(document.getElementById('availableHours')?.value || '4', 10)));
       const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
       const schedule = [];
 
-      // Prioritize courses that have incomplete important topics
-      const courseWeight = courses.map(c => {
-        const impPending = syllabusTopics.filter(t => t.subject === c && t.important && !t.done).length;
-        return { name: c, weight: impPending };
-      }).sort((a, b) => b.weight - a.weight).map(x => x.name);
+      // Prioritize courses based on active Mode (Exam Mode boosts nearest datesheet + Important pending topics; Semester Mode spreads evenly)
+      const courseWeight = courses.map((c, idx) => {
+        const normC = normSubjectKey(c);
+        const impPending = syllabusTopics.filter(t => normSubjectKey(t.subject) === normC && t.important && !t.done).length;
+        const nextEx = examDateSheet
+          .filter(ex => ex.date >= todayYMD && (normSubjectKey(ex.subject).includes(normC) || normC.includes(normSubjectKey(ex.subject))))
+          .sort((a, b) => a.date.localeCompare(b.date))[0];
+        const daysAway = nextEx ? Math.max(0, Math.round((parseLocalDate(nextEx.date) - parseLocalDate(todayYMD)) / 86400000)) : 999;
+        const score = mode === 'exam'
+          ? (impPending * 10) + (daysAway < 60 ? (100 - daysAway) : 0)
+          : (impPending * 2) - idx;
+        return { name: c, weight: score, urgent: daysAway <= 14 };
+      }).sort((a, b) => b.weight - a.weight);
 
+      const orderedNames = courseWeight.map(x => x.name);
       for (let i = 0; i < 7; i++) {
         const dayTasks = [];
         const effectiveHours = (i === 5 || i === 6) ? Math.max(2, hours - 1) : hours;
-        const primaryCourse = courseWeight[i % courseWeight.length];
-        const secondaryCourse = courseWeight[(i + 1) % courseWeight.length];
+        const primaryCourse = orderedNames[i % orderedNames.length];
+        const secondaryCourse = orderedNames[(i + 1) % orderedNames.length];
 
         if (effectiveHours > 0) {
-          const primaryHours = Math.ceil(effectiveHours * 0.6);
+          const ratio = mode === 'exam' ? 0.7 : 0.6;
+          const primaryHours = Math.ceil(effectiveHours * ratio);
           const secondaryHours = effectiveHours - primaryHours;
           dayTasks.push({ topic: primaryCourse, duration: primaryHours });
           if (secondaryHours > 0 && primaryCourse !== secondaryCourse) {
@@ -4292,10 +4568,12 @@
 
       const section = document.getElementById('aiScheduleSection');
       const content = document.getElementById('aiScheduleContent');
-      let html = '<div class="assignment-list" style="max-height:none;">';
+      let html = `<div style="font-size:11.5px; font-weight:700; margin-bottom:8px; color:${mode === 'exam' ? '#b91c1c' : '#0071e3'};">
+        ${mode === 'exam' ? '🔥 Exam Prep Priority Timetable (70% heavy slot on nearest exam & important PYQ topics)' : '📚 Semester Balanced Timetable (Steady weekly unit rotation)'}
+      </div><div class="assignment-list" style="max-height:none;">`;
       schedule.forEach(dayInfo => {
         html += `<div class="assignment-item" style="border-bottom:1px solid var(--border-color);">
-          <strong style="color:var(--brand-primary); width: 100px; flex-shrink: 0;">${escapeHtml(dayInfo.day)}</strong>
+          <strong style="color:var(--brand-primary); min-width: 96px; flex-shrink: 0;">${escapeHtml(dayInfo.day)}</strong>
           <div style="flex: 1; display: flex; flex-wrap: wrap; gap: 6px;">
             ${dayInfo.tasks.map(t => `<span style="background:#f0f4f8; padding:4px 10px; border-radius:6px; font-size:12.5px; border:1px solid #d7e2ee;">${escapeHtml(t.topic)} <strong style="color:#0071e3;">(${t.duration}h)</strong></span>`).join('')}
           </div>
@@ -4304,8 +4582,10 @@
       html += '</div>';
       content.innerHTML = html;
       section.style.display = 'block';
-      showPlannerTab('focus');
-      showMobileNotification('Weekly Smart Timetable ready in Focus & Cram!');
+      if (!silentTabSwitch) {
+        showPlannerTab('focus');
+        showMobileNotification(mode === 'exam' ? 'Exam Priority Timetable ready!' : 'Weekly Smart Timetable ready!');
+      }
     }
 
     // ========== SEMESTER PLANNER SAVE / DELETE ==========
@@ -4618,13 +4898,21 @@
 
       document.getElementById('masteryBadge').textContent = `${doneCount}/${total} Mastered (${pct}%)`;
 
-      const filtered = syllabusTopics.filter(t => {
+      const mode = document.getElementById('plannerMode')?.value || 'semester';
+      let filtered = syllabusTopics.filter(t => {
         if (subjectFilter !== 'ALL' && t.subject !== subjectFilter) return false;
         if (topicFilter === 'important') return t.important;
         if (topicFilter === 'pending') return !t.done;
         if (topicFilter === 'done') return t.done;
         return true;
       });
+      if (mode === 'exam') {
+        filtered = [...filtered].sort((a, b) => {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          if (a.important !== b.important) return a.important ? -1 : 1;
+          return 0;
+        });
+      }
 
       if (!filtered.length) {
         list.innerHTML = `<div class="empty-state" style="padding:20px;">
@@ -4639,9 +4927,12 @@
       const prefix = getCategoryPrefix((lib && lib.prog) || (selectedProgram === 'healthcare' ? 'healthcare' : 'general'));
       const semNum = (lib && lib.sem) || selectedSemester;
       const parentEbLabel = prefix ? 'Healthcare E-Books' : 'E-Books';
+      const examLabel = (lib && lib.prog === 'healthcare') || selectedProgram === 'healthcare'
+        ? `DU SOL MBA Healthcare Sem ${semNum}`
+        : `DU SOL General MBA Sem ${semNum}`;
 
       list.innerHTML = filtered.map(t => {
-        const q = encodeURIComponent(`${t.subject} ${t.title}`);
+        const autoFillParams = `exam=${encodeURIComponent(examLabel)}&subject=${encodeURIComponent(t.subject)}&topic=${encodeURIComponent(t.title)}`;
         const pyqMatch = lib ? findBestLibraryMatch(t.subject, lib.pyqSubjects) : null;
         const ebMatch = lib ? findBestLibraryMatch(t.subject, lib.ebSubjects.filter(e => !e.isOther)) : null;
         const notesMatch = lib && lib.notesSubjects ? findBestLibraryMatch(t.subject, lib.notesSubjects.filter(n => !n.isOther)) : null;
@@ -4679,8 +4970,8 @@
               <a href="${notesHref}" target="_blank" rel="noopener" class="mini-link-btn" title="Open SOLMATES Notes for ${escapeHtml(t.subject)}"><i class="fas fa-sticky-note"></i> Notes</a>
               <a href="${osHref}" target="_blank" rel="noopener" class="mini-link-btn" title="Open SOLMATES One-Shot Notes"><i class="fas fa-bolt"></i> One-Shot</a>
               <a href="${ebHref}" target="_blank" rel="noopener" class="mini-link-btn" title="Open SOLMATES E-Book for ${escapeHtml(t.subject)}"><i class="fas fa-book"></i> E-Book</a>
-              <a href="/tools/ai-study-companion?topic=${q}" class="mini-link-btn" title="AI Explanation &amp; Summary"><i class="fas fa-brain"></i> AI Help</a>
-              <a href="/tools/mcq-generator?topic=${q}" class="mini-link-btn" title="MCQ Practice"><i class="fas fa-check-double"></i> MCQ</a>
+              <a href="/tools/ai-study-companion?${autoFillParams}" class="mini-link-btn" title="Auto-filled AI Explanation &amp; Summary for ${escapeHtml(t.title)}"><i class="fas fa-brain"></i> AI Help</a>
+              <a href="/tools/mcq-generator.html?${autoFillParams}" class="mini-link-btn" title="Auto-filled MCQ Practice for ${escapeHtml(t.title)}"><i class="fas fa-check-double"></i> MCQ</a>
               <button type="button" class="action-btn action-delete" onclick="deleteTopic(${t.id})" title="Delete topic" style="min-width:28px; min-height:28px; padding:4px 8px;">
                 <i class="fas fa-trash"></i>
               </button>
@@ -4830,7 +5121,7 @@
           .replace(dateFound.raw, ' ')
           .replace(tm ? tm[0] : '', ' ')
           .replace(/\b(internal\s*ia|internal\s*exam|external\s*exam|internal|external|theory|ia)\b/gi, ' ')
-          .replace(/[,|\t()[\]-]+/g, ' ')
+          .replace(/["',|\t()[\]-]+/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
 
@@ -4942,8 +5233,10 @@
       const a = document.createElement('a');
       a.href = url;
       a.download = 'solmates-datesheet-template.csv';
+      a.style.display = 'none';
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
       showMobileNotification('Sample Datesheet CSV downloaded!');
     };
 
@@ -4960,8 +5253,10 @@
       const a = document.createElement('a');
       a.href = url;
       a.download = `solmates-exam-datesheet-${localYMD(new Date())}.csv`;
+      a.style.display = 'none';
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
       showMobileNotification('Datesheet CSV exported!');
     };
 
@@ -5081,14 +5376,14 @@
 
       progressChart.innerHTML = progressData.map(course => `
         <div style="margin-bottom: 12px; width: 100%;">
-          <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:13px; font-weight:600; gap:8px;">
-            <span style="color:var(--text-main); display:flex; align-items:center; gap:8px; min-width:0;">
-              ${escapeHtml(truncateText(course.name, 28))}
-              <i class="fas fa-trash" style="color:#dc3545; cursor:pointer; font-size:11px; padding:2px;" onclick="deleteCourseByIndex(${course.idx})" title="Remove Course"></i>
-            </span>
-            <div style="white-space:nowrap;">
-              <span style="color:var(--text-lighter); font-size:11px; margin-right:8px; font-weight:normal;">${escapeHtml(course.details)}</span>
-              <span style="color:#0071e3;">${course.progress}%</span>
+          <div class="progress-row-head">
+            <span class="progress-row-title" title="${escapeHtml(course.name)}">${escapeHtml(course.name)}</span>
+            <div class="progress-row-meta">
+              <span style="color:var(--text-lighter); font-size:11px; font-weight:normal; white-space:nowrap;">${escapeHtml(course.details)}</span>
+              <span style="color:#0071e3; min-width:34px; text-align:right; white-space:nowrap;">${course.progress}%</span>
+              <button type="button" class="progress-del-btn" onclick="deleteCourseByIndex(${course.idx})" title="Remove Course" aria-label="Remove ${escapeHtml(course.name)}">
+                <i class="fas fa-trash-alt"></i>
+              </button>
             </div>
           </div>
           <div class="progress-bar-empty" style="width:100%; height:8px; background:#e9ecef; border-radius:4px; overflow:hidden;">
@@ -5968,8 +6263,10 @@ To summarize, ${topic} remains indispensable for strategic execution when adapte
       const a = document.createElement('a');
       a.href = url;
       a.download = `solmates-study-planner-backup-${localYMD(new Date())}.json`;
+      a.style.display = 'none';
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
       showMobileNotification('Backup JSON downloaded!');
     };
 

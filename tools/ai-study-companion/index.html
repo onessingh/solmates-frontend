@@ -579,6 +579,21 @@
   <script>
     let currentTopic = "";
 
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const exam = params.get('exam') || '';
+        const subject = params.get('subject') || '';
+        const topic = params.get('topic') || '';
+        if (exam && document.getElementById('ctxExam')) document.getElementById('ctxExam').value = exam;
+        if (subject && document.getElementById('ctxSubject')) document.getElementById('ctxSubject').value = subject;
+        if (topic && document.getElementById('topicInput')) {
+          document.getElementById('topicInput').value = topic;
+          document.getElementById('topicInput').focus();
+        }
+      } catch (e) {}
+    });
+
     function handleEnter(e) {
       if (e.key === 'Enter') generateContent();
     }
