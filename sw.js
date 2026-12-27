@@ -1,9 +1,9 @@
 /**
- * SOLMATES Service Worker (v989 - Fix Corrupted Game Emojis in Quiz Battle, Market Mavericks & Shark Pitch)
+ * SOLMATES Service Worker (v990 - Smart Target-Size Binary-Search Compressor & Lossless PDF Optimization)
  * Handles offline static caching & lets browser HTTP ETags handle API revalidation.
  */
 
-const CACHE_NAME = 'solmates-cache-v989';
+const CACHE_NAME = 'solmates-cache-v990';
 
 const STATIC_ASSETS = [
     '/android-chrome-192x192.png',

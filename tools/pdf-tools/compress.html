@@ -315,25 +315,28 @@
             let finalBlob;
 
             if (isPDF) {
+                // Step 1: Try lossless pdf-lib pass first so crisp vector PDFs never bloat
+                let bestBlob = null;
+                try {
+                  if (window.PDFLib && window.PDFLib.PDFDocument) {
+                    const srcDoc = await window.PDFLib.PDFDocument.load(await selectedFile.arrayBuffer(), { ignoreEncryption: true });
+                    srcDoc.setTitle(''); srcDoc.setAuthor(''); srcDoc.setSubject(''); srcDoc.setProducer(''); srcDoc.setCreator('');
+                    const llBytes = await srcDoc.save({ useObjectStreams: true });
+                    const llBlob = new Blob([llBytes], { type: 'application/pdf' });
+                    if (llBlob.size < selectedFile.size) bestBlob = llBlob;
+                  }
+                } catch (_) {}
+
                 // SmallPDF-Grade Adaptive PDF Compression Engine
                 const arrayBuffer = await selectedFile.arrayBuffer();
                 const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
                 const { jsPDF } = window.jspdf;
 
-                // Adaptive scale & quality based on chosen preset level
                 let targetScale = 1.5;
                 let targetQuality = quality;
-
-                if (quality <= 0.5) { // Extreme Compression
-                  targetScale = 1.25;
-                  targetQuality = 0.45;
-                } else if (quality <= 0.7) { // Recommended (SmallPDF standard)
-                  targetScale = 1.5;
-                  targetQuality = 0.65;
-                } else { // Low Compression (High Detail)
-                  targetScale = 1.8;
-                  targetQuality = 0.82;
-                }
+                if (quality <= 0.5) { targetScale = 1.2; targetQuality = 0.45; }
+                else if (quality <= 0.85) { targetScale = 1.45; targetQuality = 0.65; }
+                else { targetScale = 1.7; targetQuality = 0.82; }
 
                 const outPdf = new jsPDF({ unit: 'px', compress: true });
                 outPdf.deletePage(1);
@@ -343,21 +346,21 @@
                     const page = await pdf.getPage(i);
                     const viewport = page.getViewport({ scale: targetScale });
                     const canvas = document.createElement('canvas');
-                    canvas.width = viewport.width; 
+                    canvas.width = viewport.width;
                     canvas.height = viewport.height;
-                    
                     const ctx = canvas.getContext('2d');
                     ctx.fillStyle = '#ffffff';
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
                     await page.render({ canvasContext: ctx, viewport }).promise;
-                    
                     const compressedData = canvas.toDataURL('image/jpeg', targetQuality);
                     const orientation = viewport.width > viewport.height ? 'l' : 'p';
                     outPdf.addPage([viewport.width, viewport.height], orientation);
                     outPdf.addImage(compressedData, 'JPEG', 0, 0, viewport.width, viewport.height, undefined, 'FAST');
                 }
-                finalBlob = outPdf.output('blob');
+                const rasterBlob = outPdf.output('blob');
+                if (!bestBlob || rasterBlob.size < bestBlob.size) bestBlob = rasterBlob;
+                // Never return a file larger than the original PDF
+                finalBlob = (bestBlob && bestBlob.size < selectedFile.size) ? bestBlob : selectedFile;
             } else {
                 // Image/HEIC Compression
                 let imgFile = selectedFile;

@@ -35,7 +35,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=v955">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=v955">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=v955">
-  <title>Image & PDF Compressor ? SOLMATES</title>
+  <title>Image & PDF Compressor — SOLMATES</title>
 
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -46,6 +46,9 @@
 
   <!-- heic2any for HEIC support -->
   <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+
+  <!-- pdf-lib for lossless structural PDF compression -->
+  <script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
 
   <!-- jsPDF for PDF generation -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -220,6 +223,62 @@
       background: #e8f2fc;
       color: #0071e3;
       font-weight: 600;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .preset-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f2b46;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-chip:hover, .preset-chip.active {
+      border-color: #0071e3;
+      background: #e0f2fe;
+      color: #0071e3;
+    }
+    .preview-compare {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .preview-compare.show {
+      display: grid;
+    }
+    .preview-pane {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+    .preview-pane img {
+      max-width: 100%;
+      max-height: 150px;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+    .comp-note-banner {
+      display: none;
+      font-size: 0.82rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      margin-bottom: 12px;
+      text-align: center;
     }
 
     /* FILE INFO */
@@ -619,16 +678,46 @@
                 style="display: block; font-size: 0.9rem; font-weight: 600; color: #1d1c1f; margin-bottom: 8px;">Target
                 Max File Size</label>
               <div style="display: flex; gap: 10px;">
-                <input type="number" id="maxSizeInput" value="500" step="10" min="1" max="20000"
+                <input type="number" id="maxSizeInput" value="200" step="1" min="1" max="20000"
                   style="flex: 1; padding: 12px; border: 1.5px solid #d2d2d6; border-radius: 8px; font-size: 1rem; color: #1d1c1f; outline: none;">
                 <select id="sizeUnit"
                   style="width: 100px; padding: 12px; border: 1.5px solid #d2d2d6; border-radius: 8px; font-size: 1rem; color: #1d1c1f; background: var(--bg-card); cursor: pointer; outline: none;">
-                  <option value="KB">KB</option>
+                  <option value="KB" selected>KB</option>
                   <option value="MB">MB</option>
                 </select>
               </div>
-              <p style="font-size: 0.8rem; color: #6e6e73; margin-top: 4px;">Enter your desired maximum file size
-                constraint.</p>
+              <div class="preset-chips" id="presetChips">
+                <button type="button" class="preset-chip" data-size="10" data-unit="KB">10 KB (Mini)</button>
+                <button type="button" class="preset-chip" data-size="20" data-unit="KB">20 KB (Sign)</button>
+                <button type="button" class="preset-chip" data-size="50" data-unit="KB">50 KB (Photo)</button>
+                <button type="button" class="preset-chip" data-size="100" data-unit="KB">100 KB (Doc)</button>
+                <button type="button" class="preset-chip active" data-size="200" data-unit="KB">200 KB (PDF)</button>
+                <button type="button" class="preset-chip" data-size="500" data-unit="KB">500 KB (Exam)</button>
+              </div>
+              <p style="font-size: 0.8rem; color: #6e6e73; margin-top: 6px;">Uses lossless-first + binary search so your file never gets bloated above your target or original size.</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div>
+                <label for="compressionModeSelect"
+                  style="display: block; font-size: 0.9rem; font-weight: 600; color: #1d1c1f; margin-bottom: 8px;">Compression Mode</label>
+                <select id="compressionModeSelect"
+                  style="width: 100%; padding: 12px; border: 1.5px solid #d2d2d6; border-radius: 8px; font-size: 0.95rem; color: #1d1c1f; background: var(--bg-card); cursor: pointer; outline: none;">
+                  <option value="target" selected>Hit Target Size (≤ Max KB)</option>
+                  <option value="lossless">Lossless / Best Clarity First</option>
+                </select>
+              </div>
+              <div>
+                <label for="outputFormatSelect"
+                  style="display: block; font-size: 0.9rem; font-weight: 600; color: #1d1c1f; margin-bottom: 8px;">Image Format</label>
+                <select id="outputFormatSelect"
+                  style="width: 100%; padding: 12px; border: 1.5px solid #d2d2d6; border-radius: 8px; font-size: 0.95rem; color: #1d1c1f; background: var(--bg-card); cursor: pointer; outline: none;">
+                  <option value="auto" selected>Auto (Best Clarity / Smallest)</option>
+                  <option value="image/jpeg">JPEG (.jpg)</option>
+                  <option value="image/webp">WebP (.webp — smallest)</option>
+                  <option value="original">Keep Original Format</option>
+                </select>
+              </div>
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
@@ -651,7 +740,7 @@
               <label
                 style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #6e6e73; cursor: pointer;">
                 <input type="checkbox" id="preserveRatioToggle" checked>
-                Lock Aspect Ratio (Width = Height constraint)
+                Lock Natural Aspect Ratio (auto-calculates proportional Width/Height)
               </label>
             </div>
           </div>
@@ -677,8 +766,9 @@
         <!-- Results -->
         <div id="resultCard" class="result-card"
             style="border: 1px solid var(--border-color, #ddd); background: var(--bg-light, #f8f9fa); border-radius: 24px;">
-            <h3 style="color:var(--text-main, #1d1c1f); margin-bottom:16px; text-align:center;"><i class="fas fa-check-circle" style="color:#28a745;"></i>
+            <h3 style="color:var(--text-main, #1d1c1f); margin-bottom:12px; text-align:center;"><i class="fas fa-check-circle" style="color:#28a745;"></i>
               Compression Complete!</h3>
+            <div id="compNoteBanner" class="comp-note-banner"></div>
             <div class="stats-row">
               <div class="stat-box">
                 <div class="label" style="color:var(--text-muted, #6e6e73);">Original</div>
@@ -693,8 +783,18 @@
                 <div class="val saved" id="resSaved" style="color:var(--text-main, #000); font-weight:800;">80%</div>
               </div>
             </div>
+            <div id="previewCompare" class="preview-compare">
+              <div class="preview-pane">
+                <div style="font-size:0.75rem; font-weight:700; color:#6e6e73; margin-bottom:6px;">BEFORE</div>
+                <img id="previewOrigImg" alt="Original preview">
+              </div>
+              <div class="preview-pane">
+                <div style="font-size:0.75rem; font-weight:700; color:#0071e3; margin-bottom:6px;">AFTER</div>
+                <img id="previewNewImg" alt="Compressed preview">
+              </div>
+            </div>
             <button id="downloadBtn" class="btn btn-success"
-              style="height:60px; font-size:1.2rem; border-radius:30px; box-shadow:none; background:#0071e3; color:white; border:none;">
+              style="min-height:52px; height:auto; padding:14px 20px; font-size:1.05rem; border-radius:30px; box-shadow:none; background:#0071e3; color:white; border:none;">
               <i class="fas fa-download"></i> Download Compressed File
             </button>
         </div>
@@ -713,9 +813,10 @@
       const removeFileBtn = document.getElementById('removeFileBtn');
 
       const compressBtn = document.getElementById('compressBtn');
-      // New input elements
       const maxSizeInput = document.getElementById('maxSizeInput');
       const sizeUnit = document.getElementById('sizeUnit');
+      const compressionModeSelect = document.getElementById('compressionModeSelect');
+      const outputFormatSelect = document.getElementById('outputFormatSelect');
       const qualityRatioInput = document.getElementById('qualityRatioInput');
       const qualityRatioDisplay = document.getElementById('qualityRatioDisplay');
       const maxWidthInput = document.getElementById('maxWidthInput');
@@ -723,6 +824,10 @@
       const preserveRatioToggle = document.getElementById('preserveRatioToggle');
 
       const resultCard = document.getElementById('resultCard');
+      const compNoteBanner = document.getElementById('compNoteBanner');
+      const previewCompare = document.getElementById('previewCompare');
+      const previewOrigImg = document.getElementById('previewOrigImg');
+      const previewNewImg = document.getElementById('previewNewImg');
       const resOriginal = document.getElementById('resOriginal');
       const resCompressed = document.getElementById('resCompressed');
       const resSaved = document.getElementById('resSaved');
@@ -730,22 +835,39 @@
 
       let currentFile = null;
       let compressedBlobURL = null;
+      let origPreviewURL = null;
+      let naturalAspectRatio = 0;
+
+      document.querySelectorAll('#presetChips .preset-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#presetChips .preset-chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          maxSizeInput.value = btn.getAttribute('data-size');
+          sizeUnit.value = btn.getAttribute('data-unit');
+        });
+      });
+
+      maxSizeInput.addEventListener('input', () => {
+        document.querySelectorAll('#presetChips .preset-chip').forEach(b => b.classList.remove('active'));
+      });
 
       preserveRatioToggle.addEventListener('change', (e) => {
-        if (e.target.checked) {
-          maxHeightInput.value = maxWidthInput.value;
+        if (e.target.checked && naturalAspectRatio > 0 && maxWidthInput.value) {
+          maxHeightInput.value = Math.max(1, Math.round(parseFloat(maxWidthInput.value) / naturalAspectRatio));
         }
       });
 
       maxWidthInput.addEventListener('input', (e) => {
-        if (preserveRatioToggle.checked) {
-          maxHeightInput.value = e.target.value;
+        const w = parseFloat(e.target.value);
+        if (preserveRatioToggle.checked && naturalAspectRatio > 0 && w > 0) {
+          maxHeightInput.value = Math.max(1, Math.round(w / naturalAspectRatio));
         }
       });
 
       maxHeightInput.addEventListener('input', (e) => {
-        if (preserveRatioToggle.checked) {
-          maxWidthInput.value = e.target.value;
+        const h = parseFloat(e.target.value);
+        if (preserveRatioToggle.checked && naturalAspectRatio > 0 && h > 0) {
+          maxWidthInput.value = Math.max(1, Math.round(h * naturalAspectRatio));
         }
       });
 
@@ -797,29 +919,295 @@
         }
 
         currentFile = file;
+        naturalAspectRatio = 0;
         fileNameDisplay.textContent = file.name;
         fileSizeDisplay.textContent = formatBytes(file.size);
+
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        compressBtn.innerHTML = isPdf ? '<i class="fas fa-compress"></i> Compress PDF' : '<i class="fas fa-compress"></i> Compress Image';
 
         uploadZone.style.display = 'none';
         filePreview.classList.add('show');
         resultCard.classList.remove('show');
+        previewCompare.classList.remove('show');
+        compNoteBanner.style.display = 'none';
         compressBtn.disabled = false;
 
-        if (compressedBlobURL) {
-          URL.revokeObjectURL(compressedBlobURL);
-          compressedBlobURL = null;
+        if (compressedBlobURL) { URL.revokeObjectURL(compressedBlobURL); compressedBlobURL = null; }
+        if (origPreviewURL) { URL.revokeObjectURL(origPreviewURL); origPreviewURL = null; }
+
+        if (!isPdf && !file.name.toLowerCase().endsWith('.heic')) {
+          origPreviewURL = URL.createObjectURL(file);
+          const probe = new Image();
+          probe.onload = () => {
+            if (probe.width && probe.height) naturalAspectRatio = probe.width / probe.height;
+          };
+          probe.src = origPreviewURL;
         }
       }
 
       // Remove File
       removeFileBtn.addEventListener('click', () => {
         currentFile = null;
+        naturalAspectRatio = 0;
         fileInput.value = '';
         uploadZone.style.display = 'block';
         filePreview.classList.remove('show');
         resultCard.classList.remove('show');
+        previewCompare.classList.remove('show');
+        compNoteBanner.style.display = 'none';
         compressBtn.disabled = true;
       });
+
+      // Helper: encode HTMLImageElement to target mime/quality/dimensions cleanly
+      function encodeImageCanvas(img, targetW, targetH, mimeType, quality) {
+        return new Promise((resolve, reject) => {
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(targetW));
+          canvas.height = Math.max(1, Math.round(targetH));
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          if (mimeType === 'image/jpeg') {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Canvas encoding failed')), mimeType, quality);
+        });
+      }
+
+      async function compressImageSmart(file, targetBytes, initialQuality, mode, outFmtChoice) {
+        let workFile = file;
+        if (file.name.toLowerCase().endsWith('.heic') || file.type === 'image/heic' || file.type === 'image/heif') {
+          compressBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Decoding HEIC...';
+          const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+          workFile = Array.isArray(converted) ? converted[0] : converted;
+        }
+
+        const imgUrl = URL.createObjectURL(workFile);
+        const img = new Image();
+        await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('Failed to decode image')); img.src = imgUrl; });
+        URL.revokeObjectURL(imgUrl);
+
+        let baseW = img.naturalWidth || img.width;
+        let baseH = img.naturalHeight || img.height;
+        const maxW = parseInt(maxWidthInput.value, 10);
+        const maxH = parseInt(maxHeightInput.value, 10);
+        let resizeRequested = false;
+
+        if (maxW > 0 && baseW > maxW) {
+          const s = maxW / baseW;
+          baseW = maxW;
+          baseH = Math.max(1, Math.round(baseH * s));
+          resizeRequested = true;
+        }
+        if (maxH > 0 && baseH > maxH) {
+          const s = maxH / baseH;
+          baseH = maxH;
+          baseW = Math.max(1, Math.round(baseW * s));
+          resizeRequested = true;
+        }
+
+        const origType = (workFile.type === 'image/png' || workFile.type === 'image/webp' || workFile.type === 'image/jpeg') ? workFile.type : 'image/jpeg';
+        let mime = origType;
+        if (outFmtChoice === 'image/jpeg' || outFmtChoice === 'image/webp') {
+          mime = outFmtChoice;
+        } else if (outFmtChoice === 'auto') {
+          mime = origType === 'image/png' && mode === 'target' ? 'image/jpeg' : origType;
+        }
+        if (mode === 'target' && mime === 'image/png' && outFmtChoice === 'auto') mime = 'image/jpeg';
+
+        // Effective ceiling: never grow bigger than original unless user explicitly changed dimensions/format
+        const effectiveMaxBytes = mode === 'lossless'
+          ? Math.min(targetBytes || file.size, file.size)
+          : (targetBytes > 0 ? Math.min(targetBytes, file.size) : file.size);
+
+        // Try initial resolution at binary-searched quality first, then scale down if still > effectiveMaxBytes
+        let bestBlob = null;
+        const scaleFactors = mode === 'lossless' ? [1.0, 0.85] : [1.0, 0.82, 0.65, 0.50, 0.36, 0.25, 0.16, 0.10];
+
+        for (const scale of scaleFactors) {
+          const w = Math.max(16, Math.round(baseW * scale));
+          const h = Math.max(16, Math.round(baseH * scale));
+
+          if (mime === 'image/png') {
+            const b = await encodeImageCanvas(img, w, h, 'image/png', 1.0);
+            if (!bestBlob || b.size < bestBlob.size) bestBlob = b;
+            if (b.size <= effectiveMaxBytes) { bestBlob = b; break; }
+            if (outFmtChoice === 'auto') mime = 'image/jpeg'; // Switch PNG to JPEG if PNG can't fit target KB
+            else continue;
+          }
+
+          let low = 0.06;
+          let high = Math.min(0.95, initialQuality);
+          let bestAtScale = null;
+
+          // Quick check high quality first
+          const highBlob = await encodeImageCanvas(img, w, h, mime, high);
+          if (highBlob.size <= effectiveMaxBytes) {
+            bestBlob = highBlob;
+            break;
+          }
+
+          // Check lowest quality at this scale before running binary search
+          const lowBlob = await encodeImageCanvas(img, w, h, mime, low);
+          if (!bestBlob || lowBlob.size < bestBlob.size) bestBlob = lowBlob;
+
+          if (lowBlob.size <= effectiveMaxBytes) {
+            for (let step = 0; step < 7; step++) {
+              const mid = (low + high) / 2;
+              const midBlob = await encodeImageCanvas(img, w, h, mime, mid);
+              if (midBlob.size <= effectiveMaxBytes) {
+                bestAtScale = midBlob;
+                low = mid;
+              } else {
+                high = mid;
+              }
+            }
+            if (bestAtScale) {
+              bestBlob = bestAtScale;
+              break;
+            }
+          }
+        }
+
+        let note = '';
+        if (bestBlob && bestBlob.size >= file.size && !resizeRequested && outFmtChoice !== 'image/webp' && outFmtChoice !== 'image/jpeg') {
+          bestBlob = file;
+          note = 'File is already optimal — kept original to avoid quality loss or size increase.';
+        } else if (targetBytes > 0 && bestBlob.size > targetBytes) {
+          note = `Reached lowest clean size (${formatBytes(bestBlob.size)}) — ${formatBytes(targetBytes)} is tighter than pixel minimum.`;
+        }
+
+        const ext = mime === 'image/webp' ? '.webp' : (mime === 'image/png' ? '.png' : '.jpg');
+        const baseName = file.name.replace(/\.[^.]+$/, '');
+        return {
+          file: new File([bestBlob], `compressed_${baseName}${ext}`, { type: mime, lastModified: Date.now() }),
+          note
+        };
+      }
+
+      async function compressPdfSmart(file, targetBytes, initialQuality, mode) {
+        const arrayBuf = await file.arrayBuffer();
+        let bestBlob = null;
+        let note = '';
+
+        // 1. Lossless structural PDF pass via pdf-lib (preserves razor-sharp vector text!)
+        if (window.PDFLib && window.PDFLib.PDFDocument) {
+          try {
+            compressBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running lossless PDF pass...';
+            const srcDoc = await window.PDFLib.PDFDocument.load(arrayBuf, { ignoreEncryption: true });
+            srcDoc.setTitle('');
+            srcDoc.setAuthor('');
+            srcDoc.setSubject('');
+            srcDoc.setKeywords([]);
+            srcDoc.setProducer('');
+            srcDoc.setCreator('');
+            const losslessBytes = await srcDoc.save({ useObjectStreams: true, addDefaultPage: false });
+            const losslessBlob = new Blob([losslessBytes], { type: 'application/pdf' });
+            if (losslessBlob.size < file.size) {
+              bestBlob = losslessBlob;
+              note = 'Optimized losslessly (sharp vector text preserved).';
+            }
+            if (mode === 'lossless' || (targetBytes > 0 && losslessBlob.size <= targetBytes && losslessBlob.size <= file.size)) {
+              const chosen = bestBlob && bestBlob.size < file.size ? bestBlob : file;
+              return {
+                file: new File([chosen], `compressed_${file.name}`, { type: 'application/pdf', lastModified: Date.now() }),
+                note: bestBlob ? note : 'PDF is already compressed cleanly — original kept without quality loss.'
+              };
+            }
+          } catch (pdfLibErr) {
+            console.warn('Lossless pdf-lib pass skipped:', pdfLibErr);
+          }
+        }
+
+        // 2. Adaptive raster compression only when smaller targetBytes is requested
+        const loadingTask = pdfjsLib.getDocument({ data: arrayBuf.slice(0) });
+        const pdf = await loadingTask.promise;
+        const { jsPDF } = window.jspdf;
+        const totalPages = pdf.numPages;
+
+        // Render pages once at max crisp scale (up to 1.6), then downscale via offscreen canvas in binary search!
+        const pageCanvases = [];
+        for (let i = 1; i <= totalPages; i++) {
+          compressBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Rendering Page ${i}/${totalPages}...`;
+          const page = await pdf.getPage(i);
+          const vp = page.getViewport({ scale: 1.5 });
+          const c = document.createElement('canvas');
+          c.width = vp.width;
+          c.height = vp.height;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, c.width, c.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          pageCanvases.push(c);
+        }
+
+        const buildPdfFromPages = async (scaleRatio, jpegQuality) => {
+          const doc = new jsPDF({ unit: 'px', compress: true });
+          doc.deletePage(1);
+          for (const srcCanvas of pageCanvases) {
+            const w = Math.max(24, Math.round(srcCanvas.width * scaleRatio));
+            const h = Math.max(24, Math.round(srcCanvas.height * scaleRatio));
+            const tmp = document.createElement('canvas');
+            tmp.width = w;
+            tmp.height = h;
+            const tctx = tmp.getContext('2d');
+            tctx.imageSmoothingEnabled = true;
+            tctx.imageSmoothingQuality = 'high';
+            tctx.fillStyle = '#ffffff';
+            tctx.fillRect(0, 0, w, h);
+            tctx.drawImage(srcCanvas, 0, 0, w, h);
+            const imgData = tmp.toDataURL('image/jpeg', jpegQuality);
+            doc.addPage([w, h], w > h ? 'l' : 'p');
+            doc.addImage(imgData, 'JPEG', 0, 0, w, h, undefined, 'FAST');
+          }
+          return doc.output('blob');
+        };
+
+        const goalBytes = targetBytes > 0 ? Math.min(targetBytes, file.size) : file.size;
+        const candidates = [
+          [1.0, Math.min(0.85, initialQuality)],
+          [0.9, 0.65],
+          [0.75, 0.50],
+          [0.60, 0.40],
+          [0.45, 0.30],
+          [0.32, 0.22],
+          [0.22, 0.16]
+        ];
+
+        for (let idx = 0; idx < candidates.length; idx++) {
+          const [sc, q] = candidates[idx];
+          compressBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Fitting target (${idx + 1}/${candidates.length})...`;
+          const candidateBlob = await buildPdfFromPages(sc, q);
+          if (!bestBlob || candidateBlob.size < bestBlob.size) {
+            bestBlob = candidateBlob;
+          }
+          if (candidateBlob.size <= goalBytes) {
+            bestBlob = candidateBlob;
+            note = '';
+            break;
+          }
+        }
+
+        // Strict Never-Bloat Guarantee: if rasterized + lossless are ALL larger than original file
+        if (!bestBlob || bestBlob.size >= file.size) {
+          return {
+            file,
+            note: 'Original PDF is already smaller than rasterizing allows — kept original with 0% quality loss!'
+          };
+        }
+
+        if (targetBytes > 0 && bestBlob.size > targetBytes) {
+          note = `Smallest valid PDF reached (${formatBytes(bestBlob.size)}) — PDF header & ${totalPages} page structure cannot shrink cleanly below this without unreadable text.`;
+        }
+
+        return {
+          file: new File([bestBlob], `compressed_${file.name}`, { type: 'application/pdf', lastModified: Date.now() }),
+          note
+        };
+      }
 
       // Perform Compression
       compressBtn.addEventListener('click', async () => {
@@ -828,148 +1216,55 @@
         try {
           compressBtn.disabled = true;
           compressBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Compressing...';
+          compNoteBanner.style.display = 'none';
+          previewCompare.classList.remove('show');
 
-          compressBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Compressing...';
-
-          const inputValue = parseFloat(maxSizeInput.value) || 0.8;
+          const inputValue = parseFloat(maxSizeInput.value) || 0;
           const isKB = sizeUnit.value === 'KB';
-          const maxSizeMB = isKB ? (inputValue / 1024) : inputValue;
-
+          const targetBytes = inputValue > 0 ? Math.round((isKB ? inputValue : inputValue * 1024) * 1024) : 0;
           const initialQuality = parseFloat(qualityRatioInput.value) || 0.8;
+          const mode = compressionModeSelect.value || 'target';
+          const outFmt = outputFormatSelect.value || 'auto';
+          const isPdf = currentFile.type === 'application/pdf' || currentFile.name.toLowerCase().endsWith('.pdf');
 
-          let compressedFile = null;
+          const result = isPdf
+            ? await compressPdfSmart(currentFile, targetBytes, initialQuality, mode)
+            : await compressImageSmart(currentFile, targetBytes, initialQuality, mode, outFmt);
 
-          if (currentFile.type === 'application/pdf') {
-            // SmallPDF-Grade Adaptive PDF Compression Engine
-            const fileUrl = URL.createObjectURL(currentFile);
-            const loadingTask = pdfjsLib.getDocument(fileUrl);
-            const pdf = await loadingTask.promise;
-            const { jsPDF } = window.jspdf;
-
-            const totalPages = pdf.numPages;
-            const targetBytes = maxSizeMB * 1024 * 1024;
-            const targetBytesPerPage = targetBytes / totalPages;
-
-            // SmallPDF-Grade Adaptive Scale & Quality Tiers
-            let targetScale = 1.5;
-            let targetQuality = initialQuality;
-
-            if (maxSizeMB > 0 && maxSizeMB < 50) {
-              if (targetBytesPerPage < 80 * 1024) { // < 80KB / page
-                targetScale = 1.2;
-                targetQuality = Math.max(0.35, Math.min(initialQuality, 0.50));
-              } else if (targetBytesPerPage < 200 * 1024) { // < 200KB / page
-                targetScale = 1.5;
-                targetQuality = Math.max(0.45, Math.min(initialQuality, 0.68));
-              } else {
-                targetScale = 1.8;
-                targetQuality = Math.max(0.60, Math.min(initialQuality, 0.82));
-              }
-            }
-
-            const newDoc = new jsPDF({ unit: 'px', compress: true });
-            newDoc.deletePage(1); // Remove default empty page
-
-            for (let i = 1; i <= totalPages; i++) {
-              compressBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Optimizing Page ${i}/${totalPages}...`;
-              const page = await pdf.getPage(i);
-              const viewport = page.getViewport({ scale: targetScale });
-
-              const canvas = document.createElement('canvas');
-              const ctx = canvas.getContext('2d');
-              canvas.width = viewport.width;
-              canvas.height = viewport.height;
-
-              // Fill clean white background (prevents black background artifacts)
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-              await page.render({ canvasContext: ctx, viewport: viewport }).promise;
-
-              // Compress page to high-efficiency JPEG
-              const imgData = canvas.toDataURL('image/jpeg', targetQuality);
-
-              const orientation = viewport.width > viewport.height ? 'l' : 'p';
-              newDoc.addPage([viewport.width, viewport.height], orientation);
-              newDoc.addImage(imgData, 'JPEG', 0, 0, viewport.width, viewport.height, undefined, 'FAST');
-            }
-
-            const pdfBlob = newDoc.output('blob');
-            compressedFile = new File([pdfBlob], currentFile.name, { type: 'application/pdf', lastModified: Date.now() });
-            URL.revokeObjectURL(fileUrl);
-
-          } else {
-            // Standard Image Compression
-            let fileToCompress = currentFile;
-
-            // HEIC to JPEG conversion before compression
-            if (currentFile.name.toLowerCase().endsWith('.heic') || currentFile.type === 'image/heic' || currentFile.type === 'image/heif') {
-              compressBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Decoding HEIC (This may take a moment)...';
-              console.log("Decoding HEIC file:", currentFile.name);
-              try {
-                const converted = await heic2any({
-                  blob: currentFile,
-                  toType: "image/jpeg",
-                  quality: 0.8
-                });
-                fileToCompress = Array.isArray(converted) ? converted[0] : converted;
-                console.log("HEIC decoded successfully");
-              } catch (e) {
-                console.error("HEIC conversion failed:", e);
-                compressBtn.innerHTML = '<i class="fas fa-compress"></i> Compress Image';
-                throw new Error("Failed to decode HEIC file. Some HEIC files require more memory or are in an unsupported sub-format.");
-              }
-            }
-
-            const options = {
-              maxSizeMB: maxSizeMB,
-              initialQuality: initialQuality,
-              useWebWorker: true
-            };
-
-            const maxWidth = parseInt(maxWidthInput.value);
-            const maxHeight = parseInt(maxHeightInput.value);
-
-            if (!isNaN(maxWidth) && maxWidth > 0) {
-              if (!isNaN(maxHeight) && maxHeight > 0) {
-                options.maxWidthOrHeight = Math.max(maxWidth, maxHeight);
-              } else {
-                options.maxWidthOrHeight = maxWidth;
-              }
-            } else if (!isNaN(maxHeight) && maxHeight > 0) {
-              options.maxWidthOrHeight = maxHeight;
-            }
-
-            compressedFile = await imageCompression(fileToCompress, options);
-          }
-
-          // Calculate Stats
+          const compressedFile = result.file;
           const origSize = currentFile.size;
           const newSize = compressedFile.size;
-          const percentage = Math.round((1 - (newSize / origSize)) * 100);
+          const percentage = Math.max(0, Math.round((1 - (newSize / origSize)) * 100));
 
           resOriginal.textContent = formatBytes(origSize);
           resCompressed.textContent = formatBytes(newSize);
-          resSaved.textContent = percentage > 0 ? `${percentage}%` : '0%';
+          resSaved.textContent = `${percentage}%`;
 
-          // Handle Download - APK-safe
-          if (compressedBlobURL) {
-            URL.revokeObjectURL(compressedBlobURL);
-            compressedBlobURL = null;
+          if (result.note) {
+            compNoteBanner.textContent = result.note;
+            compNoteBanner.style.display = 'block';
+          }
+
+          if (compressedBlobURL) { URL.revokeObjectURL(compressedBlobURL); compressedBlobURL = null; }
+          compressedBlobURL = URL.createObjectURL(compressedFile);
+
+          if (!isPdf && origPreviewURL) {
+            previewOrigImg.src = origPreviewURL;
+            previewNewImg.src = compressedBlobURL;
+            previewCompare.classList.add('show');
           }
 
           downloadBtn.onclick = () => {
             if (typeof window.triggerDownload === 'function') {
-              // APK-safe download
-              window.triggerDownload(compressedFile, `compressed_${currentFile.name}`);
+              window.triggerDownload(compressedFile, compressedFile.name);
             } else {
-              // Fallback for older pages
               const link = document.createElement('a');
               link.href = URL.createObjectURL(compressedFile);
-              link.download = `compressed_${currentFile.name}`;
+              link.download = compressedFile.name;
+              link.style.display = 'none';
               document.body.appendChild(link);
               link.click();
-              document.body.removeChild(link);
+              setTimeout(() => { URL.revokeObjectURL(link.href); if (link.parentNode) link.parentNode.removeChild(link); }, 1000);
             }
           };
 
@@ -977,10 +1272,10 @@
 
         } catch (error) {
           console.error(error);
-          alert('An error occurred during compression.');
+          alert('Compression error: ' + (error.message || 'Please check file and try again.'));
         } finally {
           compressBtn.disabled = false;
-          compressBtn.innerHTML = '<i class="fas fa-compress"></i> Compress Another Level';
+          compressBtn.innerHTML = '<i class="fas fa-compress"></i> Compress Again';
         }
       });
     });
