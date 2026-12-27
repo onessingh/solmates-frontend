@@ -424,25 +424,29 @@ Output strictly in the following JSON format and nothing else:
 
     function renderResults(data) {
       const container = document.getElementById('result-container');
-      
+      const ideas = Array.isArray(data) ? data : (data && (data.ideas || data.projects || data.results)) || [];
+      if (!Array.isArray(ideas) || ideas.length === 0) {
+        throw new Error("No project ideas returned");
+      }
+
       let html = '';
-      
-      data.ideas.forEach(idea => {
+
+      ideas.forEach(idea => {
         let featureHtml = '<ul class="feature-list">';
-        idea.features.forEach(f => { featureHtml += `<li>${f}</li>`; });
+        (Array.isArray(idea.features) ? idea.features : []).forEach(f => { featureHtml += `<li>${f}</li>`; });
         featureHtml += '</ul>';
 
         let tagsHtml = '<div class="tech-tags">';
-        idea.techStack.forEach(t => { tagsHtml += `<span class="tech-tag">${t}</span>`; });
+        (Array.isArray(idea.techStack) ? idea.techStack : []).forEach(t => { tagsHtml += `<span class="tech-tag">${t}</span>`; });
         tagsHtml += '</div>';
 
         html += `
           <div class="idea-card">
             <div class="idea-header">
-              <span class="idea-title">${idea.name}</span>
-              <span class="idea-difficulty">${idea.difficulty}</span>
+              <span class="idea-title">${idea.name || 'Project Idea'}</span>
+              <span class="idea-difficulty">${idea.difficulty || 'Intermediate'}</span>
             </div>
-            <div class="idea-desc">${idea.description}</div>
+            <div class="idea-desc">${idea.description || ''}</div>
             ${featureHtml}
             ${tagsHtml}
           </div>

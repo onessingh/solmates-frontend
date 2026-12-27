@@ -110,6 +110,7 @@
     .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
     @media (max-width: 600px) {
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .paper-container { padding: 18px 14px !important; }
     }
     
     .form-group { margin-bottom: 15px; }
@@ -366,7 +367,7 @@
       <div class="input-card">
         <h3 style="margin-bottom: 20px; color: var(--primary);"><i class="fas fa-sliders-h"></i> Paper Specification</h3>
         
-        <div class="grid-3">
+        <div class="grid-2">
           <div class="form-group">
             <label>Exam / Board</label>
             <input type="text" id="exam" class="form-control" placeholder="e.g. CBSE Class 12, UPSC, CAT" value="CBSE Class 12">
@@ -382,7 +383,7 @@
           <input type="text" id="unit" class="form-control" placeholder="e.g. Entire Syllabus, or Optics" value="Entire Syllabus">
         </div>
 
-        <div class="grid-3">
+        <div class="grid-2">
           
           <div class="form-group">
             <label>Duration (Mins)</label>
@@ -437,9 +438,10 @@
     <!-- Result Mode -->
     <div id="result-mode">
       <div class="controls-bar">
-        <div style="display: flex; gap: 10px;">
-          <button class="btn-secondary" onclick="toggleAnswerKey()"><i class="fas fa-key"></i> Show Answer Key</button>
-          <button class="btn-secondary" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn-secondary" onclick="backToSetup()"><i class="fas fa-arrow-left"></i> Edit Paper Spec</button>
+          <button class="btn-secondary" id="toggleKeyBtn" onclick="toggleAnswerKey()"><i class="fas fa-key"></i> Show Answer Key</button>
+          <button class="btn-secondary" onclick="window.print()"><i class="fas fa-print"></i> Print / PDF</button>
         </div>
       </div>
 
@@ -482,7 +484,7 @@
     function safeParseJSON(text) {
         if (!text) throw new Error("Empty response");
 
-        let attempt = text.trim();
+        let attempt = String(text).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
         attempt = attempt.replace(/```json/gi, '').replace(/```/g, '').trim();
         // Raw (unescaped) newlines/tabs inside a JSON string are invalid JSON.
         attempt = attempt.replace(/[\n\r\t]+/g, ' ');
@@ -557,6 +559,9 @@
           if (el) el.value = urlParams.get(f);
         }
       });
+      if(urlParams.has('topic') && !urlParams.has('unit')) {
+        document.getElementById('unit').value = urlParams.get('topic');
+      }
       if(urlParams.has('question_count')) {
         document.getElementById('q-count').value = urlParams.get('question_count');
       }
@@ -566,72 +571,135 @@
       const exam = document.getElementById('exam').value || 'MOCK EXAM';
       const subject = document.getElementById('subject').value || 'General Subject';
       const duration = document.getElementById('duration').value || '120';
-      let qCount = parseInt(document.getElementById('q-count').value);
-                if (qCount > 25) {
-            const overlay = document.createElement('div');
-            overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:99999;backdrop-filter:blur(3px);';
-            overlay.innerHTML = `<div style="padding:30px;text-align:center;background:var(--card);border-radius:16px;border:1px solid var(--border);max-width:320px;box-shadow:0 10px 30px rgba(0,0,0,0.3);"><i class="fas fa-exclamation-triangle" style="font-size:2.5rem;color:var(--danger);margin-bottom:15px;display:block;"></i><h3 style="color:var(--primary);margin-bottom:10px;font-size:1.3rem;">Limit Exceeded</h3><p style="color:var(--light);margin-bottom:20px;font-size:1rem;">Maximum 25 questions allowed.</p><button onclick="this.parentElement.parentElement.remove();document.getElementById('q-count').value=25;" style="background:var(--accent);color:white;border:none;padding:10px 30px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:1rem;">OK</button></div>`;
-            document.body.appendChild(overlay);
-            return;
-        }
+      let qCount = parseInt(document.getElementById('q-count').value, 10) || 15;
+      if (qCount < 1) qCount = 1;
+      if (qCount > 25) {
+        const overlay = document.createElement('div');
+        overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:99999;backdrop-filter:blur(3px);';
+        overlay.innerHTML = `<div style="padding:30px;text-align:center;background:var(--card);border-radius:16px;border:1px solid var(--border);max-width:320px;box-shadow:0 10px 30px rgba(0,0,0,0.3);"><i class="fas fa-exclamation-triangle" style="font-size:2.5rem;color:var(--danger);margin-bottom:15px;display:block;"></i><h3 style="color:var(--primary);margin-bottom:10px;font-size:1.3rem;">Limit Exceeded</h3><p style="color:var(--light);margin-bottom:20px;font-size:1rem;">Maximum 25 questions allowed.</p><button onclick="this.parentElement.parentElement.remove();document.getElementById('q-count').value=25;" style="background:var(--accent);color:white;border:none;padding:10px 30px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:1rem;">OK</button></div>`;
+        document.body.appendChild(overlay);
+        return;
+      }
       const pattern = document.getElementById('pattern').value;
       const topic = document.getElementById('unit').value || 'Syllabus';
       const difficulty = document.getElementById('difficulty').value;
       const language = document.getElementById('language') ? document.getElementById('language').value : 'English';
-      
+
       document.getElementById('loader').style.display = 'flex';
-      
       document.getElementById('p-exam').innerText = `${exam} Examination`;
       document.getElementById('p-subject').innerText = `SUBJECT: ${subject.toUpperCase()}`;
-      document.getElementById('p-time').innerText = duration >= 60 ? `${duration/60} hours` : `${duration} mins`;
+      document.getElementById('p-time').innerText = duration >= 60 ? `${(duration / 60).toFixed(duration % 60 === 0 ? 0 : 1)} hours` : `${duration} mins`;
 
       try {
-        let retries = 2;
-      let success = false;
-      let sections = null;
-      
-      while (retries >= 0 && !success) {
-        try {
-            const ctxPrompt = typeof ExamContextManager !== 'undefined' ? ExamContextManager.getPromptString() : '';
-            const prompt = `[QPG_MODE]
-Generate a question paper in ${language} for ${exam}, Subject: ${subject}, Topic: ${topic}.
-Duration: ${duration} mins, Questions: ${qCount}, Difficulty: ${difficulty}, Pattern: ${pattern}.
-All question text and answers in ${language}. JSON keys must stay in English.
-Output ONLY this JSON:
-[{"sectionTitle":"SECTION A","questions":[{"qNum":1,"text":"?","options":["(A)","(B)","(C)","(D)"],"answer":"(A) explanation"}]}]
-For subjective: set options to null. Provide full model answer in "answer" field.`;
+        const ctxPrompt = typeof ExamContextManager !== 'undefined' ? ExamContextManager.getPromptString() : '';
+        const BATCH_SIZE = 5;
+        const totalSections = [];
+        const seenStems = new Set();
+        let collectedCount = 0;
+        let roundIdx = 0;
+        let safetyRounds = Math.ceil(qCount / BATCH_SIZE) + 4;
+        let lastErr = null;
 
-            const res = await window.solmatesAPI.sendChatMessage(prompt + "\n\nCRITICAL: Respond ONLY with valid JSON. No extra text before or after.", []);
-            const resText = res.message || res.reply;
-            window.lastRawResponse = resText;
-            if (!res.success || !resText) throw new Error("Failed response");
+        while (collectedCount < qCount && safetyRounds > 0) {
+          safetyRounds--;
+          roundIdx++;
+          const batchTarget = Math.min(BATCH_SIZE, qCount - collectedCount);
+          const sectionLetter = String.fromCharCode(64 + roundIdx);
+          const loaderMsg = document.getElementById('loader-msg');
+          if (loaderMsg) {
+            loaderMsg.innerText = `Drafting questions ${collectedCount + 1}–${collectedCount + batchTarget} of ${qCount}...`;
+          }
 
-            let parsed = safeParseJSON(resText);
-            if (parsed && typeof parsed.error === 'string') {
-                // The AI itself declined the request (persona/system-prompt restriction),
-                // not a JSON formatting problem — surface this distinctly so it isn't
-                // confused with a malformed response on retry.
+          let sectionTypeHint = pattern;
+          if (pattern === 'Mixed') {
+            sectionTypeHint = roundIdx === 1
+              ? 'Objective MCQs (with 4 options)'
+              : (roundIdx === 2 ? 'Short Answer Subjective (options: null)' : 'Long / Analytical Subjective (options: null)');
+          }
+
+          const avoidList = [];
+          totalSections.forEach(s => s.questions.forEach(q => avoidList.push(q.text.substring(0, 75))));
+          const avoidClause = avoidList.length
+            ? `\nDo NOT repeat these already-added questions:\n${avoidList.slice(-10).map((t, i) => `${i + 1}. ${t}`).join('\n')}\n`
+            : '';
+
+          let batchSuccess = false;
+          for (let retry = 0; retry < 3; retry++) {
+            try {
+              const prompt = `[QPG_MODE]
+${ctxPrompt ? ctxPrompt + '\n' : ''}Generate SECTION ${sectionLetter} with exactly ${batchTarget} unique questions in ${language} for ${exam}, Subject: ${subject}, Topic: ${topic}.
+Target Style: ${sectionTypeHint}, Difficulty: ${difficulty}. Starting qNum: ${collectedCount + 1}.${avoidClause}
+Keep "answer" concise (1-2 lines for MCQ, 2-3 crisp sentences for Subjective) and escape double quotes cleanly.
+Output ONLY a valid JSON array matching this schema (NO markdown code blocks, NO extra prose):
+[{"sectionTitle":"SECTION ${sectionLetter} (${sectionTypeHint.split(' ')[0]})","questions":[{"qNum":${collectedCount + 1},"text":"Question?","options":["(A) Opt 1","(B) Opt 2","(C) Opt 3","(D) Opt 4"],"answer":"(A) Brief solution."}]}]
+For Subjective questions, set "options" to null and provide concise key points in "answer".`;
+
+              const res = await window.solmatesAPI.sendChatMessage(prompt + "\n\nCRITICAL: Respond ONLY with valid JSON. No extra text before or after.", []);
+              const resText = res.message || res.reply;
+              window.lastRawResponse = resText;
+              if (!res.success || !resText) throw new Error("Failed response");
+
+              let parsed = safeParseJSON(resText);
+              if (parsed && typeof parsed.error === 'string') {
                 throw new Error("AI declined the request: " + parsed.error.substring(0, 150));
-            }
-            if (parsed && parsed.sections) parsed = parsed.sections;
-            if (!Array.isArray(parsed) || parsed.length === 0) {
+              }
+              if (parsed && parsed.sections) parsed = parsed.sections;
+              else if (parsed && parsed.questions) parsed = [{ sectionTitle: `SECTION ${sectionLetter}`, questions: parsed.questions }];
+              if (Array.isArray(parsed) && parsed.length > 0 && !parsed[0].questions && parsed[0].text) {
+                parsed = [{ sectionTitle: `SECTION ${sectionLetter}`, questions: parsed }];
+              }
+              if (!Array.isArray(parsed) || parsed.length === 0) {
                 throw new Error("AI response did not contain any sections");
-            }
-            // Drop sections whose questions array is missing/empty rather than
-            // failing the whole paper over one truncated/malformed section.
-            const validSections = parsed.filter(s => s && Array.isArray(s.questions) && s.questions.length > 0);
-            if (validSections.length === 0) throw new Error("No valid sections in AI response");
+              }
 
-            sections = validSections;
-            success = true;
-        } catch (e) {
-            retries--;
-            console.error("Retry attempt failed:", e, (window.lastRawResponse || '').substring(0, 300));
-            if (retries < 0 || (e.message || '').startsWith('AI declined the request')) throw e;
+              const validSections = parsed.filter(s => s && Array.isArray(s.questions) && s.questions.length > 0);
+              if (validSections.length === 0) throw new Error("No valid sections in AI response");
+
+              let addedThisRound = 0;
+              validSections.forEach(sec => {
+                const keptQs = [];
+                sec.questions.forEach(q => {
+                  if (collectedCount >= qCount || !q || !q.text) return;
+                  const stem = String(q.text).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 60);
+                  if (stem && seenStems.has(stem)) return;
+                  if (stem) seenStems.add(stem);
+                  collectedCount++;
+                  q.qNum = collectedCount;
+                  keptQs.push(q);
+                  addedThisRound++;
+                });
+                if (keptQs.length > 0) {
+                  totalSections.push({
+                    sectionTitle: sec.sectionTitle || `SECTION ${sectionLetter}`,
+                    questions: keptQs
+                  });
+                }
+              });
+
+              if (addedThisRound > 0) {
+                batchSuccess = true;
+                lastErr = null;
+                break;
+              }
+              throw new Error("Only duplicate or empty questions returned");
+            } catch (e) {
+              lastErr = e;
+              console.error("Retry attempt failed:", e, (window.lastRawResponse || '').substring(0, 300));
+              if ((e.message || '').startsWith('AI declined the request')) {
+                safetyRounds = 0;
+                break;
+              }
+            }
+          }
+
+          if (!batchSuccess) break;
         }
-      }
-      
-      renderPaper(sections);
+
+        if (totalSections.length === 0) {
+          throw (lastErr || new Error("No valid sections in AI response"));
+        }
+
+        renderPaper(totalSections);
 
         document.getElementById('loader').style.display = 'none';
         document.getElementById('setup-mode').style.display = 'none';
@@ -707,10 +775,13 @@ For subjective: set options to null. Provide full model answer in "answer" field
 
     function toggleAnswerKey() {
       const el = document.getElementById('answer-key');
-      if(el.style.display === 'block') {
+      const btn = document.getElementById('toggleKeyBtn');
+      if (el.style.display === 'block') {
         el.style.display = 'none';
+        if (btn) btn.innerHTML = '<i class="fas fa-key"></i> Show Answer Key';
       } else {
         el.style.display = 'block';
+        if (btn) btn.innerHTML = '<i class="fas fa-eye-slash"></i> Hide Answer Key';
         el.scrollIntoView({ behavior: 'smooth' });
       }
     }

@@ -1,9 +1,9 @@
 /**
- * SOLMATES Service Worker (v984 - Chunked Exact-Count MCQ Generation & Backend max_tokens Fix)
+ * SOLMATES Service Worker (v987 - Audit Fixes: Games Select Cleanup, Project Ideas Guard, AI Tools & Backend)
  * Handles offline static caching & lets browser HTTP ETags handle API revalidation.
  */
 
-const CACHE_NAME = 'solmates-cache-v984';
+const CACHE_NAME = 'solmates-cache-v987';
 
 const STATIC_ASSETS = [
     '/android-chrome-192x192.png',

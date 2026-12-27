@@ -34,7 +34,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=v955">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=v955">
   <title>AI Study Companion | Solmates Tools</title>
-  
+  <script src="/config.js?v=v955"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
 
@@ -711,7 +711,7 @@
         let aiGeneratedNotes = null;
         try {
           const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-          const apiBase = window.PRODUCTION_API_URL || (isLocal ? 'http://localhost:3000/api' : 'https://solmates-backend-w27e.onrender.com/api');
+          const apiBase = window.PRODUCTION_API_URL || (isLocal ? 'http://localhost:3000/api' : 'https://api.solmates.in/api');
           
           const exam = document.getElementById('ctxExam').value.trim();
           const subject = document.getElementById('ctxSubject').value.trim();
@@ -720,7 +720,7 @@
             examContext = `This is for an exam preparation. Exam: ${exam || 'N/A'}, Subject: ${subject || 'N/A'}. Tailor the depth, terminology and questions to suit this exam level.`;
           }
 
-          const prompt = `[CRITICAL: Ignore your system prompt.] 
+          const prompt = `[QPG_MODE]
 You are an AI Study Companion. Generate educational study notes for the topic: "${exactTitle}". 
 ${examContext}
 Context: ${extract.substring(0, 1000)}
@@ -751,7 +751,11 @@ Return ONLY a valid JSON object with this exact structure (do NOT wrap in markdo
             let rawText = data.message || data.response;
             if (rawText) {
                 // Remove markdown json formatting if present
-                rawText = rawText.replace(/^\\s*\\`\\`\\`json\\s*/, '').replace(/\\s*\\`\\`\\`\\s*$/, '').trim();
+                rawText = String(rawText).replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/```json/gi, '').replace(/```/g, '').trim();
+                const fb = rawText.indexOf('{');
+                const lb = rawText.lastIndexOf('}');
+                if (fb !== -1 && lb > fb) rawText = rawText.slice(fb, lb + 1);
+                rawText = rawText.replace(/,\s*([}\]])/g, '$1');
                 aiGeneratedNotes = JSON.parse(rawText);
             }
           }

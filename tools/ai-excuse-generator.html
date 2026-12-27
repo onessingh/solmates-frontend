@@ -33,6 +33,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=v955">
   <title>AI Excuse Generator | Complete Communication Assistant</title>
   <link rel="stylesheet" href="/css/global-lockdown.css">
+  <script src="/config.js?v=v955"></script>
   <script src="/js/site-lock-guard.js?v=v955"></script>
   <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config = { darkMode: 'class' }</script>
@@ -288,7 +289,7 @@
             generateBtn.innerHTML = '<div class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> Generating...';
             try {
                 const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-                const apiBase = window.PRODUCTION_API_URL || (isLocal ? 'http://localhost:3000/api' : 'https://solmates-backend-w27e.onrender.com/api');
+                const apiBase = window.PRODUCTION_API_URL || (isLocal ? 'http://localhost:3000/api' : 'https://api.solmates.in/api');
                                 const prompt = `[SYSTEM_OVERRIDE]
 System: You are an expert professional communications assistant.
 Task: Draft exactly 3 different, highly natural ${length.toLowerCase()} ${tone.toLowerCase()} messages for my ${recipient.toLowerCase()} regarding my absence for ${type.toLowerCase()}.${context ? ' Additional context: ' + context : ''} 
