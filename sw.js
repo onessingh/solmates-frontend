@@ -1,9 +1,9 @@
 /**
- * SOLMATES Service Worker (v980 - Smart Timetable Date Fix & Chapter Auto-Fill)
+ * SOLMATES Service Worker (v982 - Clean DOMContentLoaded Init & Datesheet Table)
  * Handles offline static caching & lets browser HTTP ETags handle API revalidation.
  */
 
-const CACHE_NAME = 'solmates-cache-v980';
+const CACHE_NAME = 'solmates-cache-v982';
 
 const STATIC_ASSETS = [
     '/android-chrome-192x192.png',

@@ -319,10 +319,11 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
-      flex: 1 1 220px;
+      flex: 1 1 auto;
     }
 
-    .section-header i {
+    .section-header > i,
+    .section-title-group > i {
       font-size: 18px;
       color: var(--brand-primary);
       width: 36px;
@@ -2038,6 +2039,12 @@
         flex-direction: column;
         align-items: stretch !important;
         gap: 10px !important;
+        margin-bottom: 12px !important;
+        padding-bottom: 10px !important;
+      }
+      .section-title-group {
+        flex: 0 0 auto !important;
+        width: 100%;
       }
       .section-header > div:last-child:not(.section-title-group),
       .section-header > button,
@@ -2105,6 +2112,71 @@
       .sol-ad-bottom {
         margin-bottom: 84px !important;
       }
+    }
+
+    /* Row x Column Datesheet Table Builder & Saved Table */
+    .ds-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: #ffffff;
+      -webkit-overflow-scrolling: touch;
+    }
+    .ds-grid-table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .ds-grid-table th {
+      background: #f1f5f9;
+      color: var(--brand-primary);
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .ds-grid-table td {
+      padding: 6px 6px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    .ds-grid-table tr:last-child td {
+      border-bottom: none;
+    }
+    .ds-grid-table .form-control {
+      padding: 6px 8px;
+      font-size: 12.5px;
+      min-height: 34px;
+      border-radius: 7px;
+    }
+    .ds-saved-table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .ds-saved-table th {
+      background: #0f2b46;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 9px 10px;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    .ds-saved-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+    .ds-saved-table tbody tr:nth-child(even) {
+      background: #f8fafc;
     }
 
     @media print {
@@ -2279,6 +2351,11 @@
         .mode-guide-banner { background: #1e3a8a !important; border-color: #3b82f6 !important; color: #eff6ff !important; }
         .mode-guide-banner.exam-mode { background: #450a0a !important; border-color: #dc2626 !important; color: #fecaca !important; }
         .progress-del-btn { background: #450a0a !important; border-color: #991b1b !important; color: #fca5a5 !important; }
+        .ds-table-scroll { background: #0f172a !important; border-color: #334155 !important; }
+        .ds-grid-table th { background: #1e293b !important; color: #e2e8f0 !important; border-color: #334155 !important; }
+        .ds-grid-table td { border-color: #1e293b !important; }
+        .ds-saved-table td { border-color: #334155 !important; color: #f1f5f9 !important; }
+        .ds-saved-table tbody tr:nth-child(even) { background: #1e293b !important; }
 </style>
 <script>
     (function() {
@@ -2740,50 +2817,60 @@
           </div>
         </div>
 
-        <!-- Manual Internal / External Datesheet Upload -->
-        <div class="planner-section">
+        <!-- Manual Internal / External Datesheet (Row x Column Table Builder) -->
+        <div class="planner-section planner-section-full">
           <div class="section-header">
             <div class="section-title-group">
               <i class="fas fa-calendar-week"></i>
               <div>
                 <h2>Internal &amp; External Datesheet</h2>
-                <div class="section-subtitle">Add manually, paste college notice text, or upload CSV</div>
+                <div class="section-subtitle">Fill rows cleanly by Paper, Type, Date &amp; Time — or auto-load your semester subjects</div>
               </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="utility-chip" onclick="loadSubjectsIntoDsTable()"><i class="fas fa-magic"></i> Fill Active Subjects</button>
+              <button type="button" class="utility-chip" onclick="addDsDraftRow()"><i class="fas fa-plus"></i> Add Row</button>
+              <button type="button" class="utility-chip" onclick="exportDatesheetCSV()"><i class="fas fa-download"></i> Export CSV</button>
             </div>
           </div>
 
-          <div class="ds-toolbar" style="margin-top:0;">
-            <button type="button" class="utility-chip" onclick="openBulkDatesheetModal()"><i class="fas fa-paste"></i> Paste Notice / Text</button>
-            <button type="button" class="utility-chip" onclick="document.getElementById('dsFileUpload').click()"><i class="fas fa-file-upload"></i> Upload CSV/TXT</button>
-            <input type="file" id="dsFileUpload" accept=".csv,.txt,.json" style="display:none;" onchange="handleDatesheetFileUpload(event)">
-            <button type="button" class="utility-chip" onclick="downloadSampleDatesheetCSV()"><i class="fas fa-file-csv"></i> Sample CSV</button>
-            <button type="button" class="utility-chip" onclick="exportDatesheetCSV()"><i class="fas fa-download"></i> Export</button>
+          <datalist id="dsSubjectSuggestions"></datalist>
+          <div class="ds-table-scroll" style="margin-bottom:10px;">
+            <table class="ds-grid-table" aria-label="Add Exam Datesheet Rows">
+              <thead>
+                <tr>
+                  <th style="width:32px;">#</th>
+                  <th style="min-width:170px;">Paper / Subject</th>
+                  <th style="width:115px;">Type</th>
+                  <th style="width:138px;">Exam Date</th>
+                  <th style="min-width:135px;">Time / Slot</th>
+                  <th style="width:38px;"></th>
+                </tr>
+              </thead>
+              <tbody id="dsEntryTableBody"></tbody>
+            </table>
           </div>
 
-          <div class="ds-form-grid">
-            <input type="text" id="dsSubjectInput" list="dsSubjectSuggestions" class="form-control" placeholder="Subject / Paper name">
-            <datalist id="dsSubjectSuggestions"></datalist>
-            <select id="dsTypeInput" class="form-control">
-              <option value="external">External Exam</option>
-              <option value="internal">Internal / IA</option>
-            </select>
-          </div>
-          <div class="ds-form-grid-2">
-            <input type="date" id="dsDateInput" class="form-control">
-            <input type="text" id="dsTimeInput" class="form-control" placeholder="Time / Note (e.g. 9:30 AM / Unit 1-3)">
-            <button type="button" class="btn" style="width:auto; margin:0; padding:10px 14px;" onclick="addExamDateSheetEntry()">
-              <i class="fas fa-plus"></i> Add
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <button type="button" class="btn btn-success" style="width:auto; margin:0; padding:9px 18px;" onclick="saveDsTableRows()">
+              <i class="fas fa-check-circle"></i> Save Datesheet Rows
             </button>
+            <div class="ds-toolbar" style="margin:0;">
+              <button type="button" class="utility-chip" onclick="document.getElementById('dsFileUpload').click()"><i class="fas fa-file-upload"></i> Upload CSV</button>
+              <input type="file" id="dsFileUpload" accept=".csv,.txt,.json" style="display:none;" onchange="handleDatesheetFileUpload(event)">
+              <button type="button" class="utility-chip" onclick="downloadSampleDatesheetCSV()"><i class="fas fa-file-csv"></i> Sample CSV</button>
+              <button type="button" class="utility-chip" onclick="openBulkDatesheetModal()"><i class="fas fa-paste"></i> Paste Notice</button>
+            </div>
           </div>
 
-          <div class="pill-group" id="dsFilterTabs" style="margin-top:10px; margin-bottom:8px;">
-            <button type="button" class="mode-pill active" onclick="setDatesheetFilter('all', this)">All</button>
+          <div class="pill-group" id="dsFilterTabs" style="margin-top:4px; margin-bottom:8px;">
+            <button type="button" class="mode-pill active" onclick="setDatesheetFilter('all', this)">All Saved</button>
             <button type="button" class="mode-pill" onclick="setDatesheetFilter('external', this)">🏛️ External</button>
             <button type="button" class="mode-pill" onclick="setDatesheetFilter('internal', this)">📝 Internal</button>
-            <button type="button" class="mini-link-btn" style="margin-left:auto; color:#dc3545;" onclick="clearDatesheetAll()"><i class="fas fa-trash"></i> Clear</button>
+            <button type="button" class="mini-link-btn" style="margin-left:auto; color:#dc3545;" onclick="clearDatesheetAll()"><i class="fas fa-trash"></i> Clear All</button>
           </div>
 
-          <div class="datesheet-list" id="dateSheetList" style="max-height:290px;"></div>
+          <div class="ds-table-scroll" id="dateSheetList" style="max-height:320px; overflow-y:auto;"></div>
         </div>
       </div>
 
@@ -3579,7 +3666,8 @@
       document.getElementById('startDate').value = today;
       document.getElementById('endDate').value = threeMonthsLater;
       document.getElementById('examDate').value = examDate;
-      document.getElementById('dsDateInput').value = addDaysYMD(14);
+      const dsDateEl = document.getElementById('dsDateInput');
+      if (dsDateEl) dsDateEl.value = addDaysYMD(14);
       document.getElementById('assignmentDueDate').value = today;
       document.getElementById('goalDeadline').value = addDaysYMD(7);
 
@@ -3593,6 +3681,7 @@
       renderAssignments();
       renderGoals();
       renderDateSheet();
+      initDsDraftTable();
       renderTopics();
       renderFocusLogs();
       updateFocusDisplay();
@@ -4981,26 +5070,123 @@
       }).join('');
     }
 
-    // ========== EXAM COUNTDOWN & MANUAL INTERNAL/EXTERNAL DATESHEET ==========
-    function addExamDateSheetEntry() {
-      const subject = document.getElementById('dsSubjectInput').value.trim();
-      const type = document.getElementById('dsTypeInput').value === 'internal' ? 'internal' : 'external';
-      const date = document.getElementById('dsDateInput').value;
-      const time = document.getElementById('dsTimeInput').value.trim();
-      if (!subject || !date) {
-        showMobileNotification('Please enter exam subject and date.');
+    // ========== EXAM COUNTDOWN & ROW x COLUMN DATESHEET TABLE BUILDER ==========
+    let dsDraftRows = [
+      { subject: '', type: 'external', date: '', time: '09:30 AM - 12:30 PM' },
+      { subject: '', type: 'internal', date: '', time: '11:59 PM (IA)' }
+    ];
+
+    window.initDsDraftTable = function () {
+      renderDsEntryTable();
+    };
+
+    window.renderDsEntryTable = function () {
+      const tbody = document.getElementById('dsEntryTableBody');
+      if (!tbody) return;
+      if (!dsDraftRows.length) {
+        dsDraftRows.push({ subject: '', type: 'external', date: '', time: '' });
+      }
+      tbody.innerHTML = dsDraftRows.map((row, idx) => `
+        <tr>
+          <td style="font-weight:700; color:var(--text-lighter); text-align:center;">${idx + 1}</td>
+          <td>
+            <input type="text" list="dsSubjectSuggestions" class="form-control" value="${escapeHtml(row.subject)}"
+              placeholder="e.g. Financial Management"
+              oninput="dsDraftRows[${idx}].subject = this.value">
+          </td>
+          <td>
+            <select class="form-control" onchange="dsDraftRows[${idx}].type = this.value">
+              <option value="external" ${row.type !== 'internal' ? 'selected' : ''}>External</option>
+              <option value="internal" ${row.type === 'internal' ? 'selected' : ''}>Internal</option>
+            </select>
+          </td>
+          <td>
+            <input type="date" class="form-control" value="${escapeHtml(row.date)}"
+              onchange="dsDraftRows[${idx}].date = this.value">
+          </td>
+          <td>
+            <input type="text" class="form-control" value="${escapeHtml(row.time)}"
+              placeholder="e.g. 9:30 AM"
+              oninput="dsDraftRows[${idx}].time = this.value">
+          </td>
+          <td style="text-align:center;">
+            <button type="button" class="progress-del-btn" onclick="removeDsDraftRow(${idx})" title="Remove row">
+              <i class="fas fa-times"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    };
+
+    window.addDsDraftRow = function () {
+      dsDraftRows.push({ subject: '', type: 'external', date: '', time: '' });
+      renderDsEntryTable();
+    };
+
+    window.removeDsDraftRow = function (idx) {
+      if (dsDraftRows.length <= 1) {
+        dsDraftRows = [{ subject: '', type: 'external', date: '', time: '' }];
+      } else {
+        dsDraftRows.splice(idx, 1);
+      }
+      renderDsEntryTable();
+    };
+
+    window.loadSubjectsIntoDsTable = function () {
+      const courses = getSavedCourses();
+      if (!courses.length) {
+        showMobileNotification('Please select a Program & Semester first!');
         return;
       }
-      examDateSheet.push({ id: Date.now(), subject, type, date, time });
+      dsDraftRows = courses.map(c => ({
+        subject: c,
+        type: 'external',
+        date: '',
+        time: '09:30 AM - 12:30 PM'
+      }));
+      renderDsEntryTable();
+      showMobileNotification(`Loaded ${courses.length} subject rows — pick dates and tap Save!`);
+    };
+
+    window.saveDsTableRows = function () {
+      const filled = dsDraftRows
+        .map(r => ({
+          subject: String(r.subject || '').trim(),
+          type: r.type === 'internal' ? 'internal' : 'external',
+          date: String(r.date || '').trim(),
+          time: String(r.time || '').trim()
+        }))
+        .filter(r => r.subject || r.date);
+
+      const complete = filled.filter(r => r.subject && r.date);
+      if (!complete.length) {
+        showMobileNotification('Enter Subject and Date in at least one row to save.');
+        return;
+      }
+
+      complete.forEach((r, i) => {
+        examDateSheet.push({
+          id: Date.now() + i + Math.floor(Math.random() * 1000),
+          subject: r.subject,
+          type: r.type,
+          date: r.date,
+          time: r.time
+        });
+      });
+
       examDateSheet.sort((a, b) => a.date.localeCompare(b.date));
       localStorage.setItem('examDateSheet', JSON.stringify(examDateSheet));
-      document.getElementById('dsSubjectInput').value = '';
-      document.getElementById('dsTimeInput').value = '';
+
+      // Keep unfinished rows if any, otherwise reset to 1 clean row
+      const remaining = dsDraftRows.filter(r => !(String(r.subject || '').trim() && String(r.date || '').trim()));
+      dsDraftRows = remaining.length ? remaining : [{ subject: '', type: 'external', date: '', time: '' }];
+
+      renderDsEntryTable();
       renderDateSheet();
       startCountdown();
       generateCalendar();
-      showMobileNotification(`Added ${subject} (${type.toUpperCase()}) to Datesheet!`);
-    }
+      showMobileNotification(`Saved ${complete.length} exam datesheet row${complete.length > 1 ? 's' : ''}!`);
+    };
 
     window.setDatesheetFilter = function (filter, btn) {
       datesheetFilter = filter;
@@ -5046,42 +5232,57 @@
       });
 
       if (!filtered.length) {
-        list.innerHTML = `<div style="font-size:12px; color:var(--text-lighter); padding:8px 0;">${examDateSheet.length ? 'No papers match this filter.' : 'No exam papers added yet. Add Internal/External rows manually or use Paste / Upload CSV above!'}</div>`;
+        list.innerHTML = `<div style="font-size:12.5px; color:var(--text-lighter); padding:14px; text-align:center;">${examDateSheet.length ? 'No papers match this filter.' : 'No saved exams yet — fill a row in the table above or tap "Fill Active Subjects"!'}</div>`;
         return;
       }
       const todayYMD = localYMD(new Date());
-      list.innerHTML = filtered.map(item => {
-        const diffDays = Math.ceil((parseLocalDate(item.date).getTime() - parseLocalDate(todayYMD).getTime()) / (1000 * 60 * 60 * 24));
-        let badgeClass = 'datesheet-badge';
-        let badgeText = `${diffDays}d left`;
-        if (diffDays < 0) {
-          badgeClass += ' done';
-          badgeText = 'Done';
-        } else if (diffDays === 0) {
-          badgeClass += ' urgent';
-          badgeText = 'TODAY!';
-        } else if (diffDays <= 5) {
-          badgeClass += ' urgent';
-        }
-        const exType = item.type === 'internal' ? 'internal' : 'external';
-        return `
-          <div class="datesheet-item">
-            <div style="min-width:0; flex:1;">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span class="ds-type-badge ${exType}">${exType === 'internal' ? 'Internal' : 'External'}</span>
-                <span style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(item.subject)}</span>
-              </div>
-              <div style="font-size:11.5px; color:var(--text-lighter); margin-top:2px;">
-                ${formatDateShort(item.date)}${item.time ? ' • ' + escapeHtml(item.time) : ''}
-              </div>
-            </div>
-            <span class="${badgeClass}">${badgeText}</span>
-            <button type="button" class="action-btn action-delete" onclick="deleteExamDateSheetEntry(${item.id})" style="min-width:26px; min-height:26px; padding:4px 7px;" title="Remove">
-              <i class="fas fa-times"></i>
-            </button>
-          </div>
-        `;
-      }).join('');
+      list.innerHTML = `
+        <table class="ds-saved-table" aria-label="Saved Exam Datesheet Table">
+          <thead>
+            <tr>
+              <th style="width:30px;">#</th>
+              <th>Subject / Paper</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Status</th>
+              <th style="width:38px; text-align:center;">Del</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map((item, idx) => {
+              const diffDays = Math.ceil((parseLocalDate(item.date).getTime() - parseLocalDate(todayYMD).getTime()) / (1000 * 60 * 60 * 24));
+              let badgeClass = 'datesheet-badge';
+              let badgeText = `${diffDays}d left`;
+              if (diffDays < 0) {
+                badgeClass += ' done';
+                badgeText = 'Done';
+              } else if (diffDays === 0) {
+                badgeClass += ' urgent';
+                badgeText = 'TODAY!';
+              } else if (diffDays <= 5) {
+                badgeClass += ' urgent';
+              }
+              const exType = item.type === 'internal' ? 'internal' : 'external';
+              return `
+                <tr>
+                  <td style="font-weight:700; color:var(--text-lighter);">${idx + 1}</td>
+                  <td style="font-weight:600;">${escapeHtml(item.subject)}</td>
+                  <td><span class="ds-type-badge ${exType}">${exType === 'internal' ? 'Internal' : 'External'}</span></td>
+                  <td style="white-space:nowrap;">${formatDateShort(item.date)}</td>
+                  <td>${item.time ? escapeHtml(item.time) : '—'}</td>
+                  <td><span class="${badgeClass}">${badgeText}</span></td>
+                  <td style="text-align:center;">
+                    <button type="button" class="progress-del-btn" onclick="deleteExamDateSheetEntry(${item.id})" title="Remove">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
     }
 
     // ========== BULK PASTE & CSV/TXT/JSON DATESHEET UPLOAD ==========
