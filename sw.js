@@ -1,9 +1,9 @@
 /**
- * SOLMATES Service Worker (v988 - aiRouter Discovery/Scoring/Quota Fix, ResumeBuilder Stream Fix & StudyKit Batching)
+ * SOLMATES Service Worker (v989 - Fix Corrupted Game Emojis in Quiz Battle, Market Mavericks & Shark Pitch)
  * Handles offline static caching & lets browser HTTP ETags handle API revalidation.
  */
 
-const CACHE_NAME = 'solmates-cache-v988';
+const CACHE_NAME = 'solmates-cache-v989';
 
 const STATIC_ASSETS = [
     '/android-chrome-192x192.png',
