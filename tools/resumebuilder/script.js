@@ -2324,26 +2324,41 @@ render: (resume) => {
   };
 
   const fetchAiJdMatch = async (jdText, resume) => {
-    // Use current origin for production or localhost:3000 (main backend) for dev
-    const apiBase = window.location.origin === "null" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "http://localhost:3000" : window.location.origin;
-    const response = await fetch(`${apiBase}/api/v1/jd-match/ai`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ jdText, resume })
-    });
-    if (!response.ok) {
-      let message = "AI evaluation failed";
+    const isLocal = window.location.origin === "null" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+    const primaryBase = (window.PRODUCTION_API_URL ? window.PRODUCTION_API_URL.replace(/\/api\/?$/, "") : "") || (isLocal ? "http://localhost:3000" : (window.BACKEND_PRIMARY_URL || "https://api.solmates.in"));
+    const bases = isLocal ? [primaryBase] : Array.from(new Set([primaryBase, window.BACKEND_SECONDARY_URL || "https://api-backup.solmates.in"].filter(Boolean)));
+    let lastError = new Error("AI evaluation failed");
+    for (const apiBase of bases) {
       try {
-        const payload = await response.json();
-        if (payload?.error) message = payload.error;
-        if (payload?.details) message = `${message}: ${payload.details}`;
-      } catch {
-        const errorText = await response.text();
-        if (errorText) message = errorText;
+        const response = await fetch(`${apiBase}/api/v1/jd-match/ai`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jdText, resume })
+        });
+        const rawText = await response.text();
+        let payload = null;
+        try {
+          payload = rawText ? JSON.parse(rawText) : {};
+        } catch (_) {
+          payload = null;
+        }
+        if (!response.ok) {
+          let message = `AI evaluation failed (${response.status})`;
+          if (payload && payload.error) message = payload.error;
+          if (payload && payload.details) message = `${message}: ${payload.details}`;
+          lastError = new Error(message);
+          continue;
+        }
+        if (!payload || typeof payload !== "object") {
+          lastError = new Error("Invalid JSON response from AI endpoint");
+          continue;
+        }
+        return payload;
+      } catch (err) {
+        lastError = err;
       }
-      throw new Error(message);
     }
-    return response.json();
+    throw lastError;
   };
 
   const handleJdEvaluateAsync = async (jdText) => {

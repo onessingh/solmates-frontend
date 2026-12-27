@@ -245,16 +245,11 @@ class SolmatesAPI {
       clearTimeout(timeoutId);
 
       let data;
-      const contentType = response.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        data = await response.json().catch(() => ({}));
-      } else {
-        const text = await response.text();
-        try {
-          data = JSON.parse(text);
-        } catch (_) {
-          data = { error: text || `HTTP ${response.status}` };
-        }
+      const rawText = await response.text();
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch (_) {
+        data = { error: rawText || `HTTP ${response.status}` };
       }
 
       if (!response.ok) {
@@ -272,13 +267,8 @@ class SolmatesAPI {
           }
           const retryRes = await fetch(retryUrl, { ...config, signal: undefined });
           let retryData;
-          const retryType = retryRes.headers.get('content-type') || '';
-          if (retryType.includes('application/json')) {
-            retryData = await retryRes.json().catch(() => ({}));
-          } else {
-            const txt = await retryRes.text();
-            try { retryData = JSON.parse(txt); } catch (_) { retryData = { error: txt || `HTTP ${retryRes.status}` }; }
-          }
+          const retryRaw = await retryRes.text();
+          try { retryData = retryRaw ? JSON.parse(retryRaw) : {}; } catch (_) { retryData = { error: retryRaw || `HTTP ${retryRes.status}` }; }
           if (retryRes.ok) return retryData;
           data = retryData;
           response = retryRes;
@@ -341,13 +331,8 @@ class SolmatesAPI {
         try {
           const retryRes = await fetch(retryUrl, { ...config, signal: undefined });
           let retryData;
-          const retryType = retryRes.headers.get('content-type') || '';
-          if (retryType.includes('application/json')) {
-            retryData = await retryRes.json().catch(() => ({}));
-          } else {
-            const txt = await retryRes.text();
-            try { retryData = JSON.parse(txt); } catch (_) { retryData = { error: txt || `HTTP ${retryRes.status}` }; }
-          }
+          const retryRaw = await retryRes.text();
+          try { retryData = retryRaw ? JSON.parse(retryRaw) : {}; } catch (_) { retryData = { error: retryRaw || `HTTP ${retryRes.status}` }; }
           if (retryRes.ok) return retryData;
           throw new Error(retryData.error || `HTTP ${retryRes.status}`);
         } catch (retryErr) {

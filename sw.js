@@ -1,9 +1,9 @@
 /**
- * SOLMATES Service Worker (v987 - Audit Fixes: Games Select Cleanup, Project Ideas Guard, AI Tools & Backend)
+ * SOLMATES Service Worker (v988 - aiRouter Discovery/Scoring/Quota Fix, ResumeBuilder Stream Fix & StudyKit Batching)
  * Handles offline static caching & lets browser HTTP ETags handle API revalidation.
  */
 
-const CACHE_NAME = 'solmates-cache-v987';
+const CACHE_NAME = 'solmates-cache-v988';
 
 const STATIC_ASSETS = [
     '/android-chrome-192x192.png',
