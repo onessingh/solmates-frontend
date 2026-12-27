@@ -439,7 +439,7 @@ if (typeof document !== "undefined") {
               }
               if (!document.querySelector('script[src*="floating-notepad.js"]')) {
                   const script = document.createElement('script');
-                  script.src = '/js/floating-notepad.js?v=97';
+                  script.src = '/js/floating-notepad.js?v=98';
                   script.defer = true;
                   document.head.appendChild(script);
               }

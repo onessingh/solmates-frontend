@@ -1,6 +1,11 @@
-/* SOLMATES Floating E-Notepad Logic (v116.4) */
+/* SOLMATES Floating E-Notepad Logic (v116.5) */
 
 (function () {
+  // Clear legacy global state so stale 'open'/'minimized' from viewers never auto-opens on Solmates
+  try {
+    localStorage.removeItem('solmates_notepad_state');
+  } catch (e) {}
+
   let notes = [];
   let activeNoteId = null;
   let autoSaveTimeout = null;
@@ -351,16 +356,26 @@
   // State Management
   // ============================================================
 
-  function minimizeNotepad() {
+  function saveNotepadState(newState) {
+    // Only persist state for the current tab session on normal pages.
+    // Never write to localStorage and never let viewer pages leak state to normal pages.
+    if (!isViewerPage) {
+      try {
+        sessionStorage.setItem('solmates_notepad_session_state', newState);
+      } catch (e) {}
+    }
+  }
+
+  function minimizeNotepad(persist = true) {
     if (notepadEl) notepadEl.classList.add('hidden');
     if (minimizedIconEl) {
       minimizedIconEl.classList.remove('hidden');
       applyBubblePosition();
     }
-    localStorage.setItem('solmates_notepad_state', 'minimized');
+    if (persist) saveNotepadState('minimized');
   }
 
-  function restoreNotepad() {
+  function restoreNotepad(persist = true) {
     if (minimizedIconEl) minimizedIconEl.classList.add('hidden');
     if (notepadEl) {
       notepadEl.classList.remove('hidden');
@@ -370,17 +385,17 @@
         notepadEl.style.pointerEvents = 'auto';
       }, 300);
     }
-    localStorage.setItem('solmates_notepad_state', 'open');
+    if (persist) saveNotepadState('open');
   }
 
-  function closeNotepad() {
+  function closeNotepad(persist = true) {
     if (isViewerPage) {
-      minimizeNotepad();
+      minimizeNotepad(persist);
       return;
     }
     if (notepadEl) notepadEl.classList.add('hidden');
     if (minimizedIconEl) minimizedIconEl.classList.add('hidden');
-    localStorage.setItem('solmates_notepad_state', 'closed');
+    if (persist) saveNotepadState('closed');
   }
 
   function restoreStateAndPositions() {
@@ -410,24 +425,27 @@
     applyBubblePosition();
 
     // 3. Restore State
-    // KEY FIX: On new page load, never auto-open the full notepad.
-    // Only restore to minimized bubble if it was open/minimized — 
-    // user must triple-tap or click bubble to fully open.
-    let state = localStorage.getItem('solmates_notepad_state') || 'closed';
-
-    if (isViewerPage && state === 'closed') {
-      // Always show bubble on viewer pages so it's accessible
+    // Viewer pages start with minimized bubble in memory (never persisted).
+    // Normal pages start closed on fresh visits and only restore session state within the same tab.
+    let state = 'closed';
+    if (isViewerPage) {
       state = 'minimized';
+    } else {
+      try {
+        state = sessionStorage.getItem('solmates_notepad_session_state') || 'closed';
+      } catch (e) {
+        state = 'closed';
+      }
     }
 
     if (state === 'open') {
       // Instead of restoring full open panel on page load,
       // show minimized bubble so user intentionally opens it
-      minimizeNotepad();
+      minimizeNotepad(false);
     } else if (state === 'minimized') {
-      minimizeNotepad();
+      minimizeNotepad(false);
     } else {
-      closeNotepad();
+      closeNotepad(false);
     }
   }
 
@@ -738,12 +756,8 @@
     });
   })();
 
-  // Cleanup: Reset notepad state when leaving viewer pages so it doesn't persist to normal pages
-  window.addEventListener('beforeunload', () => {
-    if (isViewerPage) {
-      localStorage.setItem('solmates_notepad_state', 'closed');
-    }
-  });
+  // Note: Viewer pages never write notepad state to shared storage,
+  // so navigating away or closing tabs/browser cleanly keeps normal pages closed.
 })();
 
 

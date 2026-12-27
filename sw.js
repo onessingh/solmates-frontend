@@ -1,9 +1,9 @@
 /**
- * SOLMATES Service Worker (v990 - Smart Target-Size Binary-Search Compressor & Lossless PDF Optimization)
+ * SOLMATES Service Worker (v991 - Floating E-Notepad Viewer State Isolation Fix)
  * Handles offline static caching & lets browser HTTP ETags handle API revalidation.
  */
 
-const CACHE_NAME = 'solmates-cache-v990';
+const CACHE_NAME = 'solmates-cache-v991';
 
 const STATIC_ASSETS = [
     '/android-chrome-192x192.png',
