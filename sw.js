@@ -1,9 +1,9 @@
 /**
- * SOLMATES Service Worker (v983 - Fix MCQ Generator JSON Prompt & [QPG_MODE] Override)
+ * SOLMATES Service Worker (v984 - Chunked Exact-Count MCQ Generation & Backend max_tokens Fix)
  * Handles offline static caching & lets browser HTTP ETags handle API revalidation.
  */
 
-const CACHE_NAME = 'solmates-cache-v983';
+const CACHE_NAME = 'solmates-cache-v984';
 
 const STATIC_ASSETS = [
     '/android-chrome-192x192.png',
