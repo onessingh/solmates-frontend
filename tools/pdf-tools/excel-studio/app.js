@@ -236,11 +236,40 @@
   }
 
   // ========== DASHBOARD ==========
-  async function refreshRecentWorkbooks() {
+  function renderHomeTemplates(filterQ) {
+    const grid = document.getElementById('esHomeTemplatesGrid');
+    if (!grid || !TemplatesApi) return;
+    const q = (filterQ || '').trim().toLowerCase();
+    const all = TemplatesApi.TEMPLATES || [];
+    const list = (q ? all.filter(t => (t.name + ' ' + t.category + ' ' + t.desc).toLowerCase().includes(q)) : all).slice(0, 6);
+    if (!list.length) {
+      grid.innerHTML = '<div class="es-card"><p class="es-card-desc">No matching spreadsheet templates.</p></div>';
+      return;
+    }
+    grid.innerHTML = list.map(tpl => {
+      const nSheets = (tpl.sheets && tpl.sheets.length) || 1;
+      return `
+      <div class="es-card">
+        ${buildExcelMiniPreviewHtml(tpl)}
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; gap:6px; flex-wrap:wrap;">
+          <span class="es-tag es-tag-blue">${esc(tpl.category)}</span>
+          <span style="font-size:11px;font-weight:700;color:var(--es-muted);">${nSheets > 1 ? `${nSheets} Sheets` : `${(tpl.sheets?.[0]?.data?.length || 1) - 1} rows`}</span>
+        </div>
+        <h3 style="margin:2px 0 0; font-size:15px;">${esc(tpl.name)}</h3>
+        <div style="display:flex; gap:8px; margin-top:auto; padding-top:6px;">
+          <button class="es-btn es-btn-green" style="flex:1;" onclick="window.esApp.openTemplate('${esc(tpl.id)}')">Use Template</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  async function refreshRecentWorkbooks(filterQ) {
     const listEl = document.getElementById('esRecentWorkbooksList');
     if (!listEl) return;
     try {
-      const workbooks = await Storage.listWorkbooks();
+      const q = (filterQ || document.getElementById('esHomeSearch')?.value || '').trim().toLowerCase();
+      const raw = await Storage.listWorkbooks();
+      const workbooks = q ? raw.filter(w => (w.name || '').toLowerCase().includes(q)) : raw;
       if (!workbooks.length) {
         listEl.innerHTML = `<div style="padding:18px; text-align:center; color:var(--es-muted); font-size:13px;">No saved local workbooks yet. Create a spreadsheet or open a template to auto-save it here.</div>`;
         return;
@@ -2142,8 +2171,18 @@
       }
     } catch (_) {}
 
-    switchView('editor', 'home');
+    const startDirect = new URLSearchParams(window.location.search).get('open') === 'editor';
+    switchView(startDirect ? 'editor' : 'dashboard', 'home');
+    renderHomeTemplates('');
     await refreshRecentWorkbooks();
+    const esHomeSearch = document.getElementById('esHomeSearch');
+    if (esHomeSearch && !esHomeSearch.dataset.bound) {
+      esHomeSearch.dataset.bound = '1';
+      esHomeSearch.addEventListener('input', () => {
+        renderHomeTemplates(esHomeSearch.value);
+        refreshRecentWorkbooks(esHomeSearch.value);
+      });
+    }
     if (typeof lucide !== 'undefined') lucide.createIcons();
 
     // Excel Right-Click Context Menu on Grid

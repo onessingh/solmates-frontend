@@ -67,7 +67,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v973">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v973">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v974">
   <link rel="stylesheet" href="/tools/office/powerpoint/ppt-styles.css?v=v973">
 
   <!-- Client-Side Icons & PPTX Libraries -->
@@ -80,6 +80,7 @@
   <!-- SOLMATES Slides Workspace Bar -->
   <header class="ms-topbar">
     <div class="ms-wb-left">
+      <button type="button" class="ms-top-btn" onclick="window.ppApp.switchView('dashboard')" title="SOLMATES Slides Home"><i data-lucide="home" style="width:14px;height:14px;"></i> <span>Home</span></button>
       <span class="ms-app-glyph" title="SOLMATES Slides"><i data-lucide="presentation" style="width:14px;height:14px;"></i> Slides</span>
       <input type="text" id="ppDeckNameInput" class="es-wb-name-input" value="Untitled Presentation" aria-label="Presentation Name">
       <span id="ppSaveStatus" class="es-save-badge">Ready</span>
@@ -98,8 +99,8 @@
 
   <!-- Authentic Microsoft PowerPoint Ribbon Tabs -->
   <nav class="ms-rib-tabs" aria-label="PowerPoint Ribbon Sections">
-    <button type="button" class="ms-rib-file es-nav-tab" data-view="dashboard" title="Backstage: New, Open &amp; Recent Decks">File</button>
-    <button type="button" class="ms-rib-tab es-nav-tab active" data-view="editor" data-ribtab="home">Home</button>
+    <button type="button" class="ms-rib-file es-nav-tab active" data-view="dashboard" title="SOLMATES Slides Home: New, Open &amp; Recent Decks">Home</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="home">Editor</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="insert">Insert</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="design">Design</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="transitions">Transitions</button>
@@ -116,8 +117,8 @@
 
   <main class="es-main">
 
-    <!-- 1. SLIDE EDITOR VIEW (Opens Directly Like MS PowerPoint) -->
-    <section id="view-editor" class="es-view active">
+    <!-- 1. SLIDE EDITOR VIEW -->
+    <section id="view-editor" class="es-view">
       <div class="pp-editor-shell">
         <div id="ppChallengeBanner" style="display:none; background:#fff7ed; border-bottom:1px solid #c43e1c; padding:8px 12px; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; color:#9a3412; font-size:12.5px;">
           <div id="ppChallengeText"></div>
@@ -467,26 +468,40 @@
       </div>
     </section>
 
-    <!-- 2. FILE / BACKSTAGE HOME VIEW -->
-    <section id="view-dashboard" class="es-view">
+    <!-- 2. FILE / HOME HUB VIEW -->
+    <section id="view-dashboard" class="es-view active">
       <div class="es-dashboard-wrap">
-        <div class="ms-file-banner">
-          <div>
-            <h2>SOLMATES Slides (PowerPoint) — Home &amp; Recent Decks</h2>
-            <p>Create a blank 16:9 deck, import an existing .PPTX file, or pick a ready MBA/Pitch presentation.</p>
+        <div class="sol-home-hero">
+          <div class="sol-home-top">
+            <span class="sol-home-brand"><i data-lucide="presentation" style="width:18px;height:18px;"></i> SOLMATES <i>Slides</i></span>
+            <a href="/tools/#office" class="sol-home-back"><i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Office Suite</a>
           </div>
-          <div class="es-hero-actions">
-            <button type="button" id="btnDashNew" class="ms-top-btn ms-top-btn-solid"><i data-lucide="plus-circle" style="width:16px;height:16px;"></i> Blank Presentation</button>
-            <button type="button" id="btnDashUpload" class="ms-top-btn"><i data-lucide="upload-cloud" style="width:16px;height:16px;"></i> Open .PPTX</button>
-            <button type="button" class="ms-top-btn" onclick="window.ppApp.switchView('editor')">Back to Slides</button>
+          <h2 class="sol-home-title">What will you <em>present</em> today?</h2>
+          <p class="sol-home-sub">Start a blank 16:9 presentation, import a .PPTX deck, or customize a modern Pitch &amp; MBA template.</p>
+          <div class="sol-home-actions">
+            <button type="button" id="btnDashNew" class="sol-home-cta sol-home-cta--primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> New Blank Presentation</button>
+            <button type="button" id="btnDashUpload" class="sol-home-cta"><i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Open .PPTX</button>
+            <button type="button" class="sol-home-cta" onclick="window.ppApp.switchView('editor')"><i data-lucide="play-circle" style="width:15px;height:15px;"></i> Resume Current</button>
           </div>
+          <label class="sol-home-search">
+            <i data-lucide="search" style="width:17px;height:17px;color:#64748b;"></i>
+            <input type="search" id="ppHomeSearch" placeholder="Search your presentations &amp; templates..." aria-label="Search presentations and templates">
+          </label>
         </div>
 
         <div id="ppQuickStrip" class="ms-quick-strip"></div>
 
+        <div class="es-section-box" style="margin-bottom:16px;">
+          <div class="sol-home-sec-head">
+            <h3>Start from a Template</h3>
+            <button type="button" class="es-btn es-btn-sm es-btn-ppt" onclick="window.ppApp.switchView('templates')">Browse All Templates →</button>
+          </div>
+          <div id="ppHomeTemplatesGrid" class="es-cards-grid"></div>
+        </div>
+
         <div class="es-section-box">
-          <div class="es-section-header">
-            <h3>Recent Presentations (Browser IndexedDB)</h3>
+          <div class="sol-home-sec-head">
+            <h3>Recent Presentations (Saved on this device)</h3>
             <button type="button" class="es-btn es-btn-sm es-btn-ppt" onclick="window.ppApp.switchView('editor')">Resume Slide Editor</button>
           </div>
           <div class="es-notice-banner" id="ppStorageNotice"></div>
@@ -595,6 +610,6 @@
   <script src="/tools/office/powerpoint/ppt-storage.js?v=v973"></script>
   <script src="/tools/office/powerpoint/pptx-bridge.js?v=v973"></script>
   <script src="/tools/office/powerpoint/ppt-data.js?v=v973"></script>
-  <script src="/tools/office/powerpoint/ppt-app.js?v=v973"></script>
+  <script src="/tools/office/powerpoint/ppt-app.js?v=v974"></script>
 </body>
 </html>

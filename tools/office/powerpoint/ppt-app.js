@@ -922,11 +922,40 @@
     renderSlideCanvas();
   }
 
-  async function renderRecentDecks() {
+  function renderHomeTemplates(filterQ) {
+    const wrap = document.getElementById('ppHomeTemplatesGrid');
+    if (!wrap || !global.PptData) return;
+    const q = (filterQ || '').trim().toLowerCase();
+    const all = global.PptData.TEMPLATES || [];
+    const list = (q ? all.filter((t) => (t.name + ' ' + t.category + ' ' + t.desc).toLowerCase().includes(q)) : all).slice(0, 6);
+    wrap.innerHTML = '';
+    if (!list.length) {
+      wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">No matching slide templates.</p></div>';
+      return;
+    }
+    list.forEach((tpl) => {
+      const card = document.createElement('div');
+      card.className = 'es-card';
+      card.appendChild(renderSlidePreviewNode(tpl.slides[0], tpl.slides.length, () => window.ppApp.openTemplate(tpl.id)));
+      const meta = document.createElement('div');
+      meta.innerHTML = `<div class="es-card-top" style="margin-top:6px;">
+        <div><div class="es-card-title">${esc(tpl.name)}</div><span class="es-pill es-pill-amber">${esc(tpl.category)} · ${tpl.slides.length} slides</span></div>
+      </div>
+      <div class="es-card-actions" style="margin-top:8px;">
+        <button type="button" class="es-btn es-btn-sm es-btn-ppt" onclick="window.ppApp.openTemplate('${esc(tpl.id)}')">Use Template</button>
+      </div>`;
+      card.appendChild(meta);
+      wrap.appendChild(card);
+    });
+  }
+
+  async function renderRecentDecks(filterQ) {
     const wrap = document.getElementById('ppRecentDecksList');
     if (!wrap) return;
     try {
-      const list = await global.PptStorage.listDecks();
+      const q = (filterQ || document.getElementById('ppHomeSearch')?.value || '').trim().toLowerCase();
+      const raw = await global.PptStorage.listDecks();
+      const list = q ? raw.filter((d) => (d.name || '').toLowerCase().includes(q)) : raw;
       if (!list.length) {
         wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">No saved presentations yet.</p></div>';
         return;
@@ -2260,11 +2289,21 @@
       await saveCurrentDeck(true);
     }
 
-    switchView('editor', 'home');
+    const startDirect = new URLSearchParams(global.location.search).get('open') === 'editor';
+    switchView(startDirect ? 'editor' : 'dashboard', 'home');
     state._lastSnap = JSON.stringify({ slides: state.deck.slides, activeSlideIdx: state.activeSlideIdx });
     setSaveStatus('Saved locally', false);
     renderQuiz();
+    renderHomeTemplates('');
     renderRecentDecks();
+    const homeSearch = document.getElementById('ppHomeSearch');
+    if (homeSearch && !homeSearch.dataset.bound) {
+      homeSearch.dataset.bound = '1';
+      homeSearch.addEventListener('input', () => {
+        renderHomeTemplates(homeSearch.value);
+        renderRecentDecks(homeSearch.value);
+      });
+    }
   }
 
   global.ppApp = {

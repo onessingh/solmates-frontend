@@ -254,11 +254,45 @@
     toast('Opened "' + doc.name + '"');
   }
 
-  async function renderRecentDocs() {
+  function renderHomeTemplates(q) {
+    const wrap = document.getElementById('wdHomeTemplatesGrid');
+    if (!wrap || !global.WordData) return;
+    const s = (q || '').trim().toLowerCase();
+    const all = global.WordData.TEMPLATES || [];
+    const list = (s ? all.filter((t) => (t.name + ' ' + t.category + ' ' + t.desc).toLowerCase().includes(s)) : all).slice(0, 6);
+    if (!list.length) {
+      wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">No matching document templates.</p></div>';
+      return;
+    }
+    wrap.innerHTML = list.map((tpl) => {
+      const pageCount = tpl.pages || (tpl.html ? ((tpl.html.match(/wd-page-break/g) || []).length + 1) : 1);
+      const badgeHtml = pageCount > 1 ? `<span class="wd-tpl-pagebadge">${pageCount} Pages</span>` : '';
+      return `<div class="es-card">
+      <div class="wd-tpl-preview" onclick="window.wdApp.openTemplate('${esc(tpl.id)}')">
+        <div class="wd-tpl-preview-inner">${global.WordBridge ? global.WordBridge.sanitizeHtml(tpl.html) : tpl.html}</div>
+        <div class="wd-tpl-preview-fade"></div>
+        ${badgeHtml}
+      </div>
+      <div class="es-card-top" style="margin-top:4px;">
+        <div>
+          <div class="es-card-title">${esc(tpl.name)}</div>
+          <span class="es-pill es-pill-blue">${esc(tpl.category)}</span>
+        </div>
+      </div>
+      <div class="es-card-actions">
+        <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.openTemplate('${esc(tpl.id)}')">Use Template</button>
+      </div>
+    </div>`;
+    }).join('');
+  }
+
+  async function renderRecentDocs(filterQuery) {
     const wrap = document.getElementById('wdRecentDocsList');
     if (!wrap) return;
     try {
-      const list = await global.WordStorage.listDocs();
+      const q = (filterQuery || document.getElementById('wdHomeSearch')?.value || '').trim().toLowerCase();
+      const raw = await global.WordStorage.listDocs();
+      const list = q ? raw.filter((d) => (d.name || '').toLowerCase().includes(q)) : raw;
       if (!list.length) {
         wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">No locally saved documents yet. Create a document or open a template to begin.</p></div>';
         return;
@@ -1687,11 +1721,21 @@
       await saveCurrentDoc(true);
     }
 
-    switchView('editor', 'home');
+    const startDirect = new URLSearchParams(global.location.search).get('open') === 'editor';
+    switchView(startDirect ? 'editor' : 'dashboard', 'home');
     updateMetrics();
     setSaveStatus('Saved locally', false);
     renderQuiz();
+    renderHomeTemplates('');
     renderRecentDocs();
+    const homeSearch = document.getElementById('wdHomeSearch');
+    if (homeSearch && !homeSearch.dataset.bound) {
+      homeSearch.dataset.bound = '1';
+      homeSearch.addEventListener('input', () => {
+        renderHomeTemplates(homeSearch.value);
+        renderRecentDocs(homeSearch.value);
+      });
+    }
   }
 
   global.wdApp = {

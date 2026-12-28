@@ -67,7 +67,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v973">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v973">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v974">
 
   <!-- Client-Side Spreadsheet, Formula, Chart & Icon Libraries -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -81,6 +81,7 @@
   <!-- SOLMATES Sheets Workspace Bar -->
   <header class="ms-topbar">
     <div class="ms-wb-left">
+      <button type="button" class="ms-top-btn" onclick="window.esApp.switchView('dashboard')" title="SOLMATES Sheets Home"><i data-lucide="home" style="width:14px;height:14px;"></i> <span>Home</span></button>
       <span class="ms-app-glyph" title="SOLMATES Sheets"><i data-lucide="table-2" style="width:14px;height:14px;"></i> Sheets</span>
       <input type="text" id="esWbNameInput" class="es-wb-name-input" value="Untitled Workbook" aria-label="Workbook Name">
       <span id="esSaveStatus" class="es-save-badge">Ready</span>
@@ -99,8 +100,8 @@
 
   <!-- Authentic Microsoft Excel Ribbon Tabs -->
   <nav class="ms-rib-tabs" aria-label="Excel Ribbon Sections">
-    <button type="button" class="ms-rib-file es-nav-tab" data-view="dashboard" title="Backstage: New, Open &amp; Recent Files">File</button>
-    <button type="button" class="ms-rib-tab es-nav-tab active" data-view="editor" data-ribtab="home">Home</button>
+    <button type="button" class="ms-rib-file es-nav-tab active" data-view="dashboard" title="SOLMATES Sheets Home: New, Open &amp; Recent Files">Home</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="home">Editor</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="insert">Insert</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="pagelayout">Page Layout</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="formulas">Formulas</button>
@@ -116,19 +117,33 @@
 
   <main class="es-main">
 
-    <!-- 1. FILE / BACKSTAGE VIEW -->
-    <section id="view-dashboard" class="es-view">
+    <!-- 1. FILE / HOME HUB VIEW -->
+    <section id="view-dashboard" class="es-view active">
       <div class="es-dashboard-wrap">
-        <div class="ms-file-banner">
-          <div>
-            <h2>SOLMATES Sheets (Excel) — Home &amp; Recent Files</h2>
-            <p>Open a blank sheet, import an existing .XLSX / .CSV file, or resume recent local workbooks.</p>
+        <div class="sol-home-hero">
+          <div class="sol-home-top">
+            <span class="sol-home-brand"><i data-lucide="table-2" style="width:18px;height:18px;"></i> SOLMATES <i>Sheets</i></span>
+            <a href="/tools/#office" class="sol-home-back"><i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Office Suite</a>
           </div>
-          <div class="es-hero-actions">
-            <button type="button" id="btnDashNew" class="ms-top-btn ms-top-btn-solid"><i data-lucide="plus-circle" style="width:16px;height:16px;"></i> Blank Workbook</button>
-            <button type="button" id="btnDashUpload" class="ms-top-btn"><i data-lucide="upload-cloud" style="width:16px;height:16px;"></i> Open .XLSX / .CSV</button>
-            <button type="button" class="ms-top-btn" onclick="window.esApp.switchView('editor')">Back to Sheet</button>
+          <h2 class="sol-home-title">What will you <em>analyze</em> today?</h2>
+          <p class="sol-home-sub">Create a blank workbook, import .XLSX / .CSV files, run live formulas &amp; charts, or pick a ready spreadsheet template.</p>
+          <div class="sol-home-actions">
+            <button type="button" id="btnDashNew" class="sol-home-cta sol-home-cta--primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> New Blank Workbook</button>
+            <button type="button" id="btnDashUpload" class="sol-home-cta"><i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Open .XLSX / .CSV</button>
+            <button type="button" class="sol-home-cta" onclick="window.esApp.switchView('editor')"><i data-lucide="table-2" style="width:15px;height:15px;"></i> Resume Current</button>
           </div>
+          <label class="sol-home-search">
+            <i data-lucide="search" style="width:17px;height:17px;color:#64748b;"></i>
+            <input type="search" id="esHomeSearch" placeholder="Search your workbooks &amp; 100 Excel templates..." aria-label="Search workbooks and templates">
+          </label>
+        </div>
+
+        <div class="es-section-box" style="margin-bottom:16px;">
+          <div class="sol-home-sec-head">
+            <h3>Start from a Template</h3>
+            <button type="button" class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.switchView('templates')">Browse All Templates →</button>
+          </div>
+          <div id="esHomeTemplatesGrid" class="es-cards-grid"></div>
         </div>
 
         <div class="es-dash-grid">
@@ -175,8 +190,8 @@
       </div>
     </section>
 
-    <!-- 2. SPREADSHEET EDITOR VIEW (Default Start View like MS Excel) -->
-    <section id="view-editor" class="es-view active">
+    <!-- 2. SPREADSHEET EDITOR VIEW -->
+    <section id="view-editor" class="es-view">
       <div class="es-editor-shell">
         <!-- Challenge Bar (hidden unless launched from Quiz) -->
         <div id="esChallengeBanner" style="display:none; background:#ecfdf5; border-bottom:1px solid #10b981; padding:8px 12px; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; color:#065f46; font-size:12.5px;">
@@ -703,7 +718,7 @@
   <script src="/tools/pdf-tools/excel-studio/xlsx-bridge.js?v=v973"></script>
   <script src="/tools/pdf-tools/excel-studio/charts-manager.js?v=v973"></script>
   <script src="/tools/pdf-tools/excel-studio/grid-editor.js?v=v973"></script>
-  <script src="/tools/pdf-tools/excel-studio/app.js?v=v973"></script>
+  <script src="/tools/pdf-tools/excel-studio/app.js?v=v974"></script>
 
 </body>
 </html>

@@ -67,7 +67,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v973">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v973">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v974">
   <link rel="stylesheet" href="/tools/office/word/word-styles.css?v=v973">
 
   <!-- Client-Side Icons & DOCX Libraries -->
@@ -81,6 +81,7 @@
   <!-- SOLMATES Docs Workspace Bar -->
   <header class="ms-topbar">
     <div class="ms-wb-left">
+      <button type="button" class="ms-top-btn" onclick="window.wdApp.switchView('dashboard')" title="SOLMATES Docs Home"><i data-lucide="home" style="width:14px;height:14px;"></i> <span>Home</span></button>
       <span class="ms-app-glyph" title="SOLMATES Docs"><i data-lucide="file-text" style="width:14px;height:14px;"></i> Docs</span>
       <input type="text" id="wdDocNameInput" class="es-wb-name-input" value="Untitled Document" aria-label="Document Name">
       <span id="wdSaveStatus" class="es-save-badge">Ready</span>
@@ -98,8 +99,8 @@
 
   <!-- Authentic Microsoft Word Ribbon Tabs -->
   <nav class="ms-rib-tabs" aria-label="Word Ribbon Sections">
-    <button type="button" class="ms-rib-file es-nav-tab" data-view="dashboard" title="Backstage: New, Open &amp; Recent Files">File</button>
-    <button type="button" class="ms-rib-tab es-nav-tab active" data-view="editor" data-ribtab="home">Home</button>
+    <button type="button" class="ms-rib-file es-nav-tab active" data-view="dashboard" title="SOLMATES Docs Home: New, Open &amp; Recent Files">Home</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="home">Editor</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="insert">Insert</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="design">Design</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="layout">Layout</button>
@@ -115,8 +116,8 @@
 
   <main class="es-main">
 
-    <!-- 1. DOCUMENT EDITOR VIEW (Opens Directly Like MS Word) -->
-    <section id="view-editor" class="es-view active">
+    <!-- 1. DOCUMENT EDITOR VIEW -->
+    <section id="view-editor" class="es-view">
       <div class="wd-editor-shell">
         <div id="wdChallengeBanner" style="display:none; background:#eff6ff; border-bottom:1px solid #185abd; padding:8px 12px; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; color:#1e3a8a; font-size:12.5px;">
           <div id="wdChallengeText"></div>
@@ -484,26 +485,40 @@
       </div>
     </section>
 
-    <!-- 2. FILE / BACKSTAGE HOME VIEW -->
-    <section id="view-dashboard" class="es-view">
+    <!-- 2. FILE / HOME HUB VIEW -->
+    <section id="view-dashboard" class="es-view active">
       <div class="es-dashboard-wrap">
-        <div class="ms-file-banner">
-          <div>
-            <h2>SOLMATES Docs (Word) — Home &amp; Recent Documents</h2>
-            <p>Start a blank document, open a .DOCX/.TXT file, or pick a ready MBA/Resume template.</p>
+        <div class="sol-home-hero">
+          <div class="sol-home-top">
+            <span class="sol-home-brand"><i data-lucide="file-text" style="width:18px;height:18px;"></i> SOLMATES <i>Docs</i></span>
+            <a href="/tools/#office" class="sol-home-back"><i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Office Suite</a>
           </div>
-          <div class="es-hero-actions">
-            <button type="button" id="btnDashNew" class="ms-top-btn ms-top-btn-solid"><i data-lucide="plus-circle" style="width:16px;height:16px;"></i> Blank Document</button>
-            <button type="button" id="btnDashUpload" class="ms-top-btn"><i data-lucide="upload-cloud" style="width:16px;height:16px;"></i> Open .DOCX / .TXT</button>
-            <button type="button" class="ms-top-btn" onclick="window.wdApp.switchView('editor')">Back to Document</button>
+          <h2 class="sol-home-title">What will you <em>write</em> today?</h2>
+          <p class="sol-home-sub">Start a blank document, import an existing .DOCX/.TXT file, or pick an MBA, Resume &amp; Report pack.</p>
+          <div class="sol-home-actions">
+            <button type="button" id="btnDashNew" class="sol-home-cta sol-home-cta--primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> New Blank Document</button>
+            <button type="button" id="btnDashUpload" class="sol-home-cta"><i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Open .DOCX / .TXT</button>
+            <button type="button" class="sol-home-cta" onclick="window.wdApp.switchView('editor')"><i data-lucide="edit-3" style="width:15px;height:15px;"></i> Resume Current</button>
           </div>
+          <label class="sol-home-search">
+            <i data-lucide="search" style="width:17px;height:17px;color:#64748b;"></i>
+            <input type="search" id="wdHomeSearch" placeholder="Search your documents &amp; 107 Word templates..." aria-label="Search documents and templates">
+          </label>
         </div>
 
         <div id="wdQuickStrip" class="ms-quick-strip"></div>
 
+        <div class="es-section-box" style="margin-bottom:16px;">
+          <div class="sol-home-sec-head">
+            <h3>Start from a Template</h3>
+            <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.switchView('templates')">Browse All Templates →</button>
+          </div>
+          <div id="wdHomeTemplatesGrid" class="es-cards-grid"></div>
+        </div>
+
         <div class="es-section-box">
-          <div class="es-section-header">
-            <h3>Recent Documents (Browser IndexedDB)</h3>
+          <div class="sol-home-sec-head">
+            <h3>Recent Documents (Saved on this device)</h3>
             <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.switchView('editor')">Resume Editing</button>
           </div>
           <div class="es-notice-banner" id="wdStorageNotice"></div>
@@ -593,6 +608,6 @@
   <script src="/tools/office/word/word-storage.js?v=v973"></script>
   <script src="/tools/office/word/docx-bridge.js?v=v973"></script>
   <script src="/tools/office/word/word-data.js?v=v973"></script>
-  <script src="/tools/office/word/word-app.js?v=v973"></script>
+  <script src="/tools/office/word/word-app.js?v=v974"></script>
 </body>
 </html>
