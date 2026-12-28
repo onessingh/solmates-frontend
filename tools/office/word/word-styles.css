@@ -464,16 +464,26 @@ html.dark .wd-equation { background: #0f172a; border-color: #334155; color: #e2e
     padding: 18px 14px;
     min-height: 520px;
     font-size: 14px;
-    overflow-x: hidden;
+    overflow: visible;
   }
   .wd-page-break {
     margin: 20px -14px;
   }
   .wd-page table {
     display: block;
-    max-width: 100%;
-    overflow-x: auto;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+  }
+  .wd-page th, .wd-page td {
+    min-width: 92px;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+  .wd-page th {
+    white-space: nowrap;
   }
   .wd-shape-block {
     max-width: 100%;

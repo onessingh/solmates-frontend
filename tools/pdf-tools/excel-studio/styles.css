@@ -468,20 +468,21 @@ html.dark .es-nav-tab.active { background: #10b981; color: #0b1220; }
   position: sticky;
   top: 0;
   left: 0;
-  z-index: 40;
-  background: var(--es-header-bg);
+  z-index: 45;
+  background: #e2e8f0;
   border-right: 1px solid var(--es-border-strong);
   border-bottom: 1px solid var(--es-border-strong);
   height: 28px;
   cursor: pointer;
 }
+html.dark .grid-corner-th { background: #1e293b; }
 
 .grid-col-th {
   position: sticky;
   top: 0;
-  z-index: 30;
+  z-index: 35;
   height: 28px;
-  background: var(--es-header-bg);
+  background: #f1f5f9;
   color: var(--es-text);
   font-size: 11.5px;
   font-weight: 700;
@@ -491,8 +492,9 @@ html.dark .es-nav-tab.active { background: #10b981; color: #0b1220; }
   text-align: center;
   cursor: pointer;
 }
-.grid-col-th.col-selected { background: rgba(16, 185, 129, 0.2); color: #047857; }
-html.dark .grid-col-th.col-selected { color: #34d399; }
+html.dark .grid-col-th { background: #1e293b; }
+.grid-col-th.col-selected { background: #d1fae5; color: #047857; }
+html.dark .grid-col-th.col-selected { background: #064e3b; color: #34d399; }
 .grid-col-th.frozen-col-hdr { z-index: 38; border-right: 2px solid #0284c7; }
 
 .col-filter-btn {
@@ -899,13 +901,28 @@ html.dark .es-tag-blue { color: #60a5fa; }
   .es-ribbon { padding: 5px 8px; }
   .es-tool-btn { min-width: 32px; height: 32px; font-size: 12.5px; }
   .es-select-mini { height: 32px; font-size: 12px; }
-  .es-formula-bar { padding: 5px 8px; gap: 5px; }
-  .es-name-box { width: 58px; height: 32px; font-size: 12px; padding: 0 4px; }
-  .es-formula-input { height: 32px; font-size: 14px; min-width: 0; }
-  .es-fx-apply-btn { height: 32px; min-width: 34px; }
+  .es-formula-bar { padding: 5px 8px; gap: 4px; flex-wrap: nowrap; }
+  .es-name-box { width: 48px; height: 30px; font-size: 11.5px; padding: 0 4px; }
+  .es-formula-input { height: 30px; font-size: 14px; flex: 1; min-width: 140px; }
+  .es-fx-apply-btn { height: 30px; min-width: 32px; }
   .grid-cell { font-size: 13px; padding: 4px 6px; }
   .col-resizer { width: 10px; }
   .es-sheetbar { flex-direction: column; align-items: stretch; gap: 4px; padding: 5px 8px; }
+  .es-sheet-tabs { scrollbar-width: none; }
+  .es-sheet-tabs::-webkit-scrollbar { display: none; }
+  .es-side-drawer.open {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: 100%;
+    max-width: 100%;
+    height: 48%;
+    border-left: 0;
+    border-top: 2px solid var(--ms-accent);
+    z-index: 95;
+  }
   .es-sheetbar > div:first-child { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
   .es-status-bar { font-size: 11px; justify-content: space-between; }
   .es-side-drawer {
@@ -1034,10 +1051,16 @@ html.dark .es-tag-blue { color: #60a5fa; }
   }
   .row-resizer { height: 8px; }
   .es-float-chart-box {
-    width: min(320px, calc(100% - 16px));
-    height: 215px;
+    width: min(290px, calc(100% - 16px));
+    height: 178px;
     right: 8px;
     bottom: 8px;
+  }
+  .es-float-chart-hdr select {
+    height: 24px !important;
+    line-height: 22px !important;
+    padding: 0 4px !important;
+    font-size: 11px !important;
   }
   .es-float-chart-grip {
     width: 28px;

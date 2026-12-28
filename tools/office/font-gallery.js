@@ -123,6 +123,9 @@
       document.body.appendChild(backdrop);
       backdrop.querySelector('#solFontClose').onclick = () => backdrop.classList.remove('open');
       backdrop.onclick = (e) => { if (e.target === backdrop) backdrop.classList.remove('open'); };
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && backdrop.classList.contains('open')) backdrop.classList.remove('open');
+      });
     }
     document.getElementById('solFontTitle').textContent = title || `Visual Font Gallery (${FONTS.length} Fonts)`;
     backdrop.classList.add('open');

@@ -53,13 +53,15 @@
   }
 
   function renderShapeThumb(sh) {
+    const isTri = sh.id === 'triangle';
     const style = [
-      'width:72px;height:44px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;padding:4px;text-align:center;line-height:1.15;',
+      'width:72px;height:44px;display:flex;justify-content:center;font-size:10px;font-weight:700;text-align:center;line-height:1.15;',
+      isTri ? 'align-items:flex-end;padding:0 4px 5px;' : 'align-items:center;padding:4px;',
       `background:${sh.bg};color:${sh.color};border-radius:${sh.radius || '0px'};`,
       sh.clip ? `clip-path:${sh.clip};` : '',
       sh.border ? `border:${sh.border};` : ''
     ].join('');
-    return `<div style="${style}">${esc(sh.name.split(' ')[0])}</div>`;
+    return `<div style="${style}">${esc(isTri ? 'Tri' : sh.name.split(' ')[0])}</div>`;
   }
 
   function buildDocShapeHtml(sh, customText) {
@@ -100,6 +102,9 @@
       document.body.appendChild(backdrop);
       backdrop.querySelector('#solShapeClose').onclick = () => backdrop.classList.remove('open');
       backdrop.onclick = (e) => { if (e.target === backdrop) backdrop.classList.remove('open'); };
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && backdrop.classList.contains('open')) backdrop.classList.remove('open');
+      });
     }
     document.getElementById('solShapeTitle').textContent = title || 'Insert Visual Shape (18 Shapes)';
     backdrop.classList.add('open');
