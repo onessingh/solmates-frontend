@@ -79,8 +79,10 @@
     clearTimeout(autoSaveTimer);
     autoSaveTimer = setTimeout(async () => {
       try {
+        const wbRef = controller.workbook;
         const snap = controller.serializeWorkbook();
         const saved = await Storage.saveWorkbook(snap);
+        if (controller.workbook !== wbRef) return; // deleted/switched while saving
         controller.workbook.id = saved.id;
         if (badge) badge.textContent = 'Saved locally';
       } catch (e) {
@@ -91,8 +93,10 @@
 
   async function saveWorkbookNow(showFeedback = true) {
     try {
+      const wbRef = controller.workbook;
       const snap = controller.serializeWorkbook();
       const saved = await Storage.saveWorkbook(snap);
+      if (controller.workbook !== wbRef) return saved; // deleted/switched while saving
       controller.workbook.id = saved.id;
       const badge = document.getElementById('esSaveStatus');
       if (badge) badge.textContent = 'Saved locally';
@@ -1562,8 +1566,19 @@
     },
     deleteSavedWb: async (id, name) => {
       if (!confirm(`Delete "${name}" from local browser storage? This cannot be undone.`)) return;
+      const wasCurrent = !!(controller && controller.workbook && controller.workbook.id === id);
+      if (wasCurrent) clearTimeout(autoSaveTimer); // pending autosave must not resurrect it
       await Storage.deleteWorkbook(id);
-      refreshRecentWorkbooks();
+      if (wasCurrent) {
+        // Reset to an unsaved blank workbook (id null). Keeping the deleted
+        // workbook loaded let the next autosave/save recreate it in recents.
+        // loadWorkbook fires onChange('load'), which no longer autosaves.
+        controller.loadWorkbook({ name: 'Untitled Workbook', sheets: [G.createBlankSheet('Sheet1')] });
+        document.getElementById('esWbNameInput').value = 'Untitled Workbook';
+        const badge = document.getElementById('esSaveStatus');
+        if (badge) badge.textContent = 'Ready';
+      }
+      await refreshRecentWorkbooks();
       showToast('Workbook deleted.');
     },
     answerQuiz: (qid, optionIdx) => {
@@ -1599,10 +1614,10 @@
     controller = new G.SpreadsheetController({
       hfModule: window,
       pluginsModule: Plugins,
-      onChange: () => {
+      onChange: (reason) => {
         const vpEl = document.getElementById('esGridViewport');
         if (vpEl && controller && controller.activeSheet) vpEl.style.background = controller.activeSheet.sheetBg || '';
-        scheduleAutoSave();
+        if (reason !== 'load') scheduleAutoSave();
       },
       onSelectionChange: () => updateSelectionBar(),
       onStatus: (msg, isErr) => showToast(msg, isErr)

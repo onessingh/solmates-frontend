@@ -15,7 +15,7 @@
     activeRibTab: 'home',
     activeAssistantTab: 'finder',
     deck: {
-      id: 'pp_default_1',
+      id: null, // null = unsaved blank deck; not in recents until user edits/saves
       name: 'Untitled Presentation',
       themeId: 'navy',
       slides: [],
@@ -291,11 +291,17 @@
   }
 
   async function saveCurrentDeck(silent) {
+    const deckRef = state.deck;
+    if (!deckRef.id) {
+      deckRef.id = 'pp_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+      if (!deckRef.createdAt) deckRef.createdAt = new Date().toISOString();
+    }
     setSaveStatus('Saving...', true);
     const nameInput = document.getElementById('ppDeckNameInput');
-    if (nameInput) state.deck.name = nameInput.value.trim() || 'Untitled Presentation';
+    if (nameInput) deckRef.name = nameInput.value.trim() || 'Untitled Presentation';
     try {
-      const saved = await global.PptStorage.saveDeck(state.deck);
+      const saved = await global.PptStorage.saveDeck(deckRef);
+      if (state.deck !== deckRef) return; // deleted/switched while saving; do not resurrect via meta/render
       state.deck.id = saved.id;
       state.deck.createdAt = saved.createdAt;
       await global.PptStorage.saveMeta('lastActiveDeckId', saved.id);
@@ -1246,6 +1252,7 @@
       renderThemeSwatches();
     }
     if (viewName === 'dashboard') renderRecentDecks();
+    if (viewName === 'templates') renderTemplates();
     if (viewName === 'templates' || viewName === 'dashboard') {
       try { global.scrollTo(0, 0); } catch (e) {}
       if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
@@ -1685,6 +1692,37 @@
     setTimeout(() => global.print(), 140);
   }
   global.addEventListener('beforeprint', populatePrintAllSlides);
+
+  function blankDeck() {
+    return {
+      id: null,
+      name: 'Untitled Presentation',
+      slideSize: '16:9',
+      themeId: 'clean',
+      slides: [{
+        id: 'sl_' + Date.now(), bg: '#ffffff', notes: '',
+        elements: [
+          { id: 't1', type: 'text', x: 8, y: 24, w: 84, h: 18, text: 'Presentation Title', fontSize: 32, bold: true, color: '#0f172a', bg: 'transparent', align: 'left' },
+          { id: 't2', type: 'text', x: 8, y: 46, w: 84, h: 14, text: 'Click to edit subtitle or add slides from the toolbar above.', fontSize: 16, color: '#475569', bg: 'transparent', align: 'left' }
+        ]
+      }],
+      createdAt: null
+    };
+  }
+
+  function resetToBlankDeck() {
+    clearTimeout(state.autoSaveTimer);
+    state.deck = blankDeck();
+    state.activeSlideIdx = 0;
+    state.selectedElId = null;
+    state.undoStack = [];
+    state.redoStack = [];
+    const nameInput = document.getElementById('ppDeckNameInput');
+    if (nameInput) nameInput.value = state.deck.name;
+    state._lastSnap = JSON.stringify({ slides: state.deck.slides, activeSlideIdx: state.activeSlideIdx });
+    renderEditor();
+    setSaveStatus('Ready', false);
+  }
 
   function createNewDeck(name, slides, opts) {
     state.deck = {
@@ -2705,15 +2743,9 @@
     } catch (e) {}
 
     if (!restored) {
-      state.deck = {
-        id: 'pp_default_1',
-        name: 'Startup Pitch Demo',
-        themeId: 'navy',
-        slides: defaultSlides(),
-        createdAt: new Date().toISOString()
-      };
-      document.getElementById('ppDeckNameInput').value = state.deck.name;
-      await saveCurrentDeck(true);
+      // Blank scratch deck only in memory. Persisting a seed here made the
+      // last recent item undeletable: it came back on every reload.
+      resetToBlankDeck();
     }
 
     const startDirect = new URLSearchParams(global.location.search).get('open') === 'editor';
@@ -2723,7 +2755,7 @@
       : (startDirect ? 'editor' : 'dashboard');
     switchView(initialView, 'home');
     state._lastSnap = JSON.stringify({ slides: state.deck.slides, activeSlideIdx: state.activeSlideIdx });
-    setSaveStatus('Saved locally', false);
+    setSaveStatus(state.deck.id ? 'Saved locally' : 'Ready', false);
     renderQuiz();
     renderHomeTemplates('');
     renderRecentDecks();
@@ -2737,8 +2769,24 @@
     }
   }
 
+  // Home starters (School/College/Seminar/Viva): open the templates view
+  // pre-filtered, resetting any previously selected category chip so the
+  // search is not silently narrowed by an old category.
+  function openTemplateSearch(query) {
+    activeTplCat = 'ALL';
+    const searchEl = document.getElementById('ppTplSearch');
+    if (searchEl) {
+      searchEl.value = query || '';
+      const clearBtn = searchEl.parentElement && searchEl.parentElement.querySelector('.pp-search-clear');
+      if (clearBtn) clearBtn.hidden = !searchEl.value;
+    }
+    switchView('templates');
+    renderTemplates();
+  }
+
   global.ppApp = {
     switchView,
+    openTemplateSearch,
     setAssistantTab,
     openChartEditor: (el) => openChartModalFn && openChartModalFn(el),
     openPresenterFromStart: () => openPresenter(0),
@@ -2795,10 +2843,16 @@
           <button type="button" class="es-btn es-btn-sm es-btn-danger" id="ppConfirmDel">Delete</button>
         </div>`);
       document.getElementById('ppConfirmDel').onclick = async () => {
+        const wasCurrent = state.deck.id === id;
+        if (wasCurrent) clearTimeout(state.autoSaveTimer); // pending autosave must not resurrect it
         await global.PptStorage.deleteDeck(id);
         closeModal();
-        if (state.deck.id === id) createNewDeck('Untitled Presentation');
-        renderRecentDecks();
+        if (wasCurrent) resetToBlankDeck();
+        try {
+          const lastId = await global.PptStorage.getMeta('lastActiveDeckId');
+          if (lastId === id) await global.PptStorage.saveMeta('lastActiveDeckId', null);
+        } catch (e) {}
+        await renderRecentDecks();
         toast('Presentation deleted.');
       };
     },

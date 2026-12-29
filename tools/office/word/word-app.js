@@ -18,7 +18,7 @@
     activeView: 'editor',
     activeRibTab: 'home',
     activeAssistantTab: 'finder',
-    currentDocId: 'wd_default_1',
+    currentDocId: null, // null = unsaved blank doc; not in recents until user edits/saves
     currentDocCreatedAt: null,
     zoom: 100,
     savedRange: null,
@@ -227,14 +227,19 @@
   }
 
   async function saveCurrentDoc(silent) {
-    setSaveStatus('Saving...', true);
     const ed = getEditorEl();
     const nameInput = document.getElementById('wdDocNameInput');
     if (!ed) return;
+    if (!state.currentDocId) {
+      state.currentDocId = 'wd_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+      state.currentDocCreatedAt = new Date().toISOString();
+    }
+    const savingId = state.currentDocId;
+    setSaveStatus('Saving...', true);
     const metrics = updateMetrics();
     try {
       const saved = await global.WordStorage.saveDoc({
-        id: state.currentDocId,
+        id: savingId,
         name: nameInput ? nameInput.value : 'Untitled Document',
         html: ed.innerHTML,
         pageBg: ed.style.background || ed.style.backgroundColor || '#ffffff',
@@ -242,6 +247,7 @@
         charCount: metrics.chars,
         createdAt: state.currentDocCreatedAt
       });
+      if (state.currentDocId !== savingId) return; // deleted/switched while saving; do not resurrect via meta/render
       state.currentDocId = saved.id;
       state.currentDocCreatedAt = saved.createdAt;
       await global.WordStorage.saveMeta('lastActiveDocId', saved.id);
@@ -284,6 +290,22 @@
     }
     updateMetrics();
     saveCurrentDoc(true);
+  }
+
+  function resetToBlankDoc() {
+    clearTimeout(state.autoSaveTimer);
+    state.savedRange = null;
+    state.currentDocId = null;
+    state.currentDocCreatedAt = null;
+    const nameInput = document.getElementById('wdDocNameInput');
+    if (nameInput) nameInput.value = 'Untitled Document';
+    const ed = getEditorEl();
+    if (ed) {
+      ed.innerHTML = '<p><br></p>';
+      applyWordPageBg('#ffffff');
+    }
+    updateMetrics();
+    setSaveStatus('Ready', false);
   }
 
   async function loadDocById(id) {
@@ -1791,9 +1813,9 @@
     } catch (e) {}
 
     if (!restored) {
-      document.getElementById('wdDocNameInput').value = 'Untitled Document';
-      getEditorEl().innerHTML = '<p><br></p>';
-      await saveCurrentDoc(true);
+      // Blank scratch doc only in memory. Persisting a seed here made the
+      // last recent item undeletable: it came back on every reload.
+      resetToBlankDoc();
     }
 
     const hashView = (global.location.hash || '').replace('#', '');
@@ -1808,7 +1830,7 @@
     const tplClear = document.getElementById('wdTplSearchClear');
     if (tplClear) tplClear.onclick = () => { const i = document.getElementById('wdTplSearch'); if (i) { i.value = ''; renderTemplates(); i.focus(); } };
     updateMetrics();
-    setSaveStatus('Saved locally', false);
+    setSaveStatus(state.currentDocId ? 'Saved locally' : 'Ready', false);
     renderQuiz();
     renderHomeTemplates('');
     renderRecentDocs();
@@ -1859,10 +1881,16 @@
           <button type="button" class="es-btn es-btn-sm es-btn-danger" id="wdConfirmDel">Delete</button>
         </div>`);
       document.getElementById('wdConfirmDel').onclick = async () => {
+        const wasCurrent = state.currentDocId === id;
+        if (wasCurrent) clearTimeout(state.autoSaveTimer); // pending autosave must not resurrect it
         await global.WordStorage.deleteDoc(id);
         closeModal();
-        if (state.currentDocId === id) createNewDoc('Untitled Document', '<p><br></p>');
-        renderRecentDocs();
+        if (wasCurrent) resetToBlankDoc();
+        try {
+          const lastId = await global.WordStorage.getMeta('lastActiveDocId');
+          if (lastId === id) await global.WordStorage.saveMeta('lastActiveDocId', null);
+        } catch (e) {}
+        await renderRecentDocs();
         toast('Document deleted.');
       };
     },
