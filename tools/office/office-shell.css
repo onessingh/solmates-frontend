@@ -2485,3 +2485,60 @@ body.ms-app-ppt #ppPresNotes{flex:1 1 140px;min-width:0;max-height:44px;overflow
   body.ms-app-ppt.sol-mob-editor .sol-mob-menu button{gap:14px;line-height:1.35}
   body.ms-app-ppt .pp-presenter-bar{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 }
+
+/* ============================================================
+   SLIDES v996 — Recent = Sheets/Docs rows, editor compact fixes
+   (body.ms-app-ppt only; Sheets/Docs untouched)
+   ============================================================ */
+/* Recent: single P icon (kill the .es-card::before tile), clean empty state */
+body.ms-app-ppt #ppRecentDecksList .es-card::before{display:none!important;content:none!important}
+body.ms-app-ppt #ppRecentDecksList{display:flex;flex-direction:column;gap:0}
+body.ms-app-ppt .pp-recent-empty{padding:22px 8px;text-align:center;color:#5f6368}
+body.ms-app-ppt .pp-recent-empty p{margin:0;font-size:14px;font-weight:600;color:#3c4043}
+body.ms-app-ppt .pp-recent-empty span{display:block;margin-top:4px;font-size:12.5px}
+body.ms-app-ppt .pp-recent-menu button:last-child{color:#b3261e}
+/* Theme cards: full names wrap, never overlap */
+body.ms-app-ppt .pp-theme-name{display:block;font-size:12px;font-weight:700;color:#202124;line-height:1.3;white-space:normal;overflow-wrap:break-word}
+body.ms-app-ppt .pp-theme-swatch{min-width:0;box-sizing:border-box}
+body.ms-app-ppt #ppZoomFit.active{background:rgba(234,88,12,.14);color:var(--pp-orange-dark)}
+
+@media (max-width:768px){
+  /* --- Editor compact: canvas + zoom + thumbnails + status together,
+         no huge empty grey area --- */
+  body.ms-app-ppt.sol-mob-editor .pp-editor-shell{flex:none!important;min-height:0;overflow:visible}
+  body.ms-app-ppt.sol-mob-editor .pp-workspace{flex:none!important}
+  body.ms-app-ppt.sol-mob-editor .pp-main-col{flex:none!important;overflow:visible}
+  body.ms-app-ppt.sol-mob-editor .ms-workspace-body{flex:none!important}
+  body.ms-app-ppt.sol-mob-editor .pp-stage-area,
+  body.ms-app-ppt #view-editor .pp-stage-area{background:#f1f5f9;padding:8px!important;overflow-x:auto!important;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+  /* Zoom: canvas width follows --pp-zoom (1 = Fit = 100%); stage scrolls to pan */
+  body.ms-app-ppt.sol-mob-editor .pp-slide-canvas,
+  body.ms-app-ppt #view-editor .pp-slide-canvas{width:calc(var(--pp-zoom,1)*100%)!important;max-width:none!important;margin:0 auto!important}
+  body.ms-app-ppt .pp-zoom-bar{margin:6px auto 0}
+  body.ms-app-ppt.sol-mob-editor .pp-filmstrip{padding:6px 8px;margin:0}
+  body.ms-app-ppt.sol-mob-editor .pp-status-bar{margin:0}
+  body.ms-app-ppt.sol-mob-editor #view-editor{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  /* Saved badge: short text, never truncated */
+  body.ms-app-ppt.sol-mob-editor .ms-topbar .es-save-badge{max-width:none;overflow:visible;text-overflow:clip}
+  /* --- Floating selection toolbar: full width, scrolls sideways from
+         the left edge (nothing cut), small colour swatches --- */
+  body.ms-app-ppt.sol-mob-editor #ppQuickActionBar{left:8px;right:8px;transform:none;width:auto;max-width:none;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+  body.ms-app-ppt.sol-mob-editor #ppQuickActionBar>*{flex:0 0 auto}
+  body.ms-app-ppt.sol-mob-editor #ppQuickActionBar>span{display:inline-flex;align-items:center;min-height:44px;padding:0 6px 0 10px;font-size:13px;font-weight:700;color:#5f6368;white-space:nowrap}
+  body.ms-app-ppt.sol-mob-editor #ppQuickActionBar .pp-qbar-color{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:999px;background:transparent;color:#202124;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+  body.ms-app-ppt.sol-mob-editor #ppQuickActionBar .pp-qbar-color input[type="color"]{width:28px;height:28px;flex:0 0 auto;border:1px solid #dadce0;border-radius:8px;padding:0;background:none;cursor:pointer}
+  body.ms-app-ppt.sol-mob-editor #ppQuickActionBar .pp-qbar-btn.del{color:#b3261e}
+  /* --- Design panel: labels above groups, theme cards 3-col grid,
+         no duplicate theme dropdown, clean button grid --- */
+  body.ms-app-ppt.sol-mob-editor .ms-rib-group{display:flex;flex-direction:column}
+  body.ms-app-ppt.sol-mob-editor .ms-rib-group-label{order:-1;margin:0 0 8px!important;text-align:left}
+  body.ms-app-ppt.sol-mob-editor #ppThemeSelect{display:none!important}
+  body.ms-app-ppt.sol-mob-editor #ppThemeSwatches{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+  body.ms-app-ppt.sol-mob-editor #ppThemeSwatches>.pp-theme-swatch{width:auto!important;height:auto!important;min-height:44px}
+  body.ms-app-ppt.sol-mob-editor #ppRib-design .ms-rib-group-items{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+  body.ms-app-ppt.sol-mob-editor #ppRib-design .ms-rib-group-items>*{min-width:0}
+  body.ms-app-ppt.sol-mob-editor #btnApplyThemeAll{width:100%;justify-content:center}
+  body.ms-app-ppt.sol-mob-editor #ppRib-design .es-select-mini{flex:1 1 44%;max-width:100%}
+  body.ms-app-ppt.sol-mob-editor #ppRib-design .es-tool-btn,
+  body.ms-app-ppt.sol-mob-editor #ppRib-design .es-color-btn{flex:1 1 44%;justify-content:center;white-space:normal;text-align:center}
+}

@@ -162,7 +162,7 @@
           <span style="position:absolute;left:8%;top:16%;font-weight:800;font-size:14px;color:${esc(th.titleColor || '#0f172a')};">Aa</span>
           <span style="position:absolute;left:8%;bottom:14%;width:42%;height:16%;border-radius:999px;background:${esc(th.accentBg || '#ea580c')};"></span>
         </span>
-        <span style="font-size:12px;font-weight:700;color:var(--es-text,#0f172a);">${esc(th.name)}</span>`;
+        <span class="pp-theme-name">${esc(th.name)}</span>`;
       card.onclick = () => {
         applyThemeToSlide(th, getActiveSlide());
         state.deck.themeId = th.id;
@@ -177,13 +177,17 @@
   }
 
   function setZoom(z) {
-    state.zoom = Math.max(0.25, Math.min(3, Math.round(z * 100) / 100));
+    // Zoom 1 = Fit: slide exactly fills the stage width, shown as 100%.
+    state.zoom = Math.max(0.5, Math.min(3, Math.round(z * 100) / 100));
     const canvas = document.getElementById('ppCanvas');
     if (canvas) {
+      canvas.style.setProperty('--pp-zoom', String(state.zoom));
       if (state.zoom === 1) {
         canvas.style.width = '';
         canvas.style.maxWidth = '';
         canvas.style.flexShrink = '';
+        const stage = canvas.parentElement;
+        if (stage) { stage.scrollLeft = 0; stage.scrollTop = 0; }
       } else {
         canvas.style.width = (state.zoom * 100) + '%';
         canvas.style.maxWidth = 'none';
@@ -192,6 +196,8 @@
     }
     const lbl = document.getElementById('ppZoomLbl');
     if (lbl) lbl.textContent = Math.round(state.zoom * 100) + '%';
+    const fitBtn = document.getElementById('ppZoomFit');
+    if (fitBtn) fitBtn.classList.toggle('active', state.zoom === 1);
   }
 
   function getActiveSlide() {
@@ -305,7 +311,7 @@
       state.deck.id = saved.id;
       state.deck.createdAt = saved.createdAt;
       await global.PptStorage.saveMeta('lastActiveDeckId', saved.id);
-      setSaveStatus('Saved locally', false);
+      setSaveStatus('Saved', false);
       renderRecentDecks();
       if (!silent) toast('Presentation saved on this device.');
     } catch (e) {
@@ -1167,39 +1173,54 @@
   async function renderRecentDecks(filterQ) {
     const wrap = document.getElementById('ppRecentDecksList');
     if (!wrap) return;
+    const notice = document.getElementById('ppStorageNotice');
     try {
       const q = (filterQ || document.getElementById('ppHomeSearch')?.value || '').trim().toLowerCase();
       const raw = await global.PptStorage.listDecks();
-      const list = q ? raw.filter((d) => (d.name || '').toLowerCase().includes(q)) : raw;
-      if (!list.length) {
-        wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">No saved presentations yet.</p></div>';
+      // Live count: always reflects the saved decks right now (incl. after delete).
+      if (notice) {
+        notice.textContent = raw.length
+          ? raw.length + (raw.length === 1 ? ' deck' : ' decks') + ' saved on this device'
+          : 'No decks saved on this device yet';
+      }
+      if (!raw.length) {
+        wrap.innerHTML = '<div class="pp-recent-empty"><p>No saved presentations yet.</p><span>Create a presentation or open a template to get started.</span></div>';
         return;
       }
+      const list = q ? raw.filter((d) => (d.name || '').toLowerCase().includes(q)) : raw;
+      if (!list.length) {
+        wrap.innerHTML = '<div class="pp-recent-empty"><p>No file named \u201c' + esc(q) + '\u201d was found.</p></div>';
+        return;
+      }
+      const dlSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>';
+      const trashSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
       wrap.innerHTML = '';
       list.forEach((d) => {
         const dt = d.updatedAt ? new Date(d.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-        const isCurrent = d.id === state.deck.id;
         const row = document.createElement('div');
-        row.className = 'es-card pp-deck-row';
-        row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;';
+        row.className = 'pp-recent-row';
         row.innerHTML = `
-          <div aria-hidden="true" style="flex:0 0 auto;width:36px;height:36px;border-radius:8px;background:#ea580c;color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;">P</div>
-          <div style="flex:1;min-width:0;">
-            <div class="es-card-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(d.name)} ${isCurrent ? '<span class="es-pill es-pill-green">Active</span>' : ''}</div>
-            <div class="es-card-meta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${dt ? 'Updated ' + esc(dt) + ' \u00b7 ' : ''}On this device \u00b7 ${slideCountLabel((d.slides || []).length)}</div>
+          <span class="pp-recent-icon" aria-hidden="true">P</span>
+          <div class="pp-recent-main">
+            <div class="pp-recent-name" title="${esc(d.name)}">${esc(d.name)}</div>
+            <div class="pp-recent-meta">${dt ? 'Updated ' + esc(dt) + ' \u00b7 ' : ''}On this device</div>
           </div>
-          <button type="button" class="es-btn es-btn-sm es-btn-ppt" data-ppdeck-open style="flex:0 0 auto;border-radius:999px;">Open</button>
-          <button type="button" class="es-btn es-btn-sm" data-ppdeck-download title="Download" aria-label="Download ${esc(d.name)}" style="flex:0 0 auto;">\u2913</button>
-          <button type="button" class="es-btn es-btn-sm es-btn-danger" data-ppdeck-delete title="Delete" aria-label="Delete ${esc(d.name)}" style="flex:0 0 auto;">\u2715</button>
-          <div style="position:relative;flex:0 0 auto;">
-            <button type="button" class="es-btn es-btn-sm" data-ppdeck-menu title="More actions" aria-label="More actions for ${esc(d.name)}" aria-haspopup="menu">\u22ee</button>
-            <div data-ppdeck-menuitems role="menu" style="display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:30;min-width:150px;background:var(--es-bg,#fff);border:1px solid var(--es-border,#e2e8f0);border-radius:10px;box-shadow:0 10px 28px rgba(15,23,42,0.18);padding:6px;">
-              <button type="button" class="es-btn es-btn-sm" data-ppdeck-rename style="display:block;width:100%;text-align:left;">Rename</button>
-              <button type="button" class="es-btn es-btn-sm" data-ppdeck-duplicate style="display:block;width:100%;text-align:left;">Duplicate</button>
-              <button type="button" class="es-btn es-btn-sm" data-ppdeck-present style="display:block;width:100%;text-align:left;">Present</button>
+          <div class="pp-recent-actions">
+            <button type="button" class="pp-recent-open" data-ppdeck-open>Open</button>
+            <button type="button" class="pp-recent-iconbtn" data-ppdeck-download title="Download" aria-label="Download ${esc(d.name)}">${dlSvg}</button>
+            <button type="button" class="pp-recent-iconbtn" data-ppdeck-delete title="Delete" aria-label="Delete ${esc(d.name)}">${trashSvg}</button>
+            <div style="position:relative;flex:0 0 auto;">
+              <button type="button" class="pp-recent-iconbtn" data-ppdeck-menu title="More actions" aria-label="More actions for ${esc(d.name)}" aria-haspopup="menu">\u22ee</button>
+              <div class="pp-recent-menu" data-ppdeck-menuitems role="menu">
+                <button type="button" data-ppdeck-rename>Rename</button>
+                <button type="button" data-ppdeck-duplicate>Duplicate</button>
+                <button type="button" data-ppdeck-present>Present</button>
+                <button type="button" data-ppdeck-menudelete>Delete</button>
+              </div>
             </div>
           </div>`;
         const menuItems = row.querySelector('[data-ppdeck-menuitems]');
+        const closeMenu = () => menuItems.classList.remove('open');
         row.querySelector('[data-ppdeck-open]').onclick = () => global.ppApp.loadDeck(d.id);
         row.querySelector('[data-ppdeck-download]').onclick = async () => {
           try {
@@ -1209,17 +1230,18 @@
             toast('Download failed: ' + err.message, 'error');
           }
         };
-        row.querySelector('[data-ppdeck-delete]').onclick = () => global.ppApp.deleteDeck(d.id);
+        row.querySelector('[data-ppdeck-delete]').onclick = () => global.ppApp.deleteDeck(d.id, d.name);
         row.querySelector('[data-ppdeck-menu]').onclick = (ev) => {
           ev.stopPropagation();
-          const willOpen = menuItems.style.display === 'none';
-          wrap.querySelectorAll('[data-ppdeck-menuitems]').forEach((m) => { m.style.display = 'none'; });
-          menuItems.style.display = willOpen ? 'block' : 'none';
+          const willOpen = !menuItems.classList.contains('open');
+          wrap.querySelectorAll('[data-ppdeck-menuitems]').forEach((m) => m.classList.remove('open'));
+          menuItems.classList.toggle('open', willOpen);
         };
-        row.querySelector('[data-ppdeck-rename]').onclick = () => { menuItems.style.display = 'none'; global.ppApp.renameDeck(d.id); };
-        row.querySelector('[data-ppdeck-duplicate]').onclick = () => { menuItems.style.display = 'none'; global.ppApp.duplicateDeck(d.id); };
+        row.querySelector('[data-ppdeck-rename]').onclick = () => { closeMenu(); global.ppApp.renameDeck(d.id); };
+        row.querySelector('[data-ppdeck-duplicate]').onclick = () => { closeMenu(); global.ppApp.duplicateDeck(d.id); };
+        row.querySelector('[data-ppdeck-menudelete]').onclick = () => { closeMenu(); global.ppApp.deleteDeck(d.id, d.name); };
         row.querySelector('[data-ppdeck-present]').onclick = async () => {
-          menuItems.style.display = 'none';
+          closeMenu();
           await global.ppApp.loadDeck(d.id);
           openPresenter(0);
         };
@@ -1228,11 +1250,12 @@
       if (!wrap.dataset.menuBound) {
         wrap.dataset.menuBound = '1';
         document.addEventListener('click', () => {
-          wrap.querySelectorAll('[data-ppdeck-menuitems]').forEach((m) => { m.style.display = 'none'; });
+          wrap.querySelectorAll('[data-ppdeck-menuitems]').forEach((m) => m.classList.remove('open'));
         });
       }
     } catch (e) {
-      wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">Saved presentations could not be loaded on this device.</p></div>';
+      if (notice) notice.textContent = 'Saved on this device';
+      wrap.innerHTML = '<div class="pp-recent-empty"><p>Saved presentations could not be loaded on this device.</p></div>';
     }
   }
 
@@ -1312,23 +1335,6 @@
     }
     if (onClickFn) box.onclick = onClickFn;
     return box;
-  }
-
-  function renderQuickStrip() {
-    const wrap = document.getElementById('ppQuickStrip');
-    if (!wrap) return;
-    wrap.innerHTML = '';
-    global.PptData.TEMPLATES.slice(0, 4).forEach((tpl) => {
-      const tile = document.createElement('div');
-      tile.className = 'ms-quick-tile';
-      const prev = renderSlidePreviewNode(tpl.slides[0], tpl.slides.length, () => window.ppApp.openTemplate(tpl.id));
-      tile.appendChild(prev);
-      const info = document.createElement('div');
-      info.innerHTML = `<strong>${esc(tpl.name)}</strong><div style="font-size:11px;color:var(--es-muted);margin-top:2px;">${esc(tpl.category)}</div>`;
-      tile.appendChild(info);
-      tile.onclick = () => window.ppApp.openTemplate(tpl.id);
-      wrap.appendChild(tile);
-    });
   }
 
   function renderAssistantFinder(q) {
@@ -2166,7 +2172,9 @@
     const applyThemeAllBtn = document.getElementById('btnApplyThemeAll');
     if (applyThemeAllBtn) applyThemeAllBtn.textContent = 'Apply theme to all slides';
     document.getElementById('btnApplyThemeAll').onclick = () => {
-      const th = global.PptData.THEMES.find((t) => t.id === document.getElementById('ppThemeSelect').value);
+      const selEl = document.getElementById('ppThemeSelect');
+      const th = global.PptData.THEMES.find((t) => t.id === state.deck.themeId)
+        || global.PptData.THEMES.find((t) => selEl && t.id === selEl.value);
       if (!th) return;
       state.deck.slides.forEach((s) => applyThemeToSlide(th, s));
       state.deck.themeId = th.id;
@@ -2721,7 +2729,6 @@
     renderThemeSwatches();
 
     bindUi();
-    renderQuickStrip();
     renderAssistantFinder('');
     renderGenerators();
     renderTemplates();
@@ -2755,7 +2762,7 @@
       : (startDirect ? 'editor' : 'dashboard');
     switchView(initialView, 'home');
     state._lastSnap = JSON.stringify({ slides: state.deck.slides, activeSlideIdx: state.activeSlideIdx });
-    setSaveStatus(state.deck.id ? 'Saved locally' : 'Ready', false);
+    setSaveStatus(state.deck.id ? 'Saved' : 'Ready', false);
     renderQuiz();
     renderHomeTemplates('');
     renderRecentDecks();
@@ -2806,7 +2813,7 @@
       state.selectedElId = null;
       document.getElementById('ppDeckNameInput').value = deck.name;
       await global.PptStorage.saveMeta('lastActiveDeckId', deck.id);
-      setSaveStatus('Saved locally', false);
+      setSaveStatus('Saved', false);
       switchView('editor');
       toast('Opened "' + deck.name + '"');
     },
@@ -2836,8 +2843,10 @@
       renderRecentDecks();
       toast('Presentation duplicated.');
     },
-    deleteDeck: async (id) => {
-      showModal('Delete Presentation?', `<p style="font-size:13px;margin:0 0 12px;">Delete this locally stored presentation permanently?</p>
+    deleteDeck: async (id, deckName) => {
+      let name = deckName;
+      if (!name) { try { const found = await global.PptStorage.getDeck(id); name = found && found.name; } catch (e) {} }
+      showModal('Delete Presentation?', `<p style="font-size:13px;margin:0 0 12px;">Delete \u201c${esc(name || 'Untitled Presentation')}\u201d permanently from this device?</p>
         <div style="display:flex;gap:8px;justify-content:flex-end;">
           <button type="button" class="es-btn es-btn-sm" onclick="document.getElementById('ppModalBackdrop').classList.remove('open')">Cancel</button>
           <button type="button" class="es-btn es-btn-sm es-btn-danger" id="ppConfirmDel">Delete</button>
