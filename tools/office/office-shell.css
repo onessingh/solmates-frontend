@@ -2295,3 +2295,193 @@ body.ms-app-word .wd-tpl-preview-inner{font-size:12px;line-height:1.45}
   body.ms-app-word .sol-mob-menu .sol-mob-menu-done{width:auto;min-width:64px;min-height:44px;border:0;border-radius:999px;background:var(--ms-accent);color:#fff;font-weight:700;font-size:14px;padding:0 16px;border-bottom:0}
   body.ms-app-word .wd-page ul,body.ms-app-word .wd-page ol{list-style-position:outside}
 }
+
+/* ============================================================
+   SLIDES v994 — PPT only (body.ms-app-ppt). Sheets/Docs
+   unaffected: every rule below is PPT-scoped.
+   P0: ppt-styles .pp-stage-area{container-type:size} + phone
+   height:auto collapsed cqh, so canvas width
+   min(100cqw,100cqh*16/9) became a thin sliver. Phone stage
+   is no longer a size container; canvas is width:100% with
+   aspect-ratio, so it can never collapse.
+   ============================================================ */
+body.ms-app-ppt{--pp-orange:#ea580c;--pp-orange-dark:#c2410c}
+/* --- Navbar: back arrow leftmost, Solmates, Create right --- */
+body.ms-app-ppt .pp-nav-back{display:inline-grid;place-items:center;width:44px;height:44px;flex:0 0 auto;border-radius:50%;color:#fff!important;font-size:22px;line-height:1;text-decoration:none;touch-action:manipulation}
+body.ms-app-ppt .pp-nav-back:active{background:rgba(255,255,255,.16)}
+body.ms-app-ppt .pp-nav-brand{flex:0 0 auto;color:#fff!important;font-weight:700;font-size:16px;text-decoration:none;white-space:nowrap;padding:10px 2px}
+body.ms-app-ppt .pp-create-btn{background:var(--pp-orange)!important;border-color:var(--pp-orange)!important;color:#fff!important;font-weight:700;border-radius:999px;padding:0 16px;min-height:44px}
+body.ms-app-ppt .pp-create-btn span{display:inline!important}
+body.ms-app-ppt .sol-home-top{display:none!important}
+body.ms-app-ppt .sol-hub-mob-head{gap:4px}
+body.ms-app-ppt .sol-hub-mob-head .pp-nav-back{color:#202124!important;margin-left:-10px}
+body.ms-app-ppt .sol-hub-mob-head .pp-nav-back:active{background:#f0f4f9}
+body.ms-app-ppt .sol-hub-mob-brand{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ms-app-ppt .sol-hub-mob-acts{flex:0 0 auto}
+body.ms-app-ppt .sol-hub-mob-office{display:none!important}
+body.ms-app-ppt .sol-hub-mob-new{background:var(--pp-orange);min-height:44px;border-radius:999px;padding:0 16px;font-weight:700;white-space:nowrap}
+/* Create only on home; editor keeps deck name + Present + Download */
+body.ms-app-ppt:has(#view-editor.active) #btnPpCreate,
+body.ms-app-ppt.sol-mob-editor #btnPpCreate{display:none!important}
+body.ms-app-ppt:has(#view-dashboard.active) .ms-topbar #ppDeckNameInput,
+body.ms-app-ppt:has(#view-dashboard.active) .ms-topbar #ppSaveStatus,
+body.ms-app-ppt:has(#view-dashboard.active) .ms-topbar #btnPpPresent,
+body.ms-app-ppt:has(#view-dashboard.active) .ms-topbar #btnPpExportPptx{display:none!important}
+body.ms-app-ppt #btnPpExportPptx{background:var(--pp-orange)!important;border-color:var(--pp-orange)!important;color:#fff!important;font-weight:700}
+/* --- Search clear X (home + templates) --- */
+body.ms-app-ppt .sol-home-search{position:relative}
+body.ms-app-ppt .sol-home-search input{min-width:0;padding-right:40px}
+body.ms-app-ppt .pp-search-wrap{position:relative;display:flex;align-items:center}
+body.ms-app-ppt .pp-search-wrap .es-input{flex:1;min-width:0;padding-right:48px;min-height:48px;border-radius:999px}
+body.ms-app-ppt .pp-search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(15,23,42,.07);color:#475569;font-size:20px;line-height:1;cursor:pointer;touch-action:manipulation;z-index:2}
+body.ms-app-ppt .pp-search-clear[hidden]{display:none!important}
+body.ms-app-ppt .pp-search-clear:active{background:rgba(15,23,42,.16)}
+body.ms-app-ppt input[type="search"]::-webkit-search-cancel-button,
+body.ms-app-ppt input[type="search"]::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+body.ms-app-ppt .pp-tpl-result-count{color:#5f6368;font-size:12.5px;white-space:nowrap}
+/* --- Zoom pill bar under canvas --- */
+body.ms-app-ppt .pp-zoom-bar{display:flex;align-items:center;justify-content:center;gap:2px;width:fit-content;max-width:calc(100vw - 16px);margin:8px auto 0;padding:3px;background:#fff;border:1px solid #dadce0;border-radius:999px;box-shadow:0 4px 16px rgba(15,23,42,.14)}
+body.ms-app-ppt .pp-zoom-bar button{min-width:44px;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#202124;font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation}
+body.ms-app-ppt .pp-zoom-bar button:active{background:rgba(234,88,12,.12);color:var(--pp-orange-dark)}
+body.ms-app-ppt #ppZoomLbl{min-width:54px;text-align:center;font-size:13px;font-weight:700;color:#3c4043}
+/* --- Theme swatches host (JS fills) --- */
+body.ms-app-ppt .pp-theme-swatches{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
+body.ms-app-ppt .pp-theme-swatches:empty{display:none}
+body.ms-app-ppt .pp-theme-swatches>*{width:44px;height:44px;flex:0 0 auto;border-radius:10px;border:1.5px solid rgba(15,23,42,.22);padding:0;cursor:pointer;touch-action:manipulation;box-sizing:border-box}
+body.ms-app-ppt .pp-theme-swatches>.active,
+body.ms-app-ppt .pp-theme-swatches>[aria-pressed="true"]{outline:3px solid var(--pp-orange);outline-offset:2px;border-color:var(--pp-orange)}
+/* --- Recent rows (JS classes) --- */
+body.ms-app-ppt .pp-recent-row{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #e8eaed;overflow:visible;box-sizing:border-box}
+body.ms-app-ppt .pp-recent-icon{flex:0 0 40px;width:40px;height:40px;border-radius:10px;background:var(--pp-orange);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:800;line-height:1}
+body.ms-app-ppt .pp-recent-main{flex:1 1 auto;min-width:0}
+body.ms-app-ppt .pp-recent-name{font-size:14.5px;font-weight:600;color:#202124;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ms-app-ppt .pp-recent-meta{font-size:12px;color:#5f6368;line-height:1.35;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ms-app-ppt .pp-recent-actions{flex:0 0 auto;display:flex;align-items:center;gap:2px;flex-wrap:nowrap;margin:0}
+body.ms-app-ppt .pp-recent-open{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--pp-orange);color:#fff;font-size:13.5px;font-weight:700;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+body.ms-app-ppt .pp-recent-iconbtn{flex:0 0 auto;width:38px;height:44px;display:grid;place-items:center;border:0;border-radius:999px;background:none;color:#5f6368;cursor:pointer;padding:0;touch-action:manipulation}
+body.ms-app-ppt .pp-recent-iconbtn:active{background:rgba(15,23,42,.08)}
+body.ms-app-ppt .pp-recent-iconbtn svg{display:block}
+body.ms-app-ppt .pp-recent-menu{display:none;position:absolute;right:0;top:46px;z-index:60;min-width:176px;background:#fff;border:1px solid #e8eaed;border-radius:12px;padding:6px;box-shadow:0 10px 28px rgba(15,23,42,.18)}
+body.ms-app-ppt .pp-recent-menu.open{display:block}
+body.ms-app-ppt .pp-recent-menu button{display:flex;width:100%;min-height:44px;align-items:center;padding:10px 12px;border:0;border-radius:8px;background:none;color:#202124;font-size:14px;font-weight:500;text-align:left;cursor:pointer;touch-action:manipulation}
+body.ms-app-ppt .pp-recent-menu button:active{background:#fff7ed}
+body.ms-app-ppt #ppRecentDecksList .es-card{overflow:visible}
+body.ms-app-ppt #ppRecentDecksList .es-card::before{content:"P";display:grid;place-items:center;background:var(--pp-orange);color:#fff;font-weight:800;font-size:17px}
+/* --- Template cards: 16:9 preview, 2-line title, stacked actions --- */
+body.ms-app-ppt .pp-tpl-preview-box,
+body.ms-app-ppt #ppTemplatesGrid .sol-lq-preview,
+body.ms-app-ppt #ppHomeTemplatesGrid .sol-lq-preview{position:relative;width:100%;aspect-ratio:16/9;height:auto!important;min-height:0!important;overflow:hidden;border-radius:10px;box-sizing:border-box;container-type:inline-size}
+body.ms-app-ppt #ppTemplatesGrid .es-card,
+body.ms-app-ppt #ppHomeTemplatesGrid .es-card{height:100%;box-sizing:border-box;overflow:hidden}
+body.ms-app-ppt #ppTemplatesGrid .es-card-title,
+body.ms-app-ppt #ppHomeTemplatesGrid .es-card-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+body.ms-app-ppt .pp-tpl-actions,
+body.ms-app-ppt #ppTemplatesGrid .es-card-actions,
+body.ms-app-ppt #ppHomeTemplatesGrid .es-card-actions{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:auto;padding-top:8px;box-sizing:border-box}
+body.ms-app-ppt .pp-tpl-actions .es-btn,
+body.ms-app-ppt .pp-tpl-actions button,
+body.ms-app-ppt #ppTemplatesGrid .es-card-actions .es-btn,
+body.ms-app-ppt #ppHomeTemplatesGrid .es-card-actions .es-btn{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13.5px;font-weight:700;white-space:nowrap;box-sizing:border-box;touch-action:manipulation}
+body.ms-app-ppt #ppTemplatesGrid .es-card-actions .es-btn:first-child,
+body.ms-app-ppt #ppHomeTemplatesGrid .es-card-actions .es-btn:first-child{background:var(--pp-orange)!important;color:#fff!important;border:1.5px solid var(--pp-orange)!important;box-shadow:none!important}
+body.ms-app-ppt #ppTemplatesGrid .es-card-actions .es-btn:last-child:not(:first-child),
+body.ms-app-ppt #ppHomeTemplatesGrid .es-card-actions .es-btn:last-child:not(:first-child){background:#fff!important;color:var(--pp-orange-dark)!important;border:1.5px solid var(--pp-orange)!important;box-shadow:none!important}
+body.ms-app-ppt .pp-tpl-dots{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px 0;max-width:100%}
+body.ms-app-ppt .pp-tpl-dots::-webkit-scrollbar{display:none}
+body.ms-app-ppt .pp-tpl-dot{flex:0 0 auto;min-height:32px;padding:4px 9px;border-radius:999px;border:1px solid #dadce0;background:#fff;color:#5f6368;font-size:11.5px;font-weight:700;cursor:pointer;touch-action:manipulation}
+body.ms-app-ppt .pp-tpl-dot.active{background:var(--pp-orange);border-color:var(--pp-orange);color:#fff}
+/* --- Presenter: above bottom bar, slide fits, bar never cut --- */
+body.ms-app-ppt .pp-presenter-overlay{z-index:10050!important;box-sizing:border-box}
+body.ms-app-ppt .pp-presenter-overlay.open{display:flex;flex-direction:column}
+body.ms-app-ppt .pp-presenter-stage{flex:1 1 auto;min-height:0;display:grid;place-items:center;padding:8px;box-sizing:border-box;overflow:hidden}
+body.ms-app-ppt .pp-presenter-slide{width:min(calc(100vw - 16px),calc((100dvh - 120px)*16/9));aspect-ratio:16/9;max-height:calc(100dvh - 120px);margin:auto;position:relative;overflow:hidden;box-sizing:border-box;container-type:inline-size}
+body.ms-app-ppt .pp-presenter-slide[data-ratio="4:3"]{width:min(calc(100vw - 16px),calc((100dvh - 120px)*4/3));aspect-ratio:4/3}
+body.ms-app-ppt .pp-presenter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box}
+body.ms-app-ppt .pp-presenter-bar .es-btn{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;touch-action:manipulation;flex:0 0 auto}
+body.ms-app-ppt #ppPresCounter{white-space:nowrap;font-weight:700}
+body.ms-app-ppt #btnPresExit{margin-left:auto}
+body.ms-app-ppt #ppPresNotes{flex:1 1 140px;min-width:0;max-height:44px;overflow:hidden;text-overflow:ellipsis}
+
+@media (max-width:768px){
+  body.ms-app-ppt button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  body.ms-app-ppt input,body.ms-app-ppt select,body.ms-app-ppt textarea{font-size:16px!important}
+  body.ms-app-ppt .sol-help-btn,body.ms-app-ppt .sol-help-modal{display:none!important}
+  /* home: starters 3x2, nothing behind bottom dock */
+  body.ms-app-ppt .sol-hub-shortcuts{display:grid!important;grid-template-columns:repeat(3,1fr)!important;overflow:visible!important;gap:12px 10px!important;padding:2px 0 6px!important;-webkit-mask-image:none!important;mask-image:none!important}
+  body.ms-app-ppt .sol-hub-shortcut{flex:none!important;width:auto!important;min-width:0;align-items:center!important;text-align:center!important}
+  body.ms-app-ppt .sol-hub-shortcut .ic{width:100%!important;height:56px!important}
+  body.ms-app-ppt .sol-hub-shortcut .lb{white-space:normal!important;text-align:center!important;font-size:11.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body.ms-app-ppt .es-dashboard-wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  body.ms-app-ppt #view-templates .es-subpage,body.ms-app-ppt #view-learn .es-subpage,
+  body.ms-app-ppt #view-quiz .es-subpage,body.ms-app-ppt #view-assistant .es-subpage{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  /* templates chips: one line, scroll, fade edge */
+  body.ms-app-ppt #ppTplCats{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+  body.ms-app-ppt #ppTplCats::-webkit-scrollbar{display:none}
+  body.ms-app-ppt #ppTplCats .es-pill-tab{flex:0 0 auto;white-space:nowrap;min-height:44px}
+  body.ms-app-ppt .pp-recent-icon{flex-basis:34px;width:34px;height:34px;border-radius:9px;font-size:15px}
+  body.ms-app-ppt .pp-recent-open{padding:0 12px}
+  body.ms-app-ppt .pp-recent-row{gap:8px}
+  /* editor navbar: back + deck name + Present + Download icons */
+  body.ms-app-ppt.sol-mob-editor .ms-topbar{flex-wrap:nowrap!important;min-height:52px;padding:4px 8px;gap:4px;align-items:center}
+  body.ms-app-ppt.sol-mob-editor .ms-wb-left{flex:1 1 auto;min-width:0;gap:2px}
+  body.ms-app-ppt.sol-mob-editor .pp-nav-brand{display:none}
+  body.ms-app-ppt.sol-mob-editor .ms-topbar .es-wb-name-input{flex:1 1 auto;min-width:0;height:44px;font-size:15px!important}
+  body.ms-app-ppt.sol-mob-editor .ms-topbar .es-save-badge{flex:0 0 auto;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px}
+  body.ms-app-ppt.sol-mob-editor .es-wb-controls{flex:0 0 auto;flex-wrap:nowrap!important;gap:4px}
+  body.ms-app-ppt.sol-mob-editor .es-wb-controls .ms-top-btn{min-width:44px;min-height:44px;height:44px;padding:0 10px;border-radius:10px}
+  body.ms-app-ppt.sol-mob-editor .es-wb-controls .ms-top-btn span{display:none}
+  body.ms-app-ppt.sol-mob-editor #btnPpNew,body.ms-app-ppt.sol-mob-editor #btnPpUpload,
+  body.ms-app-ppt.sol-mob-editor #btnPpSave{display:none!important}
+  body.ms-app-ppt.sol-mob-editor #btnPpPresent,body.ms-app-ppt.sol-mob-editor #btnPpExportPptx{display:inline-flex!important;align-items:center;justify-content:center}
+  /* P0 canvas fix + layout order: canvas, zoom, filmstrip, status */
+  body.ms-app-ppt.sol-mob-editor .pp-workspace,
+  body.ms-app-ppt #view-editor .pp-workspace{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0}
+  body.ms-app-ppt.sol-mob-editor .pp-main-col,body.ms-app-ppt #view-editor .pp-main-col{order:1;flex:none;min-width:0}
+  body.ms-app-ppt.sol-mob-editor .ms-workspace-body{display:block!important;height:auto!important;overflow:visible}
+  body.ms-app-ppt.sol-mob-editor .pp-stage-area,
+  body.ms-app-ppt #view-editor .pp-stage-area{container-type:normal!important;flex:none!important;height:auto!important;display:block!important;position:relative;padding:8px!important;box-sizing:border-box;overflow:visible}
+  body.ms-app-ppt.sol-mob-editor .pp-slide-canvas,
+  body.ms-app-ppt #view-editor .pp-slide-canvas{width:100%!important;height:auto!important;aspect-ratio:16/9;max-height:none!important;max-width:100%!important;margin:0 auto!important;position:relative!important;overflow:hidden!important;box-sizing:border-box;container-type:inline-size}
+  body.ms-app-ppt.sol-mob-editor .pp-slide-canvas[data-ratio="4:3"],
+  body.ms-app-ppt #view-editor .pp-slide-canvas[data-ratio="4:3"]{aspect-ratio:4/3}
+  body.ms-app-ppt.sol-mob-editor .pp-filmstrip,body.ms-app-ppt #view-editor .pp-filmstrip{order:2;display:flex!important;flex-direction:row!important;gap:8px;overflow-x:auto;overflow-y:hidden;padding:8px;max-height:none;width:100%!important;box-sizing:border-box;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  body.ms-app-ppt.sol-mob-editor .pp-filmstrip::-webkit-scrollbar{display:none}
+  body.ms-app-ppt.sol-mob-editor .pp-thumb-card{flex:0 0 112px;width:112px;margin-bottom:0;position:relative}
+  body.ms-app-ppt.sol-mob-editor .pp-thumb-preview{position:relative;width:100%;aspect-ratio:16/9;min-height:0;padding:0;overflow:hidden;box-sizing:border-box;container-type:inline-size;background:#fff}
+  body.ms-app-ppt.sol-mob-editor .pp-thumb-preview-title{color:#0f2b46;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:6px}
+  body.ms-app-ppt.sol-mob-editor .pp-thumb-num{display:flex;align-items:center;gap:6px;padding:0 0 4px;font-size:10.5px}
+  body.ms-app-ppt.sol-mob-editor .pp-thumb-num span:first-child{background:var(--pp-orange);color:#fff;font-weight:800;border-radius:999px;padding:2px 8px;line-height:1.2}
+  body.ms-app-ppt.sol-mob-editor .pp-thumb-card.active .pp-thumb-preview{outline:2.5px solid var(--pp-orange);outline-offset:1px}
+  body.ms-app-ppt.sol-mob-editor .pp-notes-bar{display:none}
+  body.ms-app-ppt.sol-mob-editor .pp-status-bar{min-height:40px;padding:2px 10px;display:flex;align-items:center;gap:8px}
+  body.ms-app-ppt.sol-mob-editor .pp-status-bar .es-btn{min-height:40px;border-radius:999px}
+  body.ms-app-ppt.sol-mob-editor #view-editor{padding-bottom:calc(124px + env(safe-area-inset-bottom));box-sizing:border-box}
+  /* floating quick bar: on-screen, scrolls sideways, never cut */
+  body.ms-app-ppt.sol-mob-editor #ppQuickActionBar{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-wrap:nowrap;gap:2px;width:fit-content;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none;padding:3px;background:#fff;border:1px solid #dadce0;border-radius:999px;box-shadow:0 8px 26px rgba(15,23,42,.28);box-sizing:border-box}
+  body.ms-app-ppt.sol-mob-editor #ppQuickActionBar::-webkit-scrollbar{display:none}
+  body.ms-app-ppt.sol-mob-editor #ppQuickActionBar:empty{display:none}
+  body.ms-app-ppt.sol-mob-editor #ppQuickActionBar button{flex:0 0 auto;min-width:44px;min-height:44px;border:0;border-radius:999px;background:transparent;color:#202124;font-size:13px;font-weight:600;white-space:nowrap;padding:0 12px;cursor:pointer}
+  body.ms-app-ppt.sol-mob-editor #ppQuickActionBar button:active{background:rgba(234,88,12,.12)}
+  /* bottom sheet panels: 45dvh, canvas visible above, Done pill */
+  body.ms-app-ppt.sol-mob-editor.sol-mob-sheet-open .ms-ribbon-deck{max-height:45dvh!important;bottom:calc(112px + var(--sol-kb,0px) + env(safe-area-inset-bottom))!important;padding-bottom:30px;scroll-padding-bottom:30px}
+  body.ms-app-ppt.sol-mob-editor .sol-mob-menu{max-height:45dvh!important;bottom:calc(112px + var(--sol-kb,0px) + env(safe-area-inset-bottom))!important;padding-bottom:30px}
+  body.ms-app-ppt.sol-mob-editor.sol-mob-sheet-open .sol-mob-backdrop{opacity:0!important;pointer-events:none!important}
+  body.ms-app-ppt.sol-mob-editor .sol-mob-sheet-close{min-width:64px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--pp-orange);color:#fff;font-weight:700;font-size:14px}
+  body.ms-app-ppt.sol-mob-editor.sol-mob-sheet-open .ms-rib-group{display:flex;flex-direction:column}
+  body.ms-app-ppt.sol-mob-editor.sol-mob-sheet-open .ms-rib-group-label{order:-1;margin:0 0 8px!important;text-align:left}
+  body.ms-app-ppt.sol-mob-editor.sol-mob-sheet-open .ms-rib-rows,
+  body.ms-app-ppt.sol-mob-editor.sol-mob-sheet-open .ms-rib-row,
+  body.ms-app-ppt.sol-mob-editor.sol-mob-sheet-open .ms-rib-group-items{gap:8px!important;row-gap:8px!important}
+  body.ms-app-ppt.sol-mob-editor.sol-mob-sheet-open .es-tool-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:#fff;border:1px solid #dadce0;border-radius:999px;padding:8px 14px;font-weight:600;color:#202124;line-height:1.3}
+  body.ms-app-ppt.sol-mob-editor.sol-mob-sheet-open .es-tool-btn svg,
+  body.ms-app-ppt.sol-mob-editor.sol-mob-sheet-open .es-tool-btn i{flex:0 0 auto}
+  body.ms-app-ppt.sol-mob-editor.sol-mob-sheet-open .es-tool-btn.active,
+  body.ms-app-ppt.sol-mob-editor.sol-mob-sheet-open .es-tool-btn[aria-pressed="true"],
+  body.ms-app-ppt.sol-mob-editor .sol-mob-quick button.active{background:rgba(234,88,12,.14)!important;border-color:var(--pp-orange)!important;color:var(--pp-orange-dark)!important}
+  body.ms-app-ppt.sol-mob-editor.sol-mob-sheet-open .es-select-mini{background:#fff;border:1px solid #dadce0;border-radius:999px;min-height:44px;padding:0 12px;font-weight:600}
+  body.ms-app-ppt.sol-mob-editor.sol-mob-sheet-open .es-color-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:4px 10px;border:1px solid #dadce0;border-radius:999px;background:#fff;font-size:13px;font-weight:600;position:relative;overflow:hidden;box-sizing:border-box}
+  body.ms-app-ppt.sol-mob-editor.sol-mob-sheet-open .es-color-btn input[type="color"]{width:34px;height:34px;flex:0 0 auto;border-radius:8px;padding:0}
+  body.ms-app-ppt.sol-mob-editor .sol-mob-tabs button{gap:5px;line-height:1.3}
+  body.ms-app-ppt.sol-mob-editor .sol-mob-menu button{gap:14px;line-height:1.35}
+  body.ms-app-ppt .pp-presenter-bar{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}

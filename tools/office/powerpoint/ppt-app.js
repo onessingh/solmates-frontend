@@ -27,6 +27,9 @@
     quizProgress: {},
     activeChallenge: null,
     presenterIdx: 0,
+    zoom: 1,
+    _fromPopstate: false,
+    _histInit: false,
     undoStack: [],
     redoStack: [],
     _lastSnap: ''
@@ -61,6 +64,8 @@
       backdrop.querySelector('#ppModalClose').onclick = closeModal;
       backdrop.onclick = (e) => { if (e.target === backdrop) closeModal(); };
     }
+    const _closeBtn = document.getElementById('ppModalClose');
+    if (_closeBtn) _closeBtn.style.display = '';
     document.getElementById('ppModalTitle').textContent = title;
     document.getElementById('ppModalBody').innerHTML = bodyHtml;
     backdrop.classList.add('open');
@@ -73,6 +78,120 @@
 
   function esc(s) {
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function slideCountLabel(n) {
+    const c = Number(n) || 0;
+    return c + (c === 1 ? ' slide' : ' slides');
+  }
+
+  function closeMobileSheet() {
+    document.body.classList.remove('sol-mob-sheet-open');
+  }
+
+  function afterInsert(msg) {
+    closeMobileSheet();
+    renderEditor();
+    markDirty();
+    if (msg) toast(msg);
+  }
+
+  async function downloadDeckObject(deckObj) {
+    const res = await global.PptBridge.exportPptx(deckObj);
+    toast('Downloaded ' + (res && res.fileName ? res.fileName : (deckObj.name || 'Presentation') + '.pptx'));
+    return res;
+  }
+
+  async function downloadTemplate(tpl) {
+    try {
+      await downloadDeckObject({
+        name: tpl.name,
+        themeId: state.deck.themeId || 'clean',
+        slideSize: '16:9',
+        slides: clone(tpl.slides || [])
+      });
+    } catch (err) {
+      toast('Download failed: ' + err.message, 'error');
+    }
+  }
+
+  function openTemplatePreview(tpl) {
+    showModal(tpl.name, `<div style="display:grid;gap:12px;">
+      <div id="ppTplPreviewSlot"></div>
+      <div style="font-size:12.5px;color:var(--es-muted);">${esc(tpl.category)} \u00b7 ${slideCountLabel((tpl.slides || []).length)}</div>
+      <p class="es-card-desc" style="margin:0;">${esc(tpl.desc || '')}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="es-btn es-btn-ppt" id="ppTplPreviewOpen" style="flex:1;">Open &amp; Edit</button>
+        <button type="button" class="es-btn" id="ppTplPreviewDownload" style="flex:1;">Download</button>
+      </div>
+    </div>`);
+    const slot = document.getElementById('ppTplPreviewSlot');
+    if (slot && tpl.slides && tpl.slides[0]) {
+      const big = renderSlidePreviewNode(tpl.slides[0], tpl.slides.length, null);
+      big.style.width = '100%';
+      big.style.aspectRatio = '16 / 9';
+      slot.appendChild(big);
+    }
+    document.getElementById('ppTplPreviewOpen').onclick = () => { closeModal(); global.ppApp.openTemplate(tpl.id); };
+    document.getElementById('ppTplPreviewDownload').onclick = () => downloadTemplate(tpl);
+  }
+
+  function applyThemeToSlide(th, slide) {
+    if (!th || !slide) return;
+    slide.bg = th.bg;
+    delete slide.bgImage;
+    (slide.elements || []).forEach((el, idx) => {
+      if (el.type === 'text') el.color = idx === 0 ? th.titleColor : th.textColor;
+      if (el.type === 'shape') { el.bg = th.accentBg; el.color = th.accentText; }
+    });
+  }
+
+  function renderThemeSwatches() {
+    const host = document.getElementById('ppThemeSwatches');
+    if (!host || !global.PptData || !global.PptData.THEMES) return;
+    const sel = document.getElementById('ppThemeSelect');
+    const currentId = (sel && sel.value) || state.deck.themeId;
+    host.innerHTML = '';
+    global.PptData.THEMES.forEach((th) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'pp-theme-swatch' + (th.id === currentId ? ' active' : '');
+      card.title = th.name;
+      card.style.cssText = 'display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:10px;cursor:pointer;text-align:left;background:var(--es-bg,#fff);border:2px solid ' + (th.id === currentId ? '#ea580c' : 'var(--es-border,#e2e8f0)') + ';';
+      card.innerHTML = `<span style="display:block;width:100%;aspect-ratio:16/9;border-radius:6px;background:${esc(th.bg)};position:relative;overflow:hidden;">
+          <span style="position:absolute;left:8%;top:16%;font-weight:800;font-size:14px;color:${esc(th.titleColor || '#0f172a')};">Aa</span>
+          <span style="position:absolute;left:8%;bottom:14%;width:42%;height:16%;border-radius:999px;background:${esc(th.accentBg || '#ea580c')};"></span>
+        </span>
+        <span style="font-size:12px;font-weight:700;color:var(--es-text,#0f172a);">${esc(th.name)}</span>`;
+      card.onclick = () => {
+        applyThemeToSlide(th, getActiveSlide());
+        state.deck.themeId = th.id;
+        if (sel) sel.value = th.id;
+        renderEditor();
+        renderThemeSwatches();
+        markDirty();
+        toast('Theme "' + th.name + '" applied to this slide.');
+      };
+      host.appendChild(card);
+    });
+  }
+
+  function setZoom(z) {
+    state.zoom = Math.max(0.25, Math.min(3, Math.round(z * 100) / 100));
+    const canvas = document.getElementById('ppCanvas');
+    if (canvas) {
+      if (state.zoom === 1) {
+        canvas.style.width = '';
+        canvas.style.maxWidth = '';
+        canvas.style.flexShrink = '';
+      } else {
+        canvas.style.width = (state.zoom * 100) + '%';
+        canvas.style.maxWidth = 'none';
+        canvas.style.flexShrink = '0';
+      }
+    }
+    const lbl = document.getElementById('ppZoomLbl');
+    if (lbl) lbl.textContent = Math.round(state.zoom * 100) + '%';
   }
 
   function getActiveSlide() {
@@ -182,7 +301,7 @@
       await global.PptStorage.saveMeta('lastActiveDeckId', saved.id);
       setSaveStatus('Saved locally', false);
       renderRecentDecks();
-      if (!silent) toast('Presentation saved in browser IndexedDB.');
+      if (!silent) toast('Presentation saved on this device.');
     } catch (e) {
       setSaveStatus('Save error', true);
       if (!silent) toast('Save error: ' + e.message, 'error');
@@ -269,7 +388,7 @@
       renderEditor();
       markDirty();
       closeModal();
-      toast(toAll ? `Applied background to all ${targets.length} slides.` : 'Updated slide background.');
+      toast(toAll ? `Applied background to all ${slideCountLabel(targets.length)}.` : 'Updated slide background.');
     };
 
     document.querySelectorAll('[data-pbgidx]').forEach((b) => {
@@ -305,25 +424,81 @@
   function renderFilmstrip() {
     const wrap = document.getElementById('ppFilmstrip');
     if (!wrap) return;
-    wrap.innerHTML = state.deck.slides.map((s, idx) => {
-      const firstText = (s.elements || []).find((e) => (e.type === 'text' || e.type === 'shape') && e.text && e.text.trim());
-      const titleText = firstText ? firstText.text.trim().split('\n')[0] : 'Slide ' + (idx + 1);
-      const previewColor = firstText ? (firstText.color || '#0f172a') : '#0f172a';
-      const thumbBg = s.bgImage ? `${s.bg || '#ffffff'} url("${s.bgImage}") center/cover no-repeat` : (s.bg || '#ffffff');
-      return `<div class="pp-thumb-card ${idx === state.activeSlideIdx ? 'active' : ''}" data-sidx="${idx}">
-        <div class="pp-thumb-num"><span>#${idx + 1}</span><span>${(s.elements || []).length} items</span></div>
-        <div class="pp-thumb-preview" style="background:${esc(thumbBg)}; color:${esc(previewColor)};">
-          <div class="pp-thumb-preview-title">${esc(titleText)}</div>
-        </div>
-      </div>`;
-    }).join('');
+    wrap.innerHTML = '';
+    state.deck.slides.forEach((s, idx) => {
+      const card = document.createElement('div');
+      const isActive = idx === state.activeSlideIdx;
+      card.className = 'pp-thumb-card' + (isActive ? ' active' : '');
+      card.dataset.sidx = String(idx);
+      card.title = 'Slide ' + (idx + 1);
+      if (isActive) card.style.outline = '2px solid #ea580c';
+      card.style.outlineOffset = '2px';
+      card.style.cursor = 'pointer';
 
-    wrap.querySelectorAll('.pp-thumb-card').forEach((card) => {
+      const preview = document.createElement('div');
+      preview.className = 'pp-thumb-preview pp-thumb-mini';
+      preview.style.cssText = 'position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;container-type:inline-size;';
+      applySlideBgStyles(preview, s);
+
+      (s.elements || []).forEach((el) => {
+        const node = document.createElement('div');
+        node.style.cssText = 'position:absolute;overflow:hidden;box-sizing:border-box;pointer-events:none;'
+          + 'left:' + (Number(el.x) || 0) + '%;top:' + (Number(el.y) || 0) + '%;'
+          + 'width:' + (Number(el.w) || 10) + '%;height:' + (Number(el.h) || 10) + '%;';
+        if (el.rotate) node.style.transform = 'rotate(' + Number(el.rotate) + 'deg)';
+        if (el.type === 'image' && el.src) {
+          node.style.background = 'url("' + el.src + '") center/cover no-repeat';
+        } else if (el.type === 'chart') {
+          node.style.background = '#ffffff';
+          node.style.border = '1px solid #cbd5e1';
+          node.style.borderRadius = '3px';
+          node.textContent = el.title || 'Chart';
+          node.style.fontSize = '2.2cqw';
+          node.style.color = '#0f2b46';
+          node.style.fontWeight = '700';
+          node.style.textAlign = 'center';
+        } else if (el.type === 'table') {
+          node.style.background = '#ffffff';
+          node.style.border = '1px solid #cbd5e1';
+          node.style.fontSize = '2cqw';
+          node.style.color = '#334155';
+          node.textContent = (el.rows || []).map((r) => (r || []).join('  ')).join('\n');
+          node.style.whiteSpace = 'pre-line';
+        } else {
+          if (el.bgImage) node.style.background = 'url("' + el.bgImage + '") center/cover no-repeat';
+          else if (el.bg && el.bg !== 'transparent') node.style.background = el.bg;
+          if (el.shape === 'ellipse') node.style.borderRadius = '50%';
+          else if (el.shape === 'pill') node.style.borderRadius = '999px';
+          else if (el.type === 'shape') node.style.borderRadius = '4px';
+          if (el.radius !== undefined) node.style.borderRadius = el.radius;
+          node.style.color = el.color || '#0f172a';
+          node.style.fontWeight = el.bold ? '700' : '400';
+          node.style.fontStyle = el.italic ? 'italic' : 'normal';
+          node.style.textAlign = el.align || (el.type === 'shape' ? 'center' : 'left');
+          node.style.fontSize = 'calc(' + (Number(el.fontSize) || 16) + ' * 0.104cqw)';
+          node.style.lineHeight = '1.2';
+          node.style.whiteSpace = 'pre-line';
+          node.style.display = 'flex';
+          node.style.flexDirection = 'column';
+          node.style.justifyContent = el.valign === 'bottom' ? 'flex-end' : (el.valign === 'top' ? 'flex-start' : 'center');
+          node.textContent = el.text || '';
+        }
+        preview.appendChild(node);
+      });
+
+      const badge = document.createElement('span');
+      badge.className = 'pp-thumb-badge';
+      badge.textContent = String(idx + 1);
+      badge.style.cssText = 'position:absolute;top:4px;left:4px;z-index:2;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:rgba(15,23,42,0.78);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;pointer-events:none;';
+      preview.appendChild(badge);
+
+      card.appendChild(preview);
       card.onclick = () => {
-        state.activeSlideIdx = Number(card.dataset.sidx) || 0;
+        state.activeSlideIdx = idx;
         state.selectedElId = null;
         renderEditor();
       };
+      wrap.appendChild(card);
     });
   }
 
@@ -788,23 +963,37 @@
 
   function openMobileBoxTextEditor(el) {
     if (!el || (el.type !== 'text' && el.type !== 'shape')) return;
-    showModal('Edit Slide Box Text', `<div style="display:grid;gap:10px;">
+    const swatchColors = ['#0f172a', '#ffffff', '#ea580c', '#1d4ed8', '#059669', '#dc2626', '#7c3aed', '#475569'];
+    showModal('Edit Text', `<div style="display:grid;gap:10px;">
       <textarea id="ppMobBoxTxt" class="es-input" rows="5" style="font-size:16px;line-height:1.45;padding:10px;" placeholder="Type text for this slide box...">${esc(el.text || '')}</textarea>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
         <button type="button" class="es-btn es-btn-sm ${el.bold ? 'es-btn-ppt' : ''}" id="ppMobB"><strong>B</strong></button>
         <button type="button" class="es-btn es-btn-sm ${el.italic ? 'es-btn-ppt' : ''}" id="ppMobI"><em>I</em></button>
-        <button type="button" class="es-btn es-btn-sm" id="ppMobBullets">• Bullets</button>
+        <button type="button" class="es-btn es-btn-sm" id="ppMobBullets">\u2022 Bullets</button>
         <button type="button" class="es-btn es-btn-sm" id="ppMobSizeDown">A-</button>
         <button type="button" class="es-btn es-btn-sm" id="ppMobSizeUp">A+</button>
         <span id="ppMobSizeLbl" style="font-size:12px;font-weight:700;color:var(--es-muted);">${Number(el.fontSize || 16)}pt</span>
       </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:12px;font-weight:700;">Text color</span>
+        ${swatchColors.map((c) => `<button type="button" data-ppmobcolor="${c}" title="${c}" aria-label="Text color ${c}" style="width:26px;height:26px;border-radius:50%;background:${c};border:2px solid ${String(el.color || '').toLowerCase() === c ? '#ea580c' : '#cbd5e1'};cursor:pointer;padding:0;"></button>`).join('')}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:12px;font-weight:700;">Align</span>
+        <button type="button" class="es-btn es-btn-sm ${(el.align || 'left') === 'left' ? 'es-btn-ppt' : ''}" data-ppmobalign="left">Left</button>
+        <button type="button" class="es-btn es-btn-sm ${el.align === 'center' ? 'es-btn-ppt' : ''}" data-ppmobalign="center">Center</button>
+        <button type="button" class="es-btn es-btn-sm ${el.align === 'right' ? 'es-btn-ppt' : ''}" data-ppmobalign="right">Right</button>
+      </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button type="button" class="es-btn" onclick="document.getElementById('ppModalClose').click()">Cancel</button>
+        <button type="button" class="es-btn" id="ppMobCancelTxt">Cancel</button>
         <button type="button" class="es-btn es-btn-ppt" id="ppMobSaveTxt">Apply Text</button>
       </div>
     </div>`);
+    const modalClose = document.getElementById('ppModalClose');
+    if (modalClose) modalClose.style.display = 'none';
     const ta = document.getElementById('ppMobBoxTxt');
     setTimeout(() => ta && ta.focus(), 40);
+    document.getElementById('ppMobCancelTxt').onclick = closeModal;
     document.getElementById('ppMobB').onclick = (ev) => { el.bold = !el.bold; ev.currentTarget.classList.toggle('es-btn-ppt', !!el.bold); };
     document.getElementById('ppMobI').onclick = (ev) => { el.italic = !el.italic; ev.currentTarget.classList.toggle('es-btn-ppt', !!el.italic); };
     document.getElementById('ppMobSizeDown').onclick = () => {
@@ -817,13 +1006,30 @@
     };
     document.getElementById('ppMobBullets').onclick = () => {
       const lines = ta.value.split('\n');
-      const allBul = lines.every((l) => !l.trim() || l.trim().startsWith('•'));
+      const allBul = lines.every((l) => !l.trim() || l.trim().startsWith('\u2022'));
       ta.value = lines.map((l) => {
         const t = l.trim();
         if (!t) return l;
-        return allBul ? t.replace(/^•\s*/, '') : (t.startsWith('•') ? t : '• ' + t);
+        return allBul ? t.replace(/^\u2022\s*/, '') : (t.startsWith('\u2022') ? t : '\u2022 ' + t);
       }).join('\n');
     };
+    document.querySelectorAll('[data-ppmobcolor]').forEach((b) => {
+      b.onclick = () => {
+        el.color = b.dataset.ppmobcolor;
+        delete el.richHtml;
+        document.querySelectorAll('[data-ppmobcolor]').forEach((x) => { x.style.borderColor = x === b ? '#ea580c' : '#cbd5e1'; });
+        renderSlideCanvas();
+        markDirty();
+      };
+    });
+    document.querySelectorAll('[data-ppmobalign]').forEach((b) => {
+      b.onclick = () => {
+        el.align = b.dataset.ppmobalign;
+        document.querySelectorAll('[data-ppmobalign]').forEach((x) => x.classList.toggle('es-btn-ppt', x === b));
+        renderSlideCanvas();
+        markDirty();
+      };
+    });
     document.getElementById('ppMobSaveTxt').onclick = () => {
       el.text = ta.value;
       delete el.richHtml;
@@ -936,14 +1142,17 @@
     list.forEach((tpl) => {
       const card = document.createElement('div');
       card.className = 'es-card';
-      card.appendChild(renderSlidePreviewNode(tpl.slides[0], tpl.slides.length, () => window.ppApp.openTemplate(tpl.id)));
+      card.appendChild(renderSlidePreviewNode(tpl.slides[0], tpl.slides.length, () => openTemplatePreview(tpl)));
       const meta = document.createElement('div');
       meta.innerHTML = `<div class="es-card-top" style="margin-top:6px;">
-        <div><div class="es-card-title">${esc(tpl.name)}</div><span class="es-pill es-pill-amber">${esc(tpl.category)} · ${tpl.slides.length} slides</span></div>
+        <div><div class="es-card-title pp-tpl-title-clamp" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(tpl.name)}</div><span class="es-pill es-pill-amber">${esc(tpl.category)} \u00b7 ${slideCountLabel(tpl.slides.length)}</span></div>
       </div>
-      <div class="es-card-actions" style="margin-top:8px;">
-        <button type="button" class="es-btn es-btn-sm es-btn-ppt" onclick="window.ppApp.openTemplate('${esc(tpl.id)}')">Use Template</button>
+      <div class="es-card-actions" style="margin-top:8px;display:grid;gap:6px;">
+        <button type="button" class="es-btn es-btn-sm es-btn-ppt" data-pphome-open style="width:100%;">Open &amp; Edit</button>
+        <button type="button" class="es-btn es-btn-sm" data-pphome-download style="width:100%;">Download</button>
       </div>`;
+      meta.querySelector('[data-pphome-open]').onclick = () => global.ppApp.openTemplate(tpl.id);
+      meta.querySelector('[data-pphome-download]').onclick = () => downloadTemplate(tpl);
       card.appendChild(meta);
       wrap.appendChild(card);
     });
@@ -962,34 +1171,67 @@
       }
       wrap.innerHTML = '';
       list.forEach((d) => {
-        const dt = new Date(d.updatedAt).toLocaleString();
+        const dt = d.updatedAt ? new Date(d.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
         const isCurrent = d.id === state.deck.id;
-        const card = document.createElement('div');
-        card.className = 'es-card';
-        const firstSlide = (d.slides && d.slides[0]) || { bg: '#ffffff', elements: [] };
-        card.appendChild(renderSlidePreviewNode(firstSlide, (d.slides || []).length, () => window.ppApp.loadDeck(d.id)));
-        const meta = document.createElement('div');
-        meta.innerHTML = `<div class="es-card-top">
-            <div>
-              <div class="es-card-title">${esc(d.name)} ${isCurrent ? '<span class="es-pill es-pill-green">Active</span>' : ''}</div>
-              <div class="es-card-meta">${(d.slides || []).length} slides • Updated ${esc(dt)}</div>
-            </div>
+        const row = document.createElement('div');
+        row.className = 'es-card pp-deck-row';
+        row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;';
+        row.innerHTML = `
+          <div aria-hidden="true" style="flex:0 0 auto;width:36px;height:36px;border-radius:8px;background:#ea580c;color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;">P</div>
+          <div style="flex:1;min-width:0;">
+            <div class="es-card-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(d.name)} ${isCurrent ? '<span class="es-pill es-pill-green">Active</span>' : ''}</div>
+            <div class="es-card-meta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${dt ? 'Updated ' + esc(dt) + ' \u00b7 ' : ''}On this device \u00b7 ${slideCountLabel((d.slides || []).length)}</div>
           </div>
-          <div class="es-card-actions" style="margin-top:8px;">
-            <button type="button" class="es-btn es-btn-sm es-btn-ppt" onclick="window.ppApp.loadDeck('${esc(d.id)}')">Open</button>
-            <button type="button" class="es-btn es-btn-sm" onclick="window.ppApp.renameDeck('${esc(d.id)}')">Rename</button>
-            <button type="button" class="es-btn es-btn-sm" onclick="window.ppApp.duplicateDeck('${esc(d.id)}')">Duplicate</button>
-            <button type="button" class="es-btn es-btn-sm es-btn-danger" onclick="window.ppApp.deleteDeck('${esc(d.id)}')">Delete</button>
+          <button type="button" class="es-btn es-btn-sm es-btn-ppt" data-ppdeck-open style="flex:0 0 auto;border-radius:999px;">Open</button>
+          <button type="button" class="es-btn es-btn-sm" data-ppdeck-download title="Download" aria-label="Download ${esc(d.name)}" style="flex:0 0 auto;">\u2913</button>
+          <button type="button" class="es-btn es-btn-sm es-btn-danger" data-ppdeck-delete title="Delete" aria-label="Delete ${esc(d.name)}" style="flex:0 0 auto;">\u2715</button>
+          <div style="position:relative;flex:0 0 auto;">
+            <button type="button" class="es-btn es-btn-sm" data-ppdeck-menu title="More actions" aria-label="More actions for ${esc(d.name)}" aria-haspopup="menu">\u22ee</button>
+            <div data-ppdeck-menuitems role="menu" style="display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:30;min-width:150px;background:var(--es-bg,#fff);border:1px solid var(--es-border,#e2e8f0);border-radius:10px;box-shadow:0 10px 28px rgba(15,23,42,0.18);padding:6px;">
+              <button type="button" class="es-btn es-btn-sm" data-ppdeck-rename style="display:block;width:100%;text-align:left;">Rename</button>
+              <button type="button" class="es-btn es-btn-sm" data-ppdeck-duplicate style="display:block;width:100%;text-align:left;">Duplicate</button>
+              <button type="button" class="es-btn es-btn-sm" data-ppdeck-present style="display:block;width:100%;text-align:left;">Present</button>
+            </div>
           </div>`;
-        card.appendChild(meta);
-        wrap.appendChild(card);
+        const menuItems = row.querySelector('[data-ppdeck-menuitems]');
+        row.querySelector('[data-ppdeck-open]').onclick = () => global.ppApp.loadDeck(d.id);
+        row.querySelector('[data-ppdeck-download]').onclick = async () => {
+          try {
+            const full = (await global.PptStorage.getDeck(d.id)) || d;
+            await downloadDeckObject(clone(full));
+          } catch (err) {
+            toast('Download failed: ' + err.message, 'error');
+          }
+        };
+        row.querySelector('[data-ppdeck-delete]').onclick = () => global.ppApp.deleteDeck(d.id);
+        row.querySelector('[data-ppdeck-menu]').onclick = (ev) => {
+          ev.stopPropagation();
+          const willOpen = menuItems.style.display === 'none';
+          wrap.querySelectorAll('[data-ppdeck-menuitems]').forEach((m) => { m.style.display = 'none'; });
+          menuItems.style.display = willOpen ? 'block' : 'none';
+        };
+        row.querySelector('[data-ppdeck-rename]').onclick = () => { menuItems.style.display = 'none'; global.ppApp.renameDeck(d.id); };
+        row.querySelector('[data-ppdeck-duplicate]').onclick = () => { menuItems.style.display = 'none'; global.ppApp.duplicateDeck(d.id); };
+        row.querySelector('[data-ppdeck-present]').onclick = async () => {
+          menuItems.style.display = 'none';
+          await global.ppApp.loadDeck(d.id);
+          openPresenter(0);
+        };
+        wrap.appendChild(row);
       });
+      if (!wrap.dataset.menuBound) {
+        wrap.dataset.menuBound = '1';
+        document.addEventListener('click', () => {
+          wrap.querySelectorAll('[data-ppdeck-menuitems]').forEach((m) => { m.style.display = 'none'; });
+        });
+      }
     } catch (e) {
-      wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">IndexedDB unavailable.</p></div>';
+      wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">Saved presentations could not be loaded on this device.</p></div>';
     }
   }
 
   function switchView(viewName, ribTab) {
+    const prevView = state.activeView;
     state.activeView = viewName;
     if (viewName === 'editor' && ribTab) state.activeRibTab = ribTab;
     document.querySelectorAll('.es-view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + viewName));
@@ -1001,9 +1243,38 @@
     if (viewName === 'editor') {
       document.querySelectorAll('.ms-rib-panel').forEach((p) => p.classList.toggle('active', p.id === 'ppRib-' + state.activeRibTab));
       renderEditor();
+      renderThemeSwatches();
     }
     if (viewName === 'dashboard') renderRecentDecks();
+    if (viewName === 'templates' || viewName === 'dashboard') {
+      try { global.scrollTo(0, 0); } catch (e) {}
+      if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+    }
+    try {
+      const hash = '#' + viewName;
+      if (!state._histInit) {
+        state._histInit = true;
+        global.history.replaceState({ view: viewName, ribTab: state.activeRibTab }, '', hash);
+      } else if (state._fromPopstate) {
+        // URL already reflects the popped entry; do not push again.
+      } else if (prevView !== viewName) {
+        global.history.pushState({ view: viewName, ribTab: state.activeRibTab }, '', hash);
+      } else {
+        global.history.replaceState({ view: viewName, ribTab: state.activeRibTab }, '', hash);
+      }
+    } catch (e) {}
   }
+
+  global.addEventListener('popstate', (e) => {
+    const view = (e.state && e.state.view) || String(global.location.hash || '').replace(/^#/, '');
+    if (!view || !document.getElementById('view-' + view)) return;
+    state._fromPopstate = true;
+    try {
+      switchView(view, e.state && e.state.ribTab);
+    } finally {
+      state._fromPopstate = false;
+    }
+  });
 
   function renderSidePane() {
     const body = document.getElementById('ppSidePaneBody');
@@ -1026,10 +1297,10 @@
     box.className = 'pp-tpl-preview-box';
     applySlideBgStyles(box, slide);
     (slide.elements || []).forEach((el) => box.appendChild(buildElementNode(el, false)));
-    if (totalSlides > 1) {
+    if (totalSlides >= 1) {
       const badge = document.createElement('span');
       badge.className = 'pp-tpl-slide-badge';
-      badge.textContent = totalSlides + ' Slides';
+      badge.textContent = slideCountLabel(totalSlides);
       box.appendChild(badge);
     }
     if (onClickFn) box.onclick = onClickFn;
@@ -1113,10 +1384,10 @@
     if (tabBtn) tabBtn.textContent = `Templates (${all.length})`;
 
     if (catsHost) {
-      const multiCount = all.filter((t) => t.isMultiPagePack || (t.slides && t.slides.length >= 7)).length;
-      const cats = ['ALL', 'SUITES', ...Array.from(new Set(all.map((t) => t.category)))];
+      const cats = ['ALL', ...Array.from(new Set(all.map((t) => t.category)))];
       catsHost.innerHTML = cats.map((c) => {
-        const label = c === 'ALL' ? `All (${all.length})` : (c === 'SUITES' ? `Complete 7–8 Slide Packs (${multiCount})` : c);
+        const n = c === 'ALL' ? all.length : all.filter((t) => t.category === c).length;
+        const label = (c === 'ALL' ? 'All' : c) + ' (' + n + ')';
         return `<button type="button" class="es-pill-tab ${activeTplCat === c ? 'active' : ''}" data-ptcat="${esc(c)}">${esc(label)}</button>`;
       }).join('');
       catsHost.querySelectorAll('[data-ptcat]').forEach((btn) => {
@@ -1130,16 +1401,36 @@
 
     const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
     const list = all.filter((tpl) => {
-      if (activeTplCat === 'SUITES') {
-        if (!tpl.isMultiPagePack && (!tpl.slides || tpl.slides.length < 7)) return false;
-      } else if (activeTplCat !== 'ALL' && tpl.category !== activeTplCat) return false;
+      if (activeTplCat !== 'ALL' && tpl.category !== activeTplCat) return false;
       if (!q) return true;
       return (tpl.name + ' ' + tpl.category + ' ' + tpl.desc).toLowerCase().includes(q);
     });
 
+    let resultEl = document.getElementById('ppTplResultCount');
+    if (!resultEl && wrap.parentElement) {
+      resultEl = document.createElement('div');
+      resultEl.id = 'ppTplResultCount';
+      resultEl.className = 'pp-tpl-result-count';
+      resultEl.style.cssText = 'font-size:12.5px;color:var(--es-muted,#64748b);margin:6px 0;';
+      wrap.parentElement.insertBefore(resultEl, wrap);
+    }
+    if (resultEl) {
+      resultEl.textContent = 'Showing ' + list.length + ' of ' + all.length + (all.length === 1 ? ' template' : ' templates');
+    }
+
     wrap.innerHTML = '';
     if (!list.length) {
-      wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">No matching PowerPoint templates found.</p></div>';
+      const empty = document.createElement('div');
+      empty.className = 'es-card';
+      empty.innerHTML = '<p class="es-card-desc">No templates match your search.</p>'
+        + '<div class="es-card-actions" style="margin-top:8px;"><button type="button" class="es-btn es-btn-sm es-btn-ppt" id="ppTplClearSearch">Clear search</button></div>';
+      wrap.appendChild(empty);
+      const clearBtn = empty.querySelector('#ppTplClearSearch');
+      if (clearBtn) clearBtn.onclick = () => {
+        if (searchEl) searchEl.value = '';
+        activeTplCat = 'ALL';
+        renderTemplates();
+      };
       return;
     }
 
@@ -1152,12 +1443,11 @@
       const previewSlot = document.createElement('div');
       const updatePreview = () => {
         previewSlot.innerHTML = '';
-        previewSlot.appendChild(renderSlidePreviewNode(tpl.slides[activePreviewIdx], tpl.slides.length, () => window.ppApp.openTemplate(tpl.id)));
+        previewSlot.appendChild(renderSlidePreviewNode(tpl.slides[activePreviewIdx], tpl.slides.length, () => openTemplatePreview(tpl)));
       };
       updatePreview();
       card.appendChild(previewSlot);
 
-      // Interactive mini slide selector pills right outside on each template card
       const dots = document.createElement('div');
       dots.className = 'pp-tpl-dots';
       const useCompactNums = tpl.slides.length > 4;
@@ -1178,9 +1468,14 @@
       card.appendChild(dots);
 
       const details = document.createElement('div');
-      details.innerHTML = `<div class="es-card-top"><div><div class="es-card-title">${esc(tpl.name)}</div><span class="es-pill es-pill-amber">${esc(tpl.category)}</span></div></div>
+      details.innerHTML = `<div class="es-card-top"><div><div class="es-card-title pp-tpl-title-clamp" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(tpl.name)}</div><span class="es-pill es-pill-amber">${esc(tpl.category)}</span></div></div>
         <p class="es-card-desc">${esc(tpl.desc)}</p>
-        <div class="es-card-actions"><button type="button" class="es-btn es-btn-sm es-btn-ppt" onclick="window.ppApp.openTemplate('${esc(tpl.id)}')">Use This Template</button></div>`;
+        <div class="es-card-actions" style="display:grid;gap:6px;">
+          <button type="button" class="es-btn es-btn-sm es-btn-ppt" data-pptpl-open style="width:100%;">Open &amp; Edit</button>
+          <button type="button" class="es-btn es-btn-sm" data-pptpl-download style="width:100%;">Download</button>
+        </div>`;
+      details.querySelector('[data-pptpl-open]').onclick = () => global.ppApp.openTemplate(tpl.id);
+      details.querySelector('[data-pptpl-download]').onclick = () => downloadTemplate(tpl);
       card.appendChild(details);
       wrap.appendChild(card);
     });
@@ -1285,7 +1580,22 @@
 
   function openPresenter(idx) {
     state.presenterIdx = typeof idx === 'number' ? idx : state.activeSlideIdx;
-    document.getElementById('ppPresenterOverlay').classList.add('open');
+    const overlay = document.getElementById('ppPresenterOverlay');
+    overlay.classList.add('open');
+    const exitBtn = document.getElementById('btnPresExit');
+    if (exitBtn) {
+      exitBtn.style.display = '';
+      exitBtn.style.visibility = 'visible';
+      exitBtn.style.opacity = '1';
+      exitBtn.style.position = 'relative';
+      exitBtn.style.zIndex = '5';
+    }
+    try {
+      if (overlay.requestFullscreen && !document.fullscreenElement) {
+        const fp = overlay.requestFullscreen();
+        if (fp && fp.catch) fp.catch(() => {});
+      }
+    } catch (e) {}
     state.presStartTs = Date.now();
     clearInterval(state.presTimerId);
     const tEl = document.getElementById('ppPresTimer');
@@ -1319,6 +1629,18 @@
     });
     document.getElementById('ppPresCounter').textContent = `Slide ${state.presenterIdx + 1} / ${total}`;
     document.getElementById('ppPresNotes').textContent = s.notes ? ('Notes: ' + s.notes) : '';
+    const overlay = document.getElementById('ppPresenterOverlay');
+    if (overlay) {
+      let hint = document.getElementById('ppPresLandscapeHint');
+      if (!hint) {
+        hint = document.createElement('div');
+        hint.id = 'ppPresLandscapeHint';
+        hint.textContent = 'Rotate your device for a larger view.';
+        hint.style.cssText = 'position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(15,23,42,0.82);color:#fff;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;pointer-events:none;';
+        overlay.appendChild(hint);
+      }
+      hint.style.display = global.innerHeight > global.innerWidth ? 'block' : 'none';
+    }
   }
 
   function closePresenter() {
@@ -1326,6 +1648,12 @@
     const dot = document.getElementById('ppLaserDot');
     if (dot) dot.style.display = 'none';
     document.getElementById('ppPresenterOverlay').classList.remove('open');
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        const ep = document.exitFullscreen();
+        if (ep && ep.catch) ep.catch(() => {});
+      }
+    } catch (e) {}
   }
 
   function populatePrintAllSlides() {
@@ -1406,7 +1734,7 @@
         const res = await global.PptBridge.importPptx(f);
         createNewDeck(res.name, res.slides, { slideSize: res.slideSize });
         switchView('editor');
-        toast('Imported "' + f.name + '" (' + res.slides.length + ' slides).');
+        toast('Imported "' + f.name + '" (' + slideCountLabel(res.slides.length) + ').');
         if (res.warnings && res.warnings.length) {
           showModal('PPTX Import Compatibility Notes', '<ul style="padding-left:18px;font-size:13px;">' + res.warnings.map((w) => '<li>' + esc(w) + '</li>').join('') + '</ul>');
         }
@@ -1421,8 +1749,7 @@
     document.getElementById('btnPpPresentCur').onclick = () => openPresenter(state.activeSlideIdx);
     document.getElementById('btnPpExportPptx').onclick = async () => {
       try {
-        const res = await global.PptBridge.exportPptx(state.deck);
-        toast('Downloaded ' + res.fileName);
+        await downloadDeckObject(state.deck);
       } catch (err) {
         toast('PPTX export error: ' + err.message, 'error');
       }
@@ -1458,12 +1785,23 @@
       markDirty();
     };
     document.getElementById('btnDelSlide').onclick = () => {
-      if (state.deck.slides.length <= 1) { toast('A presentation needs at least 1 slide.'); return; }
-      state.deck.slides.splice(state.activeSlideIdx, 1);
-      if (state.activeSlideIdx >= state.deck.slides.length) state.activeSlideIdx--;
-      state.selectedElId = null;
-      renderEditor();
-      markDirty();
+      if (state.deck.slides.length <= 1) { toast('You cannot delete the last slide.'); return; }
+      const delIdx = state.activeSlideIdx;
+      showModal('Delete Slide?', `<p style="font-size:13px;margin:0 0 12px;">Delete slide ${delIdx + 1} of ${state.deck.slides.length}? This can be undone with Undo.</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="es-btn es-btn-sm" id="ppCancelDelSlide">Cancel</button>
+          <button type="button" class="es-btn es-btn-sm es-btn-danger" id="ppConfirmDelSlide">Delete</button>
+        </div>`);
+      document.getElementById('ppCancelDelSlide').onclick = closeModal;
+      document.getElementById('ppConfirmDelSlide').onclick = () => {
+        closeModal();
+        state.deck.slides.splice(delIdx, 1);
+        if (state.activeSlideIdx >= state.deck.slides.length) state.activeSlideIdx = state.deck.slides.length - 1;
+        state.selectedElId = null;
+        renderEditor();
+        markDirty();
+        toast('Slide deleted.');
+      };
     };
     document.getElementById('btnMoveUp').onclick = () => {
       if (state.activeSlideIdx <= 0) return;
@@ -1526,22 +1864,19 @@
       const id = 'el_' + Date.now();
       getActiveSlide().elements.push({ id, type: 'text', x: 10, y: 68, w: 72, h: 16, text: 'Double click or tap to edit text', fontSize: 18, color: '#0f172a', bg: 'transparent', align: 'left' });
       state.selectedElId = id;
-      renderEditor();
-      markDirty();
+      afterInsert('Text box added');
     };
     document.getElementById('btnAddShape').onclick = () => {
       const id = 'sh_' + Date.now();
       getActiveSlide().elements.push({ id, type: 'shape', shape: 'roundRect', x: 18, y: 34, w: 32, h: 24, text: 'Highlight Card', fontSize: 16, bold: true, color: '#ffffff', bg: '#ea580c', align: 'center' });
       state.selectedElId = id;
-      renderEditor();
-      markDirty();
+      afterInsert('Shape added');
     };
     document.getElementById('btnAddCircle').onclick = () => {
       const id = 'ci_' + Date.now();
       getActiveSlide().elements.push({ id, type: 'shape', shape: 'ellipse', x: 38, y: 30, w: 22, h: 36, text: 'Focus', fontSize: 16, bold: true, color: '#ffffff', bg: '#2563eb', align: 'center' });
       state.selectedElId = id;
-      renderEditor();
-      markDirty();
+      afterInsert('Shape added');
     };
     document.getElementById('btnDupEl').onclick = () => {
       const el = getSelectedEl();
@@ -1600,8 +1935,7 @@
         color: (shDef && shDef.color) || '#ffffff', bg: (shDef && shDef.bg) || '#0f2b46', align: 'center'
       });
       state.selectedElId = id;
-      renderEditor();
-      markDirty();
+      afterInsert('Shape added');
     };
     document.getElementById('btnPpShapes').onclick = () => {
       global.SolShapesGallery.open((shDef, customLabel) => {
@@ -1613,9 +1947,7 @@
           color: shDef.color, bg: shDef.bg, align: 'center'
         });
         state.selectedElId = id;
-        renderEditor();
-        markDirty();
-        toast('Inserted "' + shDef.name + '" shape.');
+        afterInsert('Shape added');
       }, 'SOLMATES Slides — 18 Shapes Gallery');
     };
     document.getElementById('ppElRotate').onchange = (e) => {
@@ -1692,8 +2024,7 @@
         const id = 'im_' + Date.now();
         getActiveSlide().elements.push({ id, type: 'image', x: 20, y: 22, w: 45, h: 48, src: r.result });
         state.selectedElId = id;
-        renderEditor();
-        markDirty();
+        afterInsert('Picture added');
       };
       r.readAsDataURL(f);
     };
@@ -1720,14 +2051,12 @@
     document.getElementById('ppThemeSelect').onchange = (e) => {
       const th = global.PptData.THEMES.find((t) => t.id === e.target.value);
       if (!th) return;
-      const s = getActiveSlide();
-      s.bg = th.bg;
-      s.elements.forEach((el, idx) => {
-        if (el.type === 'text') el.color = idx === 0 ? th.titleColor : th.textColor;
-        if (el.type === 'shape') { el.bg = th.accentBg; el.color = th.accentText; }
-      });
+      applyThemeToSlide(th, getActiveSlide());
+      state.deck.themeId = th.id;
       renderEditor();
+      renderThemeSwatches();
       markDirty();
+      toast('Theme "' + th.name + '" applied to this slide.');
     };
     const ppFf = document.getElementById('ppFontFamily');
     if (global.SolFontGallery && ppFf) global.SolFontGallery.populateSelect(ppFf);
@@ -1796,19 +2125,17 @@
     document.getElementById('ppElBgColor').oninput = (e) => { const el = getSelectedEl(); if (el) { el.bg = e.target.value; renderSlideCanvas(); markDirty(); } };
     document.getElementById('btnElClearBg').onclick = () => { const el = getSelectedEl(); if (el) { el.bg = 'transparent'; renderSlideCanvas(); markDirty(); } };
 
+    const applyThemeAllBtn = document.getElementById('btnApplyThemeAll');
+    if (applyThemeAllBtn) applyThemeAllBtn.textContent = 'Apply theme to all slides';
     document.getElementById('btnApplyThemeAll').onclick = () => {
       const th = global.PptData.THEMES.find((t) => t.id === document.getElementById('ppThemeSelect').value);
       if (!th) return;
-      state.deck.slides.forEach((s) => {
-        s.bg = th.bg;
-        (s.elements || []).forEach((el, idx) => {
-          if (el.type === 'text') el.color = idx === 0 ? th.titleColor : th.textColor;
-          if (el.type === 'shape') { el.bg = th.accentBg; el.color = th.accentText; }
-        });
-      });
+      state.deck.slides.forEach((s) => applyThemeToSlide(th, s));
+      state.deck.themeId = th.id;
       renderEditor();
+      renderThemeSwatches();
       markDirty();
-      toast('Applied theme "' + th.name + '" to all slides.');
+      toast('Applied theme "' + th.name + '" to all ' + slideCountLabel(state.deck.slides.length) + '.');
     };
     document.getElementById('ppSlideGradSelect').onchange = (e) => {
       if (!e.target.value) return;
@@ -1840,7 +2167,7 @@
       state.deck.transDuration = dur;
       state.deck.slides.forEach((s) => { s.transition = tr; s.transDuration = dur; });
       markDirty();
-      toast(`Applied "${tr}" transition (${dur}s) to all ${state.deck.slides.length} slides.`);
+      toast(`Applied "${tr}" transition (${dur}s) to all ${slideCountLabel(state.deck.slides.length)}.`);
     };
     document.getElementById('btnPreviewTransition').onclick = () => {
       const canvas = document.getElementById('ppCanvas');
@@ -1940,8 +2267,7 @@
       toast(on ? 'Slide alignment gridlines ON' : 'Slide alignment gridlines OFF');
     };
     document.getElementById('ppCanvasZoom').onchange = (e) => {
-      const canvas = document.getElementById('ppCanvas');
-      if (canvas) canvas.style.zoom = e.target.value;
+      setZoom(parseFloat(e.target.value) || 1);
     };
     document.getElementById('btnSmartArt').onclick = () => {
       showModal('Insert SmartArt Graphic', `<div style="display:grid;gap:8px;">
@@ -2050,6 +2376,7 @@
       const dx = e.changedTouches[0].clientX - presTouchX;
       presTouchX = null;
       if (Math.abs(dx) > 48) {
+        state._presSwipeTs = Date.now();
         if (dx < 0) state.presenterIdx++;
         else state.presenterIdx--;
         renderPresenterSlide();
@@ -2121,6 +2448,21 @@
     document.getElementById('btnPresPrev').onclick = () => { state.presenterIdx--; renderPresenterSlide(); };
     document.getElementById('btnPresNext').onclick = () => { state.presenterIdx++; renderPresenterSlide(); };
     document.getElementById('btnPresExit').onclick = closePresenter;
+    const presOverlayEl = document.getElementById('ppPresenterOverlay');
+    if (presOverlayEl && !presOverlayEl.dataset.tapBound) {
+      presOverlayEl.dataset.tapBound = '1';
+      presOverlayEl.addEventListener('click', (e) => {
+        if (!presOverlayEl.classList.contains('open')) return;
+        if (state._presSwipeTs && Date.now() - state._presSwipeTs < 450) return;
+        if (e.target.closest && e.target.closest('button, a, input, select, textarea, #ppPresNotes, #ppPresCounter, #ppPresTimer')) return;
+        if (e.clientX >= global.innerWidth / 2) state.presenterIdx++;
+        else state.presenterIdx--;
+        renderPresenterSlide();
+      });
+      global.addEventListener('resize', () => {
+        if (presOverlayEl.classList.contains('open')) renderPresenterSlide();
+      });
+    }
     global.addEventListener('keydown', (e) => {
       const overlay = document.getElementById('ppPresenterOverlay');
       if (overlay && overlay.classList.contains('open')) {
@@ -2243,17 +2585,102 @@
       };
     }
     if (closePaneBtn && sidePane) closePaneBtn.onclick = () => sidePane.classList.remove('open');
+
+    // Zoom controls (added in slides.html; guarded if absent)
+    const zoomInBtn = document.getElementById('ppZoomIn');
+    const zoomOutBtn = document.getElementById('ppZoomOut');
+    const zoomFitBtn = document.getElementById('ppZoomFit');
+    if (zoomInBtn) zoomInBtn.onclick = () => setZoom(state.zoom + 0.1);
+    if (zoomOutBtn) zoomOutBtn.onclick = () => setZoom(state.zoom - 0.1);
+    if (zoomFitBtn) zoomFitBtn.onclick = () => setZoom(1);
+    setZoom(state.zoom || 1);
+
+    // Pinch-to-zoom on the stage (two fingers only)
+    const stageEl = document.getElementById('ppStage')
+      || document.querySelector('.pp-stage')
+      || (document.getElementById('ppCanvas') && document.getElementById('ppCanvas').parentElement);
+    if (stageEl && !stageEl.dataset.pinchBound) {
+      stageEl.dataset.pinchBound = '1';
+      let pinchDist = null;
+      let pinchZoom = 1;
+      const distOf = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      stageEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          pinchDist = distOf(e.touches);
+          pinchZoom = state.zoom || 1;
+        }
+      }, { passive: true });
+      stageEl.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchDist) {
+          e.preventDefault();
+          setZoom(pinchZoom * (distOf(e.touches) / pinchDist));
+        }
+      }, { passive: false });
+      const endPinch = (e) => { if (!e.touches || e.touches.length < 2) pinchDist = null; };
+      stageEl.addEventListener('touchend', endPinch, { passive: true });
+      stageEl.addEventListener('touchcancel', endPinch, { passive: true });
+    }
+
+    // Search clear buttons (guarded; target via data-target / data-clear-target or sibling input)
+    document.querySelectorAll('[data-pp-clear-search], [data-clear-target], .pp-search-clear, #ppTplSearchClear, #ppHomeSearchClear, #ppAssistantSearchClear').forEach((btn) => {
+      if (btn.dataset.clearBound) return;
+      btn.dataset.clearBound = '1';
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.ppClearSearch || btn.dataset.clearTarget || btn.dataset.target;
+        let input = targetId ? document.getElementById(targetId) : null;
+        if (!input && btn.parentElement) input = btn.parentElement.querySelector('input[type="search"], input[type="text"], input');
+        if (!input) {
+          if (btn.id === 'ppTplSearchClear') input = document.getElementById('ppTplSearch');
+          else if (btn.id === 'ppHomeSearchClear') input = document.getElementById('ppHomeSearch');
+          else if (btn.id === 'ppAssistantSearchClear') input = document.getElementById('ppAssistantSearch');
+        }
+        if (input) {
+          input.value = '';
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.focus();
+        }
+      });
+    });
+
+    // Download buttons in the More menu (guarded)
+    document.querySelectorAll('[data-pp-download], #ppMoreDownload, #btnPpDownloadMore, #btnPpMoreDownload').forEach((btn) => {
+      if (btn.dataset.downloadBound) return;
+      btn.dataset.downloadBound = '1';
+      btn.addEventListener('click', async () => {
+        closeMobileSheet();
+        try {
+          await downloadDeckObject(state.deck);
+        } catch (err) {
+          toast('Download failed: ' + err.message, 'error');
+        }
+      });
+    });
+
+    // Navbar back button (guarded)
+    document.querySelectorAll('[data-pp-back], #ppNavBack, #ppBackBtn, #btnPpBack').forEach((btn) => {
+      if (btn.dataset.backBound) return;
+      btn.dataset.backBound = '1';
+      btn.addEventListener('click', () => {
+        if (state.activeView !== 'dashboard') switchView('dashboard');
+      });
+    });
+
+    renderThemeSwatches();
   }
 
   async function init() {
     if (global.lucide && global.lucide.createIcons) global.lucide.createIcons();
     const noticeEl = document.getElementById('ppStorageNotice');
-    if (noticeEl && global.PptStorage) noticeEl.textContent = global.PptStorage.getStorageNotice();
+    if (noticeEl && global.PptStorage) {
+      const notice = String(global.PptStorage.getStorageNotice() || '');
+      noticeEl.textContent = /indexeddb/i.test(notice) ? 'Presentations are saved on this device.' : notice;
+    }
 
     const themeSel = document.getElementById('ppThemeSelect');
     if (themeSel) {
       themeSel.innerHTML = global.PptData.THEMES.map((t) => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
     }
+    renderThemeSwatches();
 
     bindUi();
     renderQuickStrip();
@@ -2290,7 +2717,11 @@
     }
 
     const startDirect = new URLSearchParams(global.location.search).get('open') === 'editor';
-    switchView(startDirect ? 'editor' : 'dashboard', 'home');
+    const hashView = String(global.location.hash || '').replace(/^#/, '');
+    const initialView = (hashView && document.getElementById('view-' + hashView))
+      ? hashView
+      : (startDirect ? 'editor' : 'dashboard');
+    switchView(initialView, 'home');
     state._lastSnap = JSON.stringify({ slides: state.deck.slides, activeSlideIdx: state.activeSlideIdx });
     setSaveStatus('Saved locally', false);
     renderQuiz();
@@ -2311,6 +2742,14 @@
     setAssistantTab,
     openChartEditor: (el) => openChartModalFn && openChartModalFn(el),
     openPresenterFromStart: () => openPresenter(0),
+    downloadTemplate: (tplId) => {
+      const tpl = global.PptData.TEMPLATES.find((t) => t.id === tplId);
+      if (tpl) downloadTemplate(tpl);
+    },
+    previewTemplate: (tplId) => {
+      const tpl = global.PptData.TEMPLATES.find((t) => t.id === tplId);
+      if (tpl) openTemplatePreview(tpl);
+    },
     loadDeck: async (id) => {
       const deck = await global.PptStorage.getDeck(id);
       if (!deck) { toast('Deck not found.', 'error'); return; }
