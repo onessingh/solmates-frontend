@@ -135,90 +135,85 @@
   window.addEventListener('hashchange', function () { tries = 0; setTimeout(attempt, 800); });
 })();
 </script><style>
-/* Solmates home size-picker clarity (wrapper only) */
-.sol-size-card{position:relative!important;overflow:visible!important}
-.sol-size-meta{display:flex;align-items:center;gap:8px;margin-top:6px;padding:0 2px;font:500 11.5px/1.35 system-ui,sans-serif;color:#5f6b7a;text-align:left;white-space:normal;word-break:break-word}
-.sol-size-shape{flex:0 0 auto;border:2px solid #0f2b46;border-radius:3px;background:rgba(15,43,70,.08)}
-.sol-size-group{flex:0 0 auto;padding:2px 7px;border-radius:999px;background:#eef4fb;color:#0f2b46;font-weight:700;font-size:10px;letter-spacing:.02em}
-.sol-size-use{flex:1 1 auto;min-width:0}
-@media(max-width:768px){.sol-size-meta{font-size:11px;gap:6px}.sol-size-group{font-size:9.5px;padding:2px 6px}}
+/* Solmates size guide: separate strip only, never inside app buttons */
+#sol-size-guide{box-sizing:border-box;width:100%;max-width:1100px;margin:14px auto 4px;padding:0 16px;font-family:system-ui,sans-serif}
+#sol-size-guide *{box-sizing:border-box}
+#sol-size-guide h3{margin:0 0 8px;font-size:15px;color:#0f2b46}
+#sol-size-guide .sol-sg-row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#sol-size-guide .sol-sg-row::-webkit-scrollbar{display:none}
+#sol-size-guide button{flex:0 0 156px;min-width:156px;text-align:left;background:#fff;border:1px solid #dbe5f0;border-radius:14px;padding:12px;cursor:pointer;color:#0f2b46;white-space:normal;word-break:normal;overflow-wrap:normal}
+#sol-size-guide .sol-sg-shape{display:block;border:2px solid #0f2b46;border-radius:3px;background:rgba(15,43,70,.08);margin-bottom:8px}
+#sol-size-guide .sol-sg-name{display:block;font-weight:700;font-size:13.5px;line-height:1.3}
+#sol-size-guide .sol-sg-use{display:block;font-size:11.5px;line-height:1.4;color:#5f6b7a;margin-top:3px}
+#sol-size-guide .sol-sg-px{display:block;font-size:11.5px;font-weight:700;color:#2563eb;margin-top:5px}
 </style>
 <script>
-/* Home size options: add use-case + aspect preview to existing cards.
-   Wrapper enhancement only; fails silently, never blocks the app. */
+/* Separate size-guide strip below Quick edits heading area.
+   Never modifies existing buttons/cards; fails silently. */
 (function(){
-  var MAP=[
-    [/reel|shorts|tiktok/i,'Video','Instagram Reels · YouTube Shorts',1080,1920],
-    [/stor(y|ies)/i,'Social','Instagram / WhatsApp Status',1080,1920],
-    [/thumbnail/i,'Video','YouTube Thumbnail',1280,720],
-    [/video|youtube/i,'Video','YouTube Video',1920,1080],
-    [/presentation|slide|ppt/i,'Social','Slides · Class Presentation',1920,1080],
-    [/poster/i,'Print','Poster · Notice Board',1240,1754],
-    [/flyer|leaflet/i,'Print','Flyer · Pamphlet',1240,1754],
-    [/resume|cv\b/i,'Print','Resume · A4',1240,1754],
-    [/business card/i,'Print','Business Card',1050,600],
-    [/logo/i,'Social','Logo · Profile Picture',500,500],
-    [/banner|cover/i,'Social','Banner · Cover Photo',1640,924],
-    [/post|graphic|instagram|facebook|social/i,'Social','Instagram / Facebook Post',1080,1080]
+  var ITEMS=[
+    ['Reel / Video','Instagram Reels, YouTube Shorts',1080,1920,/reel/i],
+    ['Social Post','Instagram / Facebook Post',1080,1080,/social post/i],
+    ['Story','Instagram / WhatsApp Status',1080,1920,/^story$/i],
+    ['Presentation','Slides, Class Presentation',1920,1080,/presentation/i],
+    ['YouTube Thumbnail','Video Thumbnail',1280,720,/thumbnail/i],
+    ['Poster','Poster, Notice Board',1240,1754,/poster/i],
+    ['Resume','Resume, A4',1240,1754,/resume/i],
+    ['Logo','Logo, Profile Picture',500,500,/logo/i]
   ];
-  function infoFor(text){
-    var m=text.match(/(\d{3,4})\s*[x×]\s*(\d{3,4})/);
-    for(var i=0;i<MAP.length;i++){ if(MAP[i][0].test(text)){
-      return {group:MAP[i][1],use:MAP[i][2],w:m?+m[1]:MAP[i][3],h:m?+m[2]:MAP[i][4]};
-    }}
-    if(m){ var w=+m[1],h=+m[2];
-      return {group:h>w?'Video':(w===h?'Social':'Social'),
-        use:h>w?'Vertical · Reel / Story':(w===h?'Square Post':'Wide · Thumbnail / Slide'),w:w,h:h};
+  function isHome(){ return !/edit/.test(location.hash||''); }
+  function findQuick(){
+    var els=document.querySelectorAll('#root h1,#root h2,#root h3,#root div,#root span');
+    for(var i=0;i<els.length;i++){
+      if((els[i].textContent||'').trim()==='Quick edits') return els[i];
     }
     return null;
   }
-  function cardOf(el){
-    var n=el;
-    for(var i=0;i<5&&n&&n!==document.body;i++){
-      if(n.matches&&n.matches('button,a,[role="button"]')) return n;
-      var r=n.getBoundingClientRect?n.getBoundingClientRect():null;
-      if(r&&r.width>=90&&r.width<=420&&r.height>=44&&r.height<=320&&n.children&&n.children.length<=8) return n;
-      n=n.parentElement;
-    }
-    return el.parentElement||el;
-  }
-  function enhance(){
+  function build(){
     try{
-      if(/\/design\/[^/]+\/edit/.test(location.hash||'')) return; // home only
-      var root=document.getElementById('root'); if(!root) return;
-      var nodes=root.querySelectorAll('button,a,[role="button"],div,span,p,h1,h2,h3,h4');
-      var done=0;
-      for(var i=0;i<nodes.length&&done<60;i++){
-        var el=nodes[i];
-        if(el.children&&el.children.length>3) continue;
-        var text=(el.textContent||'').replace(/\s+/g,' ').trim();
-        if(!text||text.length>70) continue;
-        if(!/(\d{3,4}\s*[x×]\s*\d{3,4})|reel|graphic|story|thumbnail|poster|presentation|flyer|logo|banner/i.test(text)) continue;
-        // skip pure headings without size/card context
-        var info=infoFor(text); if(!info) continue;
-        var card=cardOf(el);
-        if(!card||card.dataset.solSizeDone) continue;
-        // only enhance reasonably sized cards, not whole sections
-        var r=card.getBoundingClientRect();
-        if(r.width<80||r.width>460||r.height<36||r.height>360) continue;
-        card.dataset.solSizeDone='1';
-        card.classList.add('sol-size-card');
-        var meta=document.createElement('span'); meta.className='sol-size-meta';
-        var shape=document.createElement('span'); shape.className='sol-size-shape';
-        var ratio=info.w/info.h, sw,sh;
-        if(ratio>=1){sw=26;sh=Math.max(10,Math.round(26/ratio));}else{sh=30;sw=Math.max(10,Math.round(30*ratio));}
-        shape.style.width=sw+'px'; shape.style.height=sh+'px';
-        var grp=document.createElement('span'); grp.className='sol-size-group'; grp.textContent=info.group;
-        var use=document.createElement('span'); use.className='sol-size-use';
-        use.textContent=info.use+' · '+info.w+'×'+info.h+' px';
-        meta.appendChild(shape); meta.appendChild(grp); meta.appendChild(use);
-        card.appendChild(meta);
-        done++;
+      var old=document.getElementById('sol-size-guide');
+      if(!isHome()){ if(old) old.remove(); return; }
+      if(old) return;
+      var q=findQuick(); if(!q) return;
+      // insert before the section container that holds Quick edits heading
+      var anchor=q;
+      for(var i=0;i<4&&anchor.parentElement;i++){
+        var r=anchor.getBoundingClientRect();
+        if(r.width>window.innerWidth*0.7) break;
+        anchor=anchor.parentElement;
       }
+      if(!anchor.parentElement) return;
+      var box=document.createElement('section'); box.id='sol-size-guide';
+      box.setAttribute('aria-label','Size guide');
+      var h=document.createElement('h3'); h.textContent='Choose the right size'; box.appendChild(h);
+      var row=document.createElement('div'); row.className='sol-sg-row';
+      ITEMS.forEach(function(it){
+        var b=document.createElement('button'); b.type='button';
+        var ratio=it[2]/it[3],sw,sh;
+        if(ratio>=1){sw=34;sh=Math.max(12,Math.round(34/ratio));}else{sh=38;sw=Math.max(14,Math.round(38*ratio));}
+        b.innerHTML='<span class="sol-sg-shape" style="width:'+sw+'px;height:'+sh+'px"></span>'+
+          '<span class="sol-sg-name"></span><span class="sol-sg-use"></span><span class="sol-sg-px">'+it[2]+' × '+it[3]+' px</span>';
+        b.querySelector('.sol-sg-name').textContent=it[0];
+        b.querySelector('.sol-sg-use').textContent=it[1];
+        b.addEventListener('click',function(){
+          try{
+            var nodes=document.querySelectorAll('#root button,#root a,#root [role="button"]');
+            for(var j=0;j<nodes.length;j++){
+              if(box.contains(nodes[j])) continue;
+              var t=(nodes[j].textContent||'').replace(/\s+/g,' ').trim();
+              if(it[4].test(t)&&t.length<60){ nodes[j].click(); return; }
+            }
+            window.scrollTo({top:0,behavior:'smooth'});
+          }catch(e){}
+        });
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+      anchor.parentElement.insertBefore(box,anchor);
     }catch(e){}
   }
   var t=null;
-  function schedule(){ clearTimeout(t); t=setTimeout(enhance,350); }
+  function schedule(){ clearTimeout(t); t=setTimeout(build,400); }
   try{
     var mo=new MutationObserver(schedule);
     document.addEventListener('DOMContentLoaded',function(){
@@ -226,7 +221,7 @@
       schedule();
     });
     window.addEventListener('hashchange',schedule);
-    setTimeout(schedule,1200); setTimeout(schedule,3000);
+    setTimeout(schedule,1500);
   }catch(e){}
 })();
 </script>
