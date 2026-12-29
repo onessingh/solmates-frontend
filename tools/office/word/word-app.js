@@ -1022,10 +1022,7 @@
         toast('DOCX export error: ' + err.message, 'error');
       }
     };
-    document.getElementById('btnWdExportPdf').onclick = () => {
-      switchView('editor');
-      setTimeout(() => global.print(), 120);
-    };
+    /* Print/PDF option removed: download only. */
     document.getElementById('btnWdExportHtml').onclick = () => {
       const res = global.WordBridge.exportHtml(document.getElementById('wdDocNameInput').value, getEditorEl().innerHTML);
       toast('Downloaded ' + res.fileName);

@@ -1427,7 +1427,7 @@
         toast('PPTX export error: ' + err.message, 'error');
       }
     };
-    document.getElementById('btnPpExportPdf').onclick = printAllSlides;
+    /* Print/PDF option removed: download only. */
     document.getElementById('btnPpPresent').onclick = () => openPresenter(state.activeSlideIdx);
 
     // Slide management (+ New Slide inherits active deck/slide background & adapts contrast)
