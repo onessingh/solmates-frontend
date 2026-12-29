@@ -1524,7 +1524,7 @@
     // Add elements
     document.getElementById('btnAddText').onclick = () => {
       const id = 'el_' + Date.now();
-      getActiveSlide().elements.push({ id, type: 'text', x: 10, y: 30, w: 72, h: 20, text: 'Double click or tap to edit text', fontSize: 18, color: '#0f172a', bg: 'transparent', align: 'left' });
+      getActiveSlide().elements.push({ id, type: 'text', x: 10, y: 68, w: 72, h: 16, text: 'Double click or tap to edit text', fontSize: 18, color: '#0f172a', bg: 'transparent', align: 'left' });
       state.selectedElId = id;
       renderEditor();
       markDirty();

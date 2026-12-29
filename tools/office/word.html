@@ -67,7 +67,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v975">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v975">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v976">
   <link rel="stylesheet" href="/tools/office/word/word-styles.css?v=v975">
 
   <!-- Client-Side Icons & DOCX Libraries -->
@@ -81,7 +81,7 @@
   <!-- SOLMATES Docs Workspace Bar -->
   <header class="ms-topbar">
     <div class="ms-wb-left">
-      <button type="button" class="ms-top-btn" onclick="window.wdApp.switchView('dashboard')" title="SOLMATES Docs Home"><i data-lucide="home" style="width:14px;height:14px;"></i> <span>Home</span></button>
+      <button type="button" class="ms-top-btn" onclick="window.wdApp.switchView('dashboard')" aria-label="SOLMATES Docs Home" title="SOLMATES Docs Home"><i data-lucide="home" style="width:14px;height:14px;"></i> <span>Home</span></button>
       <span class="ms-app-glyph" title="SOLMATES Docs"><i data-lucide="file-text" style="width:14px;height:14px;"></i> Docs</span>
       <input type="text" id="wdDocNameInput" class="es-wb-name-input" value="Untitled Document" aria-label="Document Name">
       <span id="wdSaveStatus" class="es-save-badge">Ready</span>
@@ -89,11 +89,11 @@
 
     <div class="es-wb-controls">
       <input type="file" id="wdFileInput" accept=".docx,.txt,.md,.html,.htm" hidden>
-      <button type="button" id="btnWdNew" class="ms-top-btn" title="New Blank Document"><i data-lucide="file-plus" style="width:14px;height:14px;"></i> <span>New</span></button>
-      <button type="button" id="btnWdUpload" class="ms-top-btn" title="Open .DOCX / .TXT / .HTML"><i data-lucide="folder-open" style="width:14px;height:14px;"></i> <span>Open</span></button>
-      <button type="button" id="btnWdSave" class="ms-top-btn" title="Save Locally"><i data-lucide="save" style="width:14px;height:14px;"></i> <span>Save</span></button>
-      <button type="button" id="btnWdExportDocx" class="ms-top-btn ms-top-btn-solid" title="Download .DOCX"><i data-lucide="download" style="width:14px;height:14px;"></i> <span>.DOCX</span></button>
-      <button type="button" id="btnWdExportPdf" class="ms-top-btn" title="Print / Save PDF"><i data-lucide="printer" style="width:14px;height:14px;"></i> <span>PDF</span></button>
+      <button type="button" id="btnWdNew" class="ms-top-btn" aria-label="New Blank Document" title="New Blank Document"><i data-lucide="file-plus" style="width:14px;height:14px;"></i> <span>New</span></button>
+      <button type="button" id="btnWdUpload" class="ms-top-btn" aria-label="Open .DOCX / .TXT / .HTML" title="Open .DOCX / .TXT / .HTML"><i data-lucide="folder-open" style="width:14px;height:14px;"></i> <span>Open</span></button>
+      <button type="button" id="btnWdSave" class="ms-top-btn" aria-label="Save Locally" title="Save Locally"><i data-lucide="save" style="width:14px;height:14px;"></i> <span>Save</span></button>
+      <button type="button" id="btnWdExportDocx" class="ms-top-btn ms-top-btn-solid" aria-label="Download .DOCX" title="Download .DOCX"><i data-lucide="download" style="width:14px;height:14px;"></i> <span>.DOCX</span></button>
+      <button type="button" id="btnWdExportPdf" class="ms-top-btn" aria-label="Print / Save PDF" title="Print / Save PDF"><i data-lucide="printer" style="width:14px;height:14px;"></i> <span>PDF</span></button>
     </div>
   </header>
 
@@ -495,6 +495,7 @@
           </div>
           <h2 class="sol-home-title">What will you <em>write</em> today?</h2>
           <p class="sol-home-sub">Start a blank document, import an existing .DOCX/.TXT file, or pick an MBA, Resume &amp; Report pack.</p>
+          <p class="sol-home-sub" style="font-size:12px;opacity:.9;">Note: Your files are saved only in this browser. Download/export to keep a copy.</p>
           <div class="sol-home-actions">
             <button type="button" id="btnDashNew" class="sol-home-cta sol-home-cta--primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> New Blank Document</button>
             <button type="button" id="btnDashUpload" class="sol-home-cta"><i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Open .DOCX / .TXT</button>
@@ -502,7 +503,7 @@
           </div>
           <label class="sol-home-search">
             <i data-lucide="search" style="width:17px;height:17px;color:#64748b;"></i>
-            <input type="search" id="wdHomeSearch" placeholder="Search your documents &amp; 107 Word templates..." aria-label="Search documents and templates">
+            <input type="search" id="wdHomeSearch" placeholder="Search documents &amp; templates..." aria-label="Search documents and templates">
           </label>
           <div class="sol-hub-shortcuts" aria-label="Quick start shortcuts">
             <button type="button" class="sol-hub-shortcut" data-hub-action="new"><span class="ic"><i data-lucide="file-plus"></i></span><span class="lb">Blank Doc</span></button>

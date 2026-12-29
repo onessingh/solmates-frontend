@@ -67,7 +67,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v975">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v975">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v976">
   <link rel="stylesheet" href="/tools/office/powerpoint/ppt-styles.css?v=v975">
 
   <!-- Client-Side Icons & PPTX Libraries -->
@@ -80,7 +80,7 @@
   <!-- SOLMATES Slides Workspace Bar -->
   <header class="ms-topbar">
     <div class="ms-wb-left">
-      <button type="button" class="ms-top-btn" onclick="window.ppApp.switchView('dashboard')" title="SOLMATES Slides Home"><i data-lucide="home" style="width:14px;height:14px;"></i> <span>Home</span></button>
+      <button type="button" class="ms-top-btn" onclick="window.ppApp.switchView('dashboard')" aria-label="SOLMATES Slides Home" title="SOLMATES Slides Home"><i data-lucide="home" style="width:14px;height:14px;"></i> <span>Home</span></button>
       <span class="ms-app-glyph" title="SOLMATES Slides"><i data-lucide="presentation" style="width:14px;height:14px;"></i> Slides</span>
       <input type="text" id="ppDeckNameInput" class="es-wb-name-input" value="Untitled Presentation" aria-label="Presentation Name">
       <span id="ppSaveStatus" class="es-save-badge">Ready</span>
@@ -88,12 +88,12 @@
 
     <div class="es-wb-controls">
       <input type="file" id="ppFileInput" accept=".pptx" hidden>
-      <button type="button" id="btnPpNew" class="ms-top-btn" title="New Presentation"><i data-lucide="file-plus" style="width:14px;height:14px;"></i> <span>New</span></button>
-      <button type="button" id="btnPpUpload" class="ms-top-btn" title="Open .PPTX"><i data-lucide="folder-open" style="width:14px;height:14px;"></i> <span>Open</span></button>
-      <button type="button" id="btnPpSave" class="ms-top-btn" title="Save Locally"><i data-lucide="save" style="width:14px;height:14px;"></i> <span>Save</span></button>
-      <button type="button" id="btnPpPresent" class="ms-top-btn" title="Start Slideshow"><i data-lucide="play" style="width:14px;height:14px;"></i> <span>Present</span></button>
-      <button type="button" id="btnPpExportPptx" class="ms-top-btn ms-top-btn-solid" title="Download .PPTX"><i data-lucide="download" style="width:14px;height:14px;"></i> <span>.PPTX</span></button>
-      <button type="button" id="btnPpExportPdf" class="ms-top-btn" title="Print / PDF Handout"><i data-lucide="printer" style="width:14px;height:14px;"></i> <span>PDF</span></button>
+      <button type="button" id="btnPpNew" class="ms-top-btn" aria-label="New Presentation" title="New Presentation"><i data-lucide="file-plus" style="width:14px;height:14px;"></i> <span>New</span></button>
+      <button type="button" id="btnPpUpload" class="ms-top-btn" aria-label="Open .PPTX" title="Open .PPTX"><i data-lucide="folder-open" style="width:14px;height:14px;"></i> <span>Open</span></button>
+      <button type="button" id="btnPpSave" class="ms-top-btn" aria-label="Save Locally" title="Save Locally"><i data-lucide="save" style="width:14px;height:14px;"></i> <span>Save</span></button>
+      <button type="button" id="btnPpPresent" class="ms-top-btn" aria-label="Start Slideshow" title="Start Slideshow"><i data-lucide="play" style="width:14px;height:14px;"></i> <span>Present</span></button>
+      <button type="button" id="btnPpExportPptx" class="ms-top-btn ms-top-btn-solid" aria-label="Download .PPTX" title="Download .PPTX"><i data-lucide="download" style="width:14px;height:14px;"></i> <span>.PPTX</span></button>
+      <button type="button" id="btnPpExportPdf" class="ms-top-btn" aria-label="Print / PDF Handout" title="Print / PDF Handout"><i data-lucide="printer" style="width:14px;height:14px;"></i> <span>PDF</span></button>
     </div>
   </header>
 
@@ -478,6 +478,7 @@
           </div>
           <h2 class="sol-home-title">What will you <em>present</em> today?</h2>
           <p class="sol-home-sub">Start a blank 16:9 presentation, import a .PPTX deck, or customize a modern Pitch &amp; MBA template.</p>
+          <p class="sol-home-sub" style="font-size:12px;opacity:.9;">Note: Your files are saved only in this browser. Download/export to keep a copy.</p>
           <div class="sol-home-actions">
             <button type="button" id="btnDashNew" class="sol-home-cta sol-home-cta--primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> New Blank Presentation</button>
             <button type="button" id="btnDashUpload" class="sol-home-cta"><i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Open .PPTX</button>
@@ -618,7 +619,7 @@
   <script src="/tools/office/powerpoint/ppt-storage.js?v=v973"></script>
   <script src="/tools/office/powerpoint/pptx-bridge.js?v=v973"></script>
   <script src="/tools/office/powerpoint/ppt-data.js?v=v973"></script>
-  <script src="/tools/office/powerpoint/ppt-app.js?v=v975"></script>
+  <script src="/tools/office/powerpoint/ppt-app.js?v=v976"></script>
   <script src="/tools/office/office-hub.js?v=v975"></script>
 </body>
 </html>
