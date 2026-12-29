@@ -67,7 +67,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v975">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v976">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v977">
 
   <!-- Client-Side Spreadsheet, Formula, Chart & Icon Libraries -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -731,5 +731,8 @@
   <script src="/tools/pdf-tools/excel-studio/app.js?v=v975"></script>
   <script src="/tools/office/office-hub.js?v=v975"></script>
 
+<script>/* Mobile mini formatting bar: triggers existing editor buttons */
+(function(){var items=[{label:'&#8630;',sel:'#btnUndo',aria:'Undo'},{label:'&#8631;',sel:'#btnRedo',aria:'Redo'},{label:'<b>B</b>',sel:'#btnFmtBold',aria:'Bold'},{label:'<i>I</i>',sel:'#btnFmtItalic',aria:'Italic'},{label:'<u>U</u>',sel:'#btnFmtUnderline',aria:'Underline'}];function build(){if(document.querySelector('.sol-mini-bar'))return;var bar=document.createElement('div');bar.className='sol-mini-bar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Quick formatting');items.forEach(function(it){var b=document.createElement('button');b.type='button';b.innerHTML=it.label;b.setAttribute('aria-label',it.aria);b.addEventListener('mousedown',function(e){e.preventDefault()});b.addEventListener('click',function(){var t=document.querySelector(it.sel);if(t)t.click()});bar.appendChild(b)});document.body.appendChild(bar)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build()})();
+</script>
 </body>
 </html>

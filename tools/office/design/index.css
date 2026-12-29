@@ -55,3 +55,8 @@ body {
   src: local('Arial Black'), local('ArialBlack'), local('Arial-Black'), local('Noto Sans Black'), local('NotoSans-Black'),
     local('Roboto Black'), local('Roboto-Black'), local('Liberation Sans Bold');
 }
+/* Phone: panel sheet stays half-height so the canvas remains visible */
+@media (max-width:768px){
+  .mfa-sheet{max-height:55dvh!important}
+  .mfa-sheet-body{overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+}
