@@ -52,11 +52,11 @@
       if (theme === 'dark') {
         if (meta) meta.setAttribute('content', 'dark only');
         document.documentElement.style.colorScheme = 'dark';
-        document.documentElement.classList.add('dark');
+        document.documentElement.classList.add('dark');document.documentElement.setAttribute('data-theme','dark');document.documentElement.setAttribute('data-solmates-theme','dark');
       } else {
         if (meta) meta.setAttribute('content', 'only light');
         document.documentElement.style.colorScheme = 'light';
-        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.remove('dark');document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-solmates-theme','light');
       }
     }
     updateMetaColorScheme();
@@ -67,7 +67,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v975">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v996">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v997">
   <link rel="stylesheet" href="/tools/office/powerpoint/ppt-styles.css?v=v975">
 
   <!-- Client-Side Icons & PPTX Libraries -->
@@ -767,6 +767,36 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(document.querySelector('.sol-hub-mob-head .pp-nav-back'))mo.disconnect();});
     mo.observe(document.body,{childList:true,subtree:true});
     setTimeout(function(){mo.disconnect()},8000);}
+})();
+</script>
+
+<script id="sol-theme-toggle-script">
+(function(){
+  var KEY='solmates_theme';
+  function cur(){try{return localStorage.getItem(KEY)==='dark'?'dark':'light';}catch(e){return 'light';}}
+  function apply(t){
+    var d=t==='dark',h=document.documentElement;
+    h.classList.toggle('dark',d);h.setAttribute('data-theme',t);h.setAttribute('data-solmates-theme',t);
+    h.style.colorScheme=t;
+    var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute('content',d?'dark only':'only light');
+    var tm=document.querySelector('meta[name="theme-color"]');if(tm)tm.setAttribute('content',d?'#0f172a':'#ffffff');
+    document.querySelectorAll('.sol-theme-toggle').forEach(function(b){b.textContent=d?'\u2600':'\u263E';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');b.title=b.getAttribute('aria-label');});
+  }
+  function makeBtn(){
+    var b=document.createElement('button');b.type='button';b.className='sol-theme-toggle';
+    b.addEventListener('click',function(){var t=cur()==='dark'?'light':'dark';try{localStorage.setItem(KEY,t);}catch(e){}apply(t);});
+    return b;
+  }
+  function mount(){
+    var head=document.getElementById('solHubMobHead');
+    if(head&&!head.querySelector('.sol-theme-toggle'))head.appendChild(makeBtn());
+    var bar=document.querySelector('.ms-topbar .es-wb-controls');
+    if(bar&&!bar.querySelector('.sol-theme-toggle'))bar.appendChild(makeBtn());
+    apply(cur());
+  }
+  apply(cur());mount();
+  new MutationObserver(function(){mount();}).observe(document.body,{childList:true,subtree:false});
+  window.addEventListener('storage',function(e){if(e.key===KEY)apply(cur());});
 })();
 </script>
 </body>

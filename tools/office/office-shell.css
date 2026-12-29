@@ -2542,3 +2542,54 @@ body.ms-app-ppt #ppZoomFit.active{background:rgba(234,88,12,.14);color:var(--pp-
   body.ms-app-ppt.sol-mob-editor #ppRib-design .es-tool-btn,
   body.ms-app-ppt.sol-mob-editor #ppRib-design .es-color-btn{flex:1 1 44%;justify-content:center;white-space:normal;text-align:center}
 }
+
+/* ===== Solmates dark mode (home key: solmates_theme) =====
+   UI chrome dark; document page / slide / grid cells stay light. */
+html.dark body.ms-app-excel, html.dark body.ms-app-word, html.dark body.ms-app-ppt {
+  --es-surface:#1e293b; --es-surface-2:#162032; --es-text:#e2e8f0; --es-muted:#94a3b8;
+  --es-border:#334155; --es-border-strong:#475569; --ms-ribbon-bg:#162032;
+  background:#0f172a !important; color:#e2e8f0;
+}
+html.dark body.ms-app-excel .es-main, html.dark body.ms-app-word .es-main, html.dark body.ms-app-ppt .es-main,
+html.dark body.ms-app-excel .es-dashboard-wrap, html.dark body.ms-app-word .es-dashboard-wrap, html.dark body.ms-app-ppt .es-dashboard-wrap,
+html.dark body.ms-app-excel .es-view, html.dark body.ms-app-word .es-view, html.dark body.ms-app-ppt .es-view,
+html.dark body.ms-app-excel .ms-workspace-body, html.dark body.ms-app-word .ms-workspace-body, html.dark body.ms-app-ppt .ms-workspace-body,
+html.dark body.ms-app-excel .es-editor-body, html.dark body.ms-app-word .es-editor-body, html.dark body.ms-app-ppt .pp-editor-shell,
+html.dark body.ms-app-ppt .pp-main-col, html.dark body.ms-app-ppt .pp-workspace, html.dark body.ms-app-word .wd-stage-wrap {
+  background:#0f172a !important; color:#e2e8f0;
+}
+html.dark body.ms-app-excel :where(.es-card,.es-dash-card,.es-section-box,.es-modal,.es-side-drawer,.ms-task-pane,.es-ctx-menu,.sol-home-hero,.sol-help-card,.sol-help-modal),
+html.dark body.ms-app-word :where(.es-card,.es-dash-card,.es-section-box,.es-modal,.es-side-drawer,.ms-task-pane,.es-ctx-menu,.sol-home-hero,.sol-help-card,.sol-help-modal),
+html.dark body.ms-app-ppt :where(.es-card,.es-dash-card,.es-section-box,.es-modal,.es-side-drawer,.ms-task-pane,.es-ctx-menu,.sol-home-hero,.sol-help-card,.sol-help-modal) {
+  background:#1e293b !important; color:#e2e8f0 !important; border-color:#334155 !important;
+}
+html.dark body.ms-app-excel :where(.ms-ribbon-deck,.ms-rib-panel,.ms-rib-tabs,.es-subnav,.es-formula-bar,.es-status-bar,.es-sheetbar,.sol-mob-bar,.sol-mob-menu,.sol-mini-bar,.sol-hub-mob-head,.sol-hub-side,.sol-hub-nav),
+html.dark body.ms-app-word :where(.ms-ribbon-deck,.ms-rib-panel,.ms-rib-tabs,.es-subnav,.es-formula-bar,.es-status-bar,.wd-statusbar,.wd-ruler-bar,.sol-mob-bar,.sol-mob-menu,.sol-mini-bar,.sol-hub-mob-head,.sol-hub-side,.sol-hub-nav),
+html.dark body.ms-app-ppt :where(.ms-ribbon-deck,.ms-rib-panel,.ms-rib-tabs,.es-subnav,.pp-status-bar,.pp-filmstrip,.pp-notes-bar,.pp-zoom-bar,.sol-mob-bar,.sol-mob-menu,.sol-mini-bar,.sol-hub-mob-head,.sol-hub-side,.sol-hub-nav) {
+  background:#162032 !important; color:#e2e8f0 !important; border-color:#334155 !important;
+}
+html.dark body.ms-app-excel :where(input,select,textarea,.es-input,.es-search-input,.es-formula-input,.es-name-box,.es-select-mini),
+html.dark body.ms-app-word :where(input,select,textarea,.es-input,.es-search-input,.es-select-mini),
+html.dark body.ms-app-ppt :where(input,select,textarea,.es-input,.es-search-input,.es-select-mini,.pp-notes-input) {
+  background:#1e293b !important; color:#e2e8f0 !important; border-color:#475569 !important;
+}
+html.dark body.ms-app-excel :where(input,textarea)::placeholder,
+html.dark body.ms-app-word :where(input,textarea)::placeholder,
+html.dark body.ms-app-ppt :where(input,textarea)::placeholder { color:#94a3b8 !important; }
+html.dark body.ms-app-excel :where(.es-card-title,.es-section-header,.sol-home-title,.sol-home-sec-head,.es-subpage-header,.ms-rib-group-label,.sol-recent-name,.sol-tpl-title),
+html.dark body.ms-app-word :where(.es-card-title,.es-section-header,.sol-home-title,.sol-home-sec-head,.es-subpage-header,.ms-rib-group-label,.sol-recent-name,.sol-tpl-title),
+html.dark body.ms-app-ppt :where(.es-card-title,.es-section-header,.sol-home-title,.sol-home-sec-head,.es-subpage-header,.ms-rib-group-label,.pp-recent-name,.sol-tpl-title) { color:#f1f5f9 !important; }
+html.dark body.ms-app-excel :where(.es-card-desc,.es-card-meta,.sol-home-sub,.sol-recent-meta,.sol-tpl-desc,.es-tool-text,.sol-mob-ic,.sol-hub-nav-btn),
+html.dark body.ms-app-word :where(.es-card-desc,.es-card-meta,.sol-home-sub,.sol-recent-meta,.sol-tpl-desc,.es-tool-text,.sol-mob-ic,.sol-hub-nav-btn),
+html.dark body.ms-app-ppt :where(.es-card-desc,.es-card-meta,.sol-home-sub,.pp-recent-meta,.sol-tpl-desc,.es-tool-text,.sol-mob-ic,.sol-hub-nav-btn) { color:#94a3b8 !important; }
+html.dark body.ms-app-excel :where(.es-btn,.es-pill-btn,.es-pill-tab,.ms-rib-tab,.es-tool-btn,.sol-tpl-btn,.sol-recent-open,.pp-recent-open),
+html.dark body.ms-app-word :where(.es-btn,.es-pill-btn,.es-pill-tab,.ms-rib-tab,.es-tool-btn,.sol-tpl-btn,.sol-recent-open),
+html.dark body.ms-app-ppt :where(.es-btn,.es-pill-btn,.es-pill-tab,.ms-rib-tab,.es-tool-btn,.sol-tpl-btn,.pp-recent-open) {
+  background:#1e293b; color:#e2e8f0; border-color:#475569;
+}
+html.dark body.ms-app-excel :where(.es-recent-row,.sol-recent-row,.pp-recent-row),
+html.dark body.ms-app-word :where(.sol-recent-row),
+html.dark body.ms-app-ppt :where(.pp-recent-row) { border-color:#334155 !important; color:#e2e8f0; }
+html.dark body.ms-app-excel .es-grid-viewport, html.dark body.ms-app-word .wd-page,
+html.dark body.ms-app-ppt .pp-slide-canvas { background:#ffffff; color:#111827; }
+.sol-theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-width:40px;border-radius:999px;border:1px solid rgba(148,163,184,.45);background:rgba(148,163,184,.16);color:inherit;font-size:18px;line-height:1;cursor:pointer;flex-shrink:0}
