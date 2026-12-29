@@ -58,6 +58,7 @@
     }
     document.getElementById('wdModalTitle').textContent = title;
     document.getElementById('wdModalBody').innerHTML = bodyHtml;
+    document.body.classList.remove('sol-mob-sheet-open','sol-mob-menu-open');
     backdrop.classList.add('open');
   }
 
@@ -74,6 +75,7 @@
     const badge = document.getElementById('wdSaveStatus');
     if (!badge) return;
     badge.textContent = text;
+    badge.setAttribute('aria-label', 'Save status: ' + text);
     badge.classList.toggle('unsaved', !!isDirty);
   }
 
@@ -101,14 +103,23 @@
   function syncWordRibbonState() {
     const ed = getEditorEl();
     const sel = global.getSelection();
-    if (!ed || !sel || !sel.anchorNode || !ed.contains(sel.anchorNode)) return;
+    if (!ed) return;
+    const liveNode = (sel && sel.anchorNode && ed.contains(sel.anchorNode)) ? sel.anchorNode : null;
+    const savedNode = (!liveNode && state.savedRange && ed.contains(state.savedRange.commonAncestorContainer)) ? state.savedRange.commonAncestorContainer : null;
+    if (!liveNode && !savedNode) {
+      ['btnWdAddRow','btnWdAddCol','btnWdDelRow','btnWdDelCol','btnWdDelTable'].forEach((id) => {
+        const b = document.getElementById(id); if (b) { b.disabled = true; b.classList.add('sol-disabled'); }
+      });
+      return;
+    }
+    const effNode = liveNode || savedNode;
     ['bold', 'italic', 'underline', 'strikeThrough', 'subscript', 'superscript', 'insertUnorderedList', 'insertOrderedList'].forEach((cmd) => {
       const btn = document.querySelector(`[data-cmd="${cmd}"]`);
       if (btn) {
         try { btn.classList.toggle('active', document.queryCommandState(cmd)); } catch (_) {}
       }
     });
-    const anchorEl = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentNode : sel.anchorNode;
+    const anchorEl = effNode.nodeType === 3 ? effNode.parentNode : effNode;
     const block = anchorEl && anchorEl.closest ? anchorEl.closest('h1,h2,h3,p,blockquote,pre,li') : null;
     const fmt = document.getElementById('wdBlockFormat');
     if (fmt && block) {
@@ -128,6 +139,19 @@
 
   function execCmd(cmd, value) {
     restoreSelection();
+    if (cmd === 'justifyCenter' || cmd === 'justifyLeft' || cmd === 'justifyRight' || cmd === 'justifyFull') {
+      const sel0 = global.getSelection();
+      const n0 = sel0 && sel0.anchorNode;
+      const el0 = n0 && (n0.nodeType === 3 ? n0.parentNode : n0);
+      const list = el0 && el0.closest ? el0.closest('ul, ol') : null;
+      if (list && getEditorEl().contains(list)) {
+        const align = cmd === 'justifyCenter' ? 'center' : (cmd === 'justifyRight' ? 'right' : (cmd === 'justifyFull' ? 'justify' : 'left'));
+        list.style.textAlign = align;
+        list.style.listStylePosition = align === 'center' ? 'inside' : 'outside';
+        list.querySelectorAll('li').forEach((li) => { li.style.textAlign = align; });
+        saveSelection(); syncWordRibbonState(); onEditorInput(); return;
+      }
+    }
     try {
       document.execCommand(cmd, false, value !== undefined ? value : null);
     } catch (e) {}
@@ -319,7 +343,7 @@
     const wrap = document.getElementById('wdRecentDocsList');
     if (!wrap) return;
     try {
-      const q = (filterQuery || document.getElementById('wdHomeSearch')?.value || '').trim().toLowerCase();
+      const q = (filterQuery || '').trim().toLowerCase();
       const raw = await global.WordStorage.listDocs();
       const list = q ? raw.filter((d) => (d.name || '').toLowerCase().includes(q)) : raw;
       if (!wrap.dataset.menuBound) { wrap.dataset.menuBound = '1'; document.addEventListener('click', () => document.querySelectorAll('.sol-recent-menu.open').forEach((m) => m.classList.remove('open'))); }
@@ -328,12 +352,12 @@
         return;
       }
       wrap.innerHTML = list.map((doc) => {
-        const dt = new Date(doc.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        const dt = new Date(doc.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
         return `<div class="es-card sol-recent-row">
           <span class="sol-recent-ic" aria-hidden="true">D</span>
           <div class="sol-recent-main">
             <div class="sol-recent-name" title="${esc(doc.name)}">${esc(doc.name)}</div>
-            <div class="sol-recent-meta">Updated ${esc(dt)} · On this device</div>
+            <div class="sol-recent-meta">${esc(dt)} · On this device</div>
           </div>
           <div class="sol-recent-actions">
             <button type="button" class="es-btn es-btn-word sol-recent-open" onclick="window.wdApp.loadDoc('${esc(doc.id)}')">Open</button>
@@ -1795,10 +1819,9 @@
         const c = document.getElementById('wdHomeSearchClear');
         if (c) c.hidden = !homeSearch.value;
         renderHomeTemplates(homeSearch.value);
-        renderRecentDocs(homeSearch.value);
       });
       const homeClear = document.getElementById('wdHomeSearchClear');
-      if (homeClear) homeClear.onclick = () => { homeSearch.value = ''; homeClear.hidden = true; renderHomeTemplates(''); renderRecentDocs(''); homeSearch.focus(); };
+      if (homeClear) homeClear.onclick = () => { homeSearch.value = ''; homeClear.hidden = true; renderHomeTemplates(''); homeSearch.focus(); };
     }
   }
 

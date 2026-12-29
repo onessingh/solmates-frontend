@@ -67,7 +67,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v975">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v992">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v993">
   <link rel="stylesheet" href="/tools/office/word/word-styles.css?v=v975">
 
   <!-- Client-Side Icons & DOCX Libraries -->
@@ -81,10 +81,11 @@
   <!-- SOLMATES Docs Workspace Bar -->
   <header class="ms-topbar">
     <div class="ms-wb-left">
+      <a class="sol-ed-back" href="/tools/#office" aria-label="Back to Office Suite" title="Back to Office Suite">&#8592;</a><a class="sol-ed-brand" href="/" title="Solmates home">Solmates</a>
       <button type="button" class="ms-top-btn" onclick="window.wdApp.switchView('dashboard')" aria-label="SOLMATES Docs Home" title="SOLMATES Docs Home"><i data-lucide="home" style="width:14px;height:14px;"></i> <span>Home</span></button>
       <span class="ms-app-glyph" title="SOLMATES Docs"><i data-lucide="file-text" style="width:14px;height:14px;"></i> Docs</span>
       <input type="text" id="wdDocNameInput" class="es-wb-name-input" value="Untitled Document" aria-label="Document Name">
-      <span id="wdSaveStatus" class="es-save-badge">Ready</span>
+      <span id="wdSaveStatus" class="es-save-badge" role="status" aria-live="polite" aria-label="Save status: Ready">Ready</span>
     </div>
 
     <div class="es-wb-controls">
@@ -146,12 +147,12 @@
             <div class="ms-rib-group">
               <div class="ms-rib-rows">
                 <div class="ms-rib-row">
-                  <select id="wdFontFamily" class="es-select-mini" title="Font Family (59 Fonts)" style="max-width:135px;">
+                  <select id="wdFontFamily" class="es-select-mini" title="Font Family" style="max-width:135px;">
                     <option value="Inter, sans-serif" selected>Inter</option>
                     <option value="Georgia, serif">Georgia</option>
                     <option value="'Playfair Display', serif">Playfair Display</option>
                   </select>
-                  <button type="button" id="btnWdFontGallery" class="es-tool-btn es-tool-text" title="Visual Font Gallery (59 Fonts)">59 Fonts</button>
+                  <button type="button" id="btnWdFontGallery" class="es-tool-btn es-tool-text" title="Font Gallery">Fonts</button>
                   <select id="wdFontSize" class="es-select-mini" title="Font Size">
                     <option value="8">8</option>
                     <option value="9">9</option>
@@ -184,8 +185,8 @@
                   <button type="button" class="es-tool-btn" data-cmd="italic" title="Italic (Ctrl+I)"><i data-lucide="italic" style="width:14px;height:14px;"></i></button>
                   <button type="button" class="es-tool-btn" data-cmd="underline" title="Underline (Ctrl+U)"><i data-lucide="underline" style="width:14px;height:14px;"></i></button>
                   <button type="button" class="es-tool-btn" data-cmd="strikeThrough" title="Strikethrough"><i data-lucide="strikethrough" style="width:14px;height:14px;"></i></button>
-                  <button type="button" class="es-tool-btn" data-cmd="subscript" title="Subscript">x<sub>2</sub></button>
-                  <button type="button" class="es-tool-btn" data-cmd="superscript" title="Superscript">x<sup>2</sup></button>
+                  <button type="button" class="es-tool-btn" data-cmd="subscript" title="Subscript" aria-label="Subscript">x&#8322;</button>
+                  <button type="button" class="es-tool-btn" data-cmd="superscript" title="Superscript" aria-label="Superscript">x&#178;</button>
                   <label class="es-color-btn" title="Text Color">A<input type="color" id="wdTextColor" value="#0f172a"></label>
                   <label class="es-color-btn" title="Highlight Color">H<input type="color" id="wdHighlightColor" value="#fef08a"></label>
                   <span class="sol-wd-swatches" aria-label="Text colour swatches">
@@ -240,9 +241,9 @@
                     <button type="button" class="wd-style-tile" data-wstyle="normal"><span class="wd-style-sample">AaBb</span><span class="wd-style-lbl">Normal</span></button>
                     <button type="button" class="wd-style-tile" data-wstyle="h1"><span class="wd-style-sample" style="color:#202124;font-weight:700;">AaBb</span><span class="wd-style-lbl">Heading 1</span></button>
                     <button type="button" class="wd-style-tile" data-wstyle="h2"><span class="wd-style-sample" style="color:#202124;font-weight:700;">AaBb</span><span class="wd-style-lbl">Heading 2</span></button>
-                    <button type="button" class="wd-style-tile" data-wstyle="title"><span class="wd-style-sample" style="font-family:'Playfair Display',serif;font-weight:700;font-size:13px;">Title</span><span class="wd-style-lbl">Title</span></button>
-                    <button type="button" class="wd-style-tile" data-wstyle="subtitle"><span class="wd-style-sample" style="color:#475569;font-style:italic;">Sub</span><span class="wd-style-lbl">Subtitle</span></button>
-                    <button type="button" class="wd-style-tile" data-wstyle="quote"><span class="wd-style-sample" style="color:#2563eb;border-left:2px solid #2563eb;padding-left:3px;">Quote</span><span class="wd-style-lbl">Quote</span></button>
+                    <button type="button" class="wd-style-tile" data-wstyle="title"><span class="wd-style-sample" style="font-family:'Playfair Display',serif;font-weight:700;font-size:15px;">AaBb</span><span class="wd-style-lbl">Title</span></button>
+                    <button type="button" class="wd-style-tile" data-wstyle="subtitle"><span class="wd-style-sample" style="color:#475569;font-style:italic;">AaBb</span><span class="wd-style-lbl">Subtitle</span></button>
+                    <button type="button" class="wd-style-tile" data-wstyle="quote"><span class="wd-style-sample" style="color:#2563eb;border-left:2px solid #2563eb;padding-left:3px;font-style:italic;">AaBb</span><span class="wd-style-lbl">Quote</span></button>
                     <button type="button" class="wd-style-tile" data-wstyle="gradient"><span class="wd-style-sample wd-fx-gradient">AaBb</span><span class="wd-style-lbl">Gradient</span></button>
                     <button type="button" class="wd-style-tile" data-wstyle="code"><span class="wd-style-sample" style="font-family:'JetBrains Mono',monospace;background:#f1f5f9;padding:0 3px;">&lt;/&gt;</span><span class="wd-style-lbl">Code</span></button>
                   </div>
@@ -626,7 +627,7 @@
   <script src="/tools/office/word/word-storage.js?v=v973"></script>
   <script src="/tools/office/word/docx-bridge.js?v=v973"></script>
   <script src="/tools/office/word/word-data.js?v=v973"></script>
-  <script src="/tools/office/word/word-app.js?v=v992"></script>
+  <script src="/tools/office/word/word-app.js?v=v993"></script>
   <script src="/tools/office/office-hub.js?v=v975"></script>
 <script>/* Docs navbar: back arrow to Office Suite (leftmost) + title "Solmates" only. */
 (function(){
@@ -660,6 +661,7 @@ function openSheet(rib,title,btn){
   if(openRib===rib){closeSheets();return}
   var tab=q('[data-ribtab="'+rib+'"]'); if(tab)tab.click();
   openRib=rib; document.body.classList.remove('sol-mob-menu-open');
+  var deck=q('.ms-ribbon-deck'); if(deck)deck.scrollTop=0;
   document.body.classList.add('sol-mob-sheet-open');
   var h=q('.sol-mob-sheet-head .sol-mob-sheet-title'); if(h)h.textContent=title;
   document.querySelectorAll('.sol-mob-tabs button').forEach(function(b){b.classList.toggle('active',b===btn)});
@@ -681,7 +683,8 @@ function build(){
     x.setAttribute('aria-label','Done'); x.textContent='Done';
     x.addEventListener('click',closeSheets); head.appendChild(x); deck.insertBefore(head,deck.firstChild);}
   var menu=document.createElement('div'); menu.className='sol-mob-menu';
-  menu.setAttribute('role','menu'); menu.innerHTML='<h3>More</h3>';
+  menu.setAttribute('role','menu'); menu.innerHTML='<div class="sol-mob-menu-head"><h3>More</h3><button type="button" class="sol-mob-menu-done" aria-label="Done">Done</button></div>';
+  menu.querySelector('.sol-mob-menu-done').addEventListener('click',closeSheets);
   CFG.menu.forEach(function(it){
     var b=document.createElement('button'); b.type='button';
     b.innerHTML='<span class="sol-mob-menu-ic">'+(it.icon||'\u2022')+'</span><span>'+it.label+'</span>';
