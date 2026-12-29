@@ -543,4 +543,142 @@
 })();
 
 </script>
+<script>
+/* Design Studio back/title polish (wrapper only, fail-silent):
+   1. SOLMATES title/logo click -> main homepage '/', like Sheets/Docs/Slides.
+      The Office Suite button is untouched.
+   2. Editor panel/sheet open + phone Back -> close the panel first;
+      second Back exits the editor as before. Implemented with one extra
+      history entry pushed while a panel is open; manually closing the
+      panel removes that entry again so history chains stay clean. */
+(function(){
+  function norm(s){return (s||'').replace(/\s+/g,' ').trim();}
+  function isEditor(){return /\/design\/[^/]+\/edit/.test(location.hash||'');}
+
+  /* ---------- 1. Title/logo -> main homepage ---------- */
+  document.addEventListener('click',function(ev){
+    try{
+      var el=ev.target;
+      for(var up=0;up<6&&el&&el!==document.body;up++,el=el.parentElement){
+        if(!el.getBoundingClientRect) continue;
+        var r=el.getBoundingClientRect();
+        if(r.top>110||r.left>300||r.width>340||r.height>110) continue;
+        var t=norm(el.textContent);
+        var alt=(el.getAttribute&&(el.getAttribute('alt')||el.getAttribute('aria-label')))||'';
+        if(/office suite/i.test(t)||/^\+\s*create$/i.test(t)) return;
+        if((/solmates/i.test(t)&&t.length<48)||/solmates/i.test(alt)){
+          ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+          location.href='/';
+          return;
+        }
+      }
+    }catch(e){}
+  },true);
+
+  /* ---------- 2. Panel-open back guard ---------- */
+  var guardActive=false, ignoreNextPop=false, wasOpen=false, lastSheet=null;
+  function visible(el){
+    try{
+      var r=el.getBoundingClientRect(),st=getComputedStyle(el);
+      return r.width>4&&r.height>4&&st.display!=='none'&&st.visibility!=='hidden'&&st.opacity!=='0';
+    }catch(e){return false;}
+  }
+  function findSheet(){
+    if(!isEditor()||window.innerWidth>900) return null;
+    var vw=window.innerWidth,vh=window.innerHeight,best=null,bestArea=0;
+    var nodes=document.querySelectorAll('#root div,#root section,#root aside,#root [role="dialog"]');
+    for(var i=0;i<nodes.length;i++){
+      var el=nodes[i];
+      if(el.id==='sol-size-guide'||el.id==='sol-quick-toast'||el.id==='sol-design-fit') continue;
+      var r; try{r=el.getBoundingClientRect();}catch(e){continue;}
+      if(r.width<vw*0.6||r.height<170||r.height>vh*0.88) continue;
+      if(r.top<vh*0.22||r.bottom<vh-170) continue;
+      if(!visible(el)) continue;
+      var t=norm(el.textContent);
+      if(t.length<4||t.length>6000) continue;
+      var hasClose=false,btns=el.querySelectorAll('button,[role="button"]');
+      for(var j=0;j<btns.length;j++){
+        var bt=norm(btns[j].textContent);
+        var bl=(btns[j].getAttribute&&btns[j].getAttribute('aria-label'))||'';
+        if(/^(done|close|×|✕|x)$/i.test(bt)||/close/i.test(bl)){hasClose=true;break;}
+      }
+      var keyword=/templates|elements|photos|uploads|apps|layers|background|magic eraser|qr code|charts|video|reels|fonts|colours|colors|effects|filters|stickers|shapes/i.test(t);
+      if(!hasClose&&!keyword) continue;
+      if(el.querySelector&&el.querySelector('canvas')&&!hasClose) continue;
+      var area=r.width*r.height;
+      /* Prefer the smallest qualifying sheet (innermost panel), not the
+         whole editor column that happens to contain it. */
+      if(!best||area<bestArea){best=el;bestArea=area;}
+    }
+    return best;
+  }
+  function closeSheet(){
+    try{
+      var sheet=lastSheet&&document.contains(lastSheet)?lastSheet:findSheet();
+      if(sheet){
+        var btns=sheet.querySelectorAll('button,[role="button"]');
+        for(var i=0;i<btns.length;i++){
+          var bt=norm(btns[i].textContent);
+          var bl=(btns[i].getAttribute&&btns[i].getAttribute('aria-label'))||'';
+          if(/^(done|close|×|✕)$/i.test(bt)||/close/i.test(bl)){btns[i].click();return;}
+        }
+      }
+      /* Fallback: tap the active bottom-nav tab again to toggle it shut. */
+      var vh=window.innerHeight;
+      var tabs=document.querySelectorAll('#root button,#root [role="tab"]');
+      for(var j=0;j<tabs.length;j++){
+        var r=tabs[j].getBoundingClientRect();
+        if(r.top<vh-130||!visible(tabs[j])) continue;
+        var cls=(tabs[j].className&&tabs[j].className.toString())||'';
+        if(tabs[j].getAttribute('aria-selected')==='true'||/active|selected/i.test(cls)){tabs[j].click();return;}
+      }
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    }catch(e){}
+  }
+  var lastCheck=0;
+  function checkPanel(){
+    var now=Date.now(); if(now-lastCheck<250) return; lastCheck=now;
+    try{
+      if(!isEditor()){wasOpen=false;lastSheet=null;return;}
+      var sheet=findSheet();
+      var open=!!sheet;
+      if(open) lastSheet=sheet;
+      if(open&&!wasOpen&&!guardActive){
+        try{history.pushState({solPanelGuard:1},'',location.href);guardActive=true;}catch(e){}
+      }else if(!open&&wasOpen&&guardActive){
+        /* Panel closed by hand: drop the guard entry so the next Back
+           exits the editor instead of landing on a dead entry. */
+        guardActive=false; ignoreNextPop=true;
+        try{history.back();}catch(e){ignoreNextPop=false;}
+      }
+      wasOpen=open;
+    }catch(e){}
+  }
+  window.addEventListener('popstate',function(){
+    try{
+      if(ignoreNextPop){ignoreNextPop=false;return;}
+      if(guardActive){
+        guardActive=false; wasOpen=false;
+        closeSheet();
+      }
+    }catch(e){}
+  });
+  window.addEventListener('hashchange',function(){
+    /* Router moved (e.g. logo/home tap): reset so a stale guard never
+       swallows a later Back. The extra entry simply behaves like a
+       normal history step back into the editor. */
+    guardActive=false; wasOpen=false; lastSheet=null;
+    setTimeout(checkPanel,600);
+  });
+  try{
+    var mo=new MutationObserver(function(){checkPanel();});
+    document.addEventListener('DOMContentLoaded',function(){
+      try{mo.observe(document.body,{childList:true,subtree:true});}catch(e){}
+      setTimeout(checkPanel,800);
+    });
+    setInterval(checkPanel,700);
+    setTimeout(checkPanel,1600);
+  }catch(e){}
+})();
+</script>
 </body></html>
