@@ -322,25 +322,25 @@
       const q = (filterQuery || document.getElementById('wdHomeSearch')?.value || '').trim().toLowerCase();
       const raw = await global.WordStorage.listDocs();
       const list = q ? raw.filter((d) => (d.name || '').toLowerCase().includes(q)) : raw;
+      if (!wrap.dataset.menuBound) { wrap.dataset.menuBound = '1'; document.addEventListener('click', () => document.querySelectorAll('.sol-recent-menu.open').forEach((m) => m.classList.remove('open'))); }
       if (!list.length) {
-        wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">' + (q ? 'No matching documents' : 'No documents yet. Create a document or open a template to begin.') + '</p></div>';
+        wrap.innerHTML = `<div style="padding:18px; text-align:center; color:var(--es-muted); font-size:13px;">${q ? `No file named “${esc(q)}” was found.` : 'No saved files yet. Open a blank document or a template and it will appear here.'}</div>`;
         return;
       }
       wrap.innerHTML = list.map((doc) => {
         const dt = new Date(doc.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-        const isCurrent = doc.id === state.currentDocId;
         return `<div class="es-card sol-recent-row">
           <span class="sol-recent-ic" aria-hidden="true">D</span>
           <div class="sol-recent-main">
-            <div class="sol-recent-name">${esc(doc.name)} ${isCurrent ? '<span class="es-pill es-pill-green">Active</span>' : ''}</div>
-            <div class="sol-recent-meta">${doc.wordCount || 0} words &middot; Updated ${esc(dt)} &middot; On this device</div>
+            <div class="sol-recent-name" title="${esc(doc.name)}">${esc(doc.name)}</div>
+            <div class="sol-recent-meta">Updated ${esc(dt)} · On this device</div>
           </div>
           <div class="sol-recent-actions">
-            <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.loadDoc('${esc(doc.id)}')">Open</button>
-            <button type="button" class="sol-icon-btn" aria-label="Download ${esc(doc.name)}" title="Download" onclick="window.wdApp.downloadDoc('${esc(doc.id)}')">&#8681;</button>
-            <button type="button" class="sol-icon-btn" aria-label="Delete ${esc(doc.name)}" title="Delete" onclick="window.wdApp.deleteDoc('${esc(doc.id)}')">&#128465;</button>
-            <span class="sol-recent-menu-wrap">
-              <button type="button" class="sol-icon-btn" aria-label="More actions" onclick="window.wdApp.toggleRecentMenu(this)">&#8943;</button>
+            <button type="button" class="es-btn es-btn-word sol-recent-open" onclick="window.wdApp.loadDoc('${esc(doc.id)}')">Open</button>
+            <button type="button" class="sol-recent-icon" title="Download" aria-label="Download ${esc(doc.name)}" onclick="window.wdApp.downloadDoc('${esc(doc.id)}')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button>
+            <button type="button" class="sol-recent-icon" title="Delete" aria-label="Delete ${esc(doc.name)}" onclick="window.wdApp.deleteDoc('${esc(doc.id)}')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+            <span class="sol-recent-more-wrap">
+              <button type="button" class="sol-recent-icon" title="More options" aria-label="More options for ${esc(doc.name)}" onclick="event.stopPropagation();window.wdApp.toggleRecentMenu(this)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
               <span class="sol-recent-menu">
                 <button type="button" onclick="window.wdApp.renameDoc('${esc(doc.id)}')">Rename</button>
                 <button type="button" onclick="window.wdApp.duplicateDoc('${esc(doc.id)}')">Duplicate</button>
