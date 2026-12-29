@@ -12,7 +12,7 @@
   'use strict';
 
   const cleanRef = (val, fallback) => {
-    const s = String(val || fallback || 'A2').trim().toUpperCase().replace(/[^A-Z0-9:$!]/g, '');
+    const s = String(val || fallback || 'A2').trim().toUpperCase().replace(/[^A-Z0-9:$!.]/g, '');
     return s || fallback;
   };
 
@@ -27,7 +27,7 @@
         { key: 'decimals', label: 'Decimal Places', type: 'select', options: ['0', '1', '2'], defaultVal: '2' }
       ],
       generate: (v) => {
-        const a = cleanRef(v.obtained, 'B2'), b = cleanRef(v.total, 'C2'), d = parseInt(v.decimals, 10) || 2;
+        const a = cleanRef(v.obtained, 'B2'), b = cleanRef(v.total, 'C2'), d = (isNaN(parseInt(v.decimals, 10)) ? 2 : parseInt(v.decimals, 10));
         return `=IF(${b}=0, 0, ROUND((${a}/${b})*100, ${d}))`;
       },
       note: 'Guards against #DIV/0! when total is 0 or empty.'

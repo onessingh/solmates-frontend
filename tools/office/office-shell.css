@@ -1935,3 +1935,17 @@ body.sol-hub-mode{background:#fff}
   .es-dashboard-wrap{padding-bottom:104px!important}
   .es-subpage{padding-bottom:104px!important}
 }
+
+/* Sheets phone polish (2026-12-29): chips scroll, toast above bottom bar, slim sheet bar, learn/gen accordion */
+.es-chip-scroll{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px;
+ -webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.es-chip-scroll::-webkit-scrollbar{display:none}
+.es-chip-scroll .es-pill-btn{flex:0 0 auto;white-space:nowrap}
+body.sol-mob-editor #esToast{bottom:calc(132px + env(safe-area-inset-bottom))!important;z-index:10000!important;left:12px;right:12px;text-align:center}
+@media (max-width:768px){
+  #btnAddRows,#btnAddCols{display:none}
+  .es-sheetbar,.es-sheet-tabs-bar{padding:2px 6px!important;min-height:34px}
+  .es-gen-card>summary{padding:2px 0}
+  .es-learn-acc summary{min-height:40px;display:flex;align-items:center}
+  #view-learn .es-card,#fc-generator .es-card{padding:12px}
+}

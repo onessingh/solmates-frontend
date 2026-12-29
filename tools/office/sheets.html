@@ -66,8 +66,8 @@
   })();
   </script>
 
-  <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v975">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v981">
+  <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v984">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v984">
 
   <!-- Client-Side Spreadsheet, Formula, Chart & Icon Libraries -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -108,7 +108,7 @@
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="review">Review</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="editor" data-ribtab="view">View</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="formulas">Formula Hub</button>
-    <button type="button" class="ms-rib-tab es-nav-tab" data-view="templates" id="esTabTemplatesBtn">Templates (100)</button>
+    <button type="button" class="ms-rib-tab es-nav-tab" data-view="templates" id="esTabTemplatesBtn">Templates (110)</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="learn">Learn</button>
     <button type="button" class="ms-rib-tab es-nav-tab" data-view="quiz">Quiz</button>
     <button type="button" class="ms-rib-collapse-btn" title="Collapse or expand command ribbon" onclick="document.body.classList.toggle('ms-ribbon-collapsed');this.textContent=document.body.classList.contains('ms-ribbon-collapsed')?'▼ Ribbon':'▲ Ribbon';">▲ Ribbon</button>
@@ -130,7 +130,7 @@
           </div>
           <label class="sol-home-search">
             <i data-lucide="search" style="width:17px;height:17px;color:#64748b;"></i>
-            <input type="search" id="esHomeSearch" placeholder="Search" aria-label="Search workbooks and templates">
+            <input type="search" id="esHomeSearch" placeholder="File ya template dhundho…" aria-label="Search workbooks and templates">
           </label>
           <div class="sol-g-sec"><h3>Start a new</h3><button type="button" class="sol-g-gallery" onclick="window.esApp.switchView('templates')">Template gallery</button></div>
           <div class="sol-hub-shortcuts" aria-label="Quick start shortcuts">
@@ -147,7 +147,7 @@
         <div class="es-section-box">
           <div class="es-section-header">
             <h3>Recent</h3>
-            <button type="button" class="es-btn es-btn-sm es-btn-primary" onclick="window.esApp.switchView('editor')">Open Active Editor</button>
+            <button type="button" class="es-btn es-btn-sm es-btn-primary" onclick="window.esApp.switchView('editor')">Abhi wali sheet kholo</button>
           </div>
           <div class="es-notice-banner" id="esStorageNotice"></div>
           <div id="esRecentWorkbooksList" class="es-cards-grid"></div>
@@ -155,7 +155,7 @@
 
         <div class="es-section-box" style="margin-bottom:16px;">
           <div class="sol-home-sec-head">
-            <h3>Templates</h3>
+            <h3>Popular templates</h3>
             <button type="button" class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.switchView('templates')">Template gallery</button>
           </div>
           <div id="esHomeTemplatesGrid" class="es-cards-grid"></div>
@@ -233,11 +233,10 @@
             <div class="ms-rib-group">
               <div class="ms-rib-rows">
                 <div class="ms-rib-row">
-                  <select id="esFontFamily" class="es-select-mini" title="Font Family (59 Fonts)" style="max-width:130px;">
+                  <select id="esFontFamily" class="es-select-mini" title="Font chuno" style="max-width:130px;">
                     <option value="Inter, sans-serif" selected>Inter</option>
                     <option value="Georgia, serif">Georgia</option>
                   </select>
-                  <button type="button" id="btnEsFontGallery" class="es-tool-btn es-tool-text" title="Visual Font Gallery (59 Fonts)">59 Fonts</button>
                   <select id="esFontSize" class="es-select-mini" title="Font Size">
                     <option value="8">8</option>
                     <option value="9">9</option>
@@ -525,9 +524,9 @@
 
         <!-- Formula Bar & Name Box -->
         <div class="es-formula-bar">
-          <input type="text" id="esNameBox" class="es-name-box" value="A1" title="Active Cell / Jump to Range (e.g. B5 or A1:D6)" aria-label="Cell Name Box">
+          <input type="text" id="esNameBox" class="es-name-box" value="A1" title="Cell ka naam — yahan B5 likhkar us cell par jao" aria-label="Cell Name Box">
           <span class="es-fx-badge" title="Open Formula Center" onclick="window.esApp.switchView('formulas')">fx</span>
-          <input type="text" id="esFormulaInput" class="es-formula-input" placeholder="=formula" aria-label="Formula Bar">
+          <input type="text" id="esFormulaInput" class="es-formula-input" placeholder="Yahan value ya =formula likho" aria-label="Formula Bar">
           <button type="button" id="btnFxApply" class="es-btn es-btn-sm es-btn-green es-fx-apply-btn" title="Apply value/formula to active cell">✓</button>
           <button type="button" id="btnMobileRangeMode" class="es-btn es-btn-sm es-mobile-range-btn" title="Tap Range Select Mode: tap start cell/row/col then end cell/row/col">Range</button>
           <button type="button" id="btnMobileActions" class="es-btn es-btn-sm es-mobile-act-btn" title="Cell / Row / Column Actions Menu">⋮</button>
@@ -637,14 +636,14 @@
         <div class="es-section-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
             <div>
-              <h2 style="margin:0 0 4px; font-size:20px;">Ready-Made Excel &amp; 7–8 Sheet Suites (<span id="esTplTotalCount">110</span> Workbooks)</h2>
-              <p style="margin:0; font-size:13px; color:var(--es-muted);">Live sheet &amp; multi-tab previews — click <strong>Open &amp; Edit</strong> to load 7–8 connected worksheets &amp; formulas into Excel or export as <code>.xlsx</code>.</p>
+              <h2 style="margin:0 0 4px; font-size:20px;">Ready templates (<span id="esTplTotalCount">110</span>) — tap karke kholo, edit karo</h2>
+              <p style="margin:0; font-size:13px; color:var(--es-muted);">Har template me formula pehle se lage hain. <strong>Kholo aur edit karo</strong> dabao, sheet khul jayegi. Kuch bade pack me 7–8 sheet ek saath hain.</p>
             </div>
           </div>
           <div class="es-search-row" style="margin-bottom:10px;">
-            <input type="text" id="esTplSearch" class="es-search-input" placeholder="Search 100 Excel templates (e.g. marksheet, gst, emi, salary, roas, cash flow, budget)...">
+            <input type="text" id="esTplSearch" class="es-search-input" placeholder="Template dhundho — marksheet, gst, salary, budget…">
           </div>
-          <div id="esTplCats" class="es-subnav" style="margin-bottom:0;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span id="esTplResultCount" style="font-size:12px;color:var(--es-muted);font-weight:700;"></span><button type="button" class="es-btn es-btn-sm" onclick="var i=document.getElementById('esTplSearch');i.value='';i.dispatchEvent(new Event('input'))">Search saaf karo ✕</button></div><div id="esTplCats" class="es-subnav es-chip-scroll" style="margin-bottom:0;"></div>
         </div>
         <div id="esTemplatesGrid" class="es-cards-grid"></div>
       </div>
@@ -717,14 +716,14 @@
   <script src="/tools/pdf-tools/excel-studio/formula-plugins.js?v=v973"></script>
   <script src="/tools/pdf-tools/excel-studio/formula-catalog.js?v=v973"></script>
   <script src="/tools/pdf-tools/excel-studio/task-finder-data.js?v=v973"></script>
-  <script src="/tools/pdf-tools/excel-studio/formula-generators.js?v=v973"></script>
+  <script src="/tools/pdf-tools/excel-studio/formula-generators.js?v=v984"></script>
   <script src="/tools/pdf-tools/excel-studio/templates-data.js?v=v973"></script>
   <script src="/tools/pdf-tools/excel-studio/learn-quiz-data.js?v=v973"></script>
   <script src="/tools/pdf-tools/excel-studio/storage-db.js?v=v973"></script>
   <script src="/tools/pdf-tools/excel-studio/xlsx-bridge.js?v=v973"></script>
   <script src="/tools/pdf-tools/excel-studio/charts-manager.js?v=v973"></script>
   <script src="/tools/pdf-tools/excel-studio/grid-editor.js?v=v973"></script>
-  <script src="/tools/pdf-tools/excel-studio/app.js?v=v975"></script>
+  <script src="/tools/pdf-tools/excel-studio/app.js?v=v984"></script>
   <script src="/tools/office/office-hub.js?v=v975"></script>
 
 <script>/* SOLMATES mobile editor UI (phone only): bottom tab bar + bottom sheets.

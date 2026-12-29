@@ -28,7 +28,7 @@
   let autoSaveTimer = null;
   let activeChartConfig = null;
 
-  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
   function showToast(msg, isError = false) {
     const el = document.getElementById('esToast');
@@ -45,8 +45,14 @@
     document.querySelectorAll('.ms-rib-panel').forEach(p => p.classList.toggle('active', p.id === `excelRib-${activeRibbonTab}`));
   }
 
-  function switchView(viewName, ribTab) {
+  let _histInit = false;
+  function switchView(viewName, ribTab, fromHistory) {
+    const _changed = activeView !== viewName;
     activeView = viewName;
+    if (!fromHistory && _histInit && _changed) {
+      try { history.pushState({ view: viewName, rib: ribTab || activeRibbonTab }, '', '#' + viewName); } catch (_) {}
+    }
+    if (_changed) window.scrollTo(0, 0);
     if (viewName === 'editor' && ribTab) activeRibbonTab = ribTab;
     document.querySelectorAll('.es-nav-tab').forEach(b => {
       const sameView = b.dataset.view === viewName;
@@ -204,11 +210,15 @@
   }
 
   function insertFormulaIntoEditor(formulaStr, jumpToEditor = true) {
-    if (!controller) return;
-    if (jumpToEditor) switchView('editor');
+    if (!controller) { showToast('Pehle ek sheet kholo, phir formula daalo.', true); return; }
+    if (!formulaStr) { showToast('Formula khaali hai.', true); return; }
     const sel = controller.getNormSel();
+    const addr = G.addrToStr(sel.activeR, sel.activeC);
+    const existing = controller.getCellRaw ? controller.getCellRaw(sel.activeR, sel.activeC) : '';
+    if (existing && String(existing).trim() && !confirm(`Cell ${addr} me pehle se "${existing}" hai.\nUske upar ye formula likh dun?\n${formulaStr}`)) return;
+    if (jumpToEditor) switchView('editor');
     controller.setCellRaw(sel.activeR, sel.activeC, formulaStr);
-    showToast(`Inserted ${formulaStr} into ${G.addrToStr(sel.activeR, sel.activeC)}`);
+    showToast(`Formula ${addr} cell me lag gaya: ${formulaStr}`);
   }
 
   function loadSampleFormulaInEditor(entry) {
@@ -236,12 +246,33 @@
   }
 
   // ========== DASHBOARD ==========
+  const TPL_CAT_MAP = { 'Academic': 'Academic & MBA', 'Academic & HR': 'Academic & MBA', 'Personal Finance': 'Personal & Tax', 'HR & Recruitment': 'HR & Payroll', 'Operations': 'Inventory & Ops', 'Business & Tax': 'Business & Finance' };
+  const tplCat = (t) => TPL_CAT_MAP[t.category] || t.category;
+  const TPL_SYN = { marksheet:'marks result grade', 'mark sheet':'marks result', payslip:'salary payroll', 'salary slip':'salary payroll', cashflow:'cash flow', pnl:'profit loss', 'profit and loss':'profit loss p&l', 'gst invoice':'gst', 'gst bill':'gst', 'attendance register':'attendance', 'stock tracker':'inventory stock', 'emi calculator':'emi loan', 'loan calculator':'loan emi', 'roas calculator':'roas ads', 'cgpa calculator':'cgpa sgpa', 'sgpa calculator':'sgpa cgpa', result:'marks result', bill:'invoice gst', khata:'ledger account', tankhwah:'salary payroll', haziri:'attendance' };
+  function tplScore(tpl, q) {
+    q = (q || '').trim().toLowerCase(); if (!q) return 1;
+    let expanded = q; Object.keys(TPL_SYN).forEach(k => { if (q.includes(k)) expanded += ' ' + TPL_SYN[k]; });
+    const hay = (tpl.name + ' ' + tplCat(tpl) + ' ' + tpl.desc + ' ' + tpl.id.replace(/-/g, ' ') + ' ' + (tpl.sheets || []).map(x => x.name).join(' ')).toLowerCase();
+    const squashed = hay.replace(/[^a-z0-9]/g, '');
+    const tokens = expanded.split(/[^a-z0-9&]+/).filter(w => w.length > 1 && !['the','for','and','sheet','template','calculator'].includes(w));
+    if (!tokens.length) return hay.includes(q) ? 1 : 0;
+    let score = 0;
+    for (const tok of tokens) {
+      const hit = tok.length <= 3 ? new RegExp('\\b' + tok + '\\b').test(hay) : hay.includes(tok);
+      if (hit) score += tpl.name.toLowerCase().includes(tok) ? 3 : 1;
+      else if (squashed.includes(tok.replace(/[^a-z0-9]/g, ''))) score += 1;
+    }
+    // exact phrase in name ranks first (e.g. gst -> GST template on top)
+    if (tpl.name.toLowerCase().includes(q)) score += 10;
+    return score >= Math.min(tokens.length, 2) ? score : 0;
+  }
+  const tplMatches = (tpl, q) => tplScore(tpl, q) > 0;
   function renderHomeTemplates(filterQ) {
     const grid = document.getElementById('esHomeTemplatesGrid');
     if (!grid || !TemplatesApi) return;
     const q = (filterQ || '').trim().toLowerCase();
     const all = TemplatesApi.TEMPLATES || [];
-    const list = (q ? all.filter(t => (t.name + ' ' + t.category + ' ' + t.desc).toLowerCase().includes(q)) : all).slice(0, 6);
+    const list = (q ? all.map(t => [tplScore(t, q), t]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).map(x => x[1]) : all.filter(t => !t.isMultiPagePack).slice(0, 6)).slice(0, 6);
     if (!list.length) {
       grid.innerHTML = '<div class="es-card"><p class="es-card-desc">No matching spreadsheet templates.</p></div>';
       return;
@@ -252,7 +283,7 @@
       <div class="es-card">
         ${buildExcelMiniPreviewHtml(tpl)}
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; gap:6px; flex-wrap:wrap;">
-          <span class="es-tag es-tag-blue">${esc(tpl.category)}</span>
+          <span class="es-tag es-tag-blue">${esc(tplCat(tpl))}</span>
           <span style="font-size:11px;font-weight:700;color:var(--es-muted);">${nSheets > 1 ? `${nSheets} Sheets` : `${(tpl.sheets?.[0]?.data?.length || 1) - 1} rows`}</span>
         </div>
         <h3 style="margin:2px 0 0; font-size:15px;">${esc(tpl.name)}</h3>
@@ -267,11 +298,11 @@
     const listEl = document.getElementById('esRecentWorkbooksList');
     if (!listEl) return;
     try {
-      const q = (filterQ || document.getElementById('esHomeSearch')?.value || '').trim().toLowerCase();
+      const q = (filterQ !== undefined && filterQ !== null ? filterQ : (document.getElementById('esHomeSearch')?.value || '')).trim().toLowerCase();
       const raw = await Storage.listWorkbooks();
       const workbooks = q ? raw.filter(w => (w.name || '').toLowerCase().includes(q)) : raw;
       if (!workbooks.length) {
-        listEl.innerHTML = `<div style="padding:18px; text-align:center; color:var(--es-muted); font-size:13px;">No saved local workbooks yet. Create a spreadsheet or open a template to auto-save it here.</div>`;
+        listEl.innerHTML = `<div style="padding:18px; text-align:center; color:var(--es-muted); font-size:13px;">${q ? `“${esc(q)}” naam ki koi file nahi mili.` : 'Abhi koi file save nahi hai. Upar Blank Sheet ya koi template kholo, file yahin dikhegi.'}</div>`;
         return;
       }
       listEl.innerHTML = workbooks.map(wb => {
@@ -301,14 +332,14 @@
                 <div style="font-weight:700; font-size:14px;">${esc(wb.name)}</div>
                 <div style="font-size:11.5px; color:var(--es-muted); margin-top:2px;">Updated ${esc(dt)}</div>
               </div>
-              <span class="es-tag">Local</span>
+              <span class="es-tag">Is device par</span>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
               <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.openSavedWb('${esc(wb.id)}')">Open</button>
               <button class="es-btn es-btn-sm" onclick="window.esApp.renameSavedWb('${esc(wb.id)}', '${esc(wb.name)}')">Rename</button>
-              <button class="es-btn es-btn-sm" onclick="window.esApp.dupSavedWb('${esc(wb.id)}')">Duplicate</button>
-              <button class="es-btn es-btn-sm" onclick="window.esApp.downloadSavedWb('${esc(wb.id)}')">.XLSX</button>
-              <button class="es-btn es-btn-sm es-btn-danger" onclick="window.esApp.deleteSavedWb('${esc(wb.id)}', '${esc(wb.name)}')">Delete</button>
+              <button class="es-btn es-btn-sm" onclick="window.esApp.dupSavedWb('${esc(wb.id)}')">Copy banao</button>
+              <button class="es-btn es-btn-sm" onclick="window.esApp.downloadSavedWb('${esc(wb.id)}')">Download</button>
+              <button class="es-btn es-btn-sm" onclick="window.esApp.deleteSavedWb('${esc(wb.id)}', '${esc(wb.name)}')">Hatao</button>
             </div>
           </div>
         `;
@@ -339,7 +370,7 @@
     }
 
     let matches = query.trim() ? TaskFinder.searchTasks(query) : TaskFinder.TASKS.slice();
-    if (activeTaskCat !== 'ALL') matches = matches.filter(t => t.categoryId === activeTaskCat);
+    if (!query.trim() && activeTaskCat !== 'ALL') matches = matches.filter(t => t.categoryId === activeTaskCat);
 
     if (!matches.length) {
       resultsEl.innerHTML = `<div class="es-section-box" style="text-align:center;">No exact task matched "${esc(query)}". Try keywords like <strong>profit</strong>, <strong>percentage</strong>, <strong>gst</strong>, <strong>emi</strong>, <strong>attendance</strong>, <strong>duplicate</strong>, or <strong>rank</strong>.</div>`;
@@ -360,7 +391,7 @@
           <div class="es-cards-grid">
             ${task.formulas.map(fm => `
               <div class="es-card" style="box-shadow:none; background:var(--es-surface-2);">
-                <div class="sol-lq-preview" onclick="window.esApp.insertFormula('${esc(fm.formula.replace(/'/g, "\\'"))}')" title="Click preview to insert into sheet">
+                <div class="sol-lq-preview" title="Formula preview">
                   <div class="sol-lq-winbar">
                     <span class="sol-lq-dots"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#10b981"></i> ${esc(fm.name)}</span>
                     <span>Output: ${esc(fm.expectedResult)}</span>
@@ -384,8 +415,8 @@
                 <div style="font-size:11.5px; color:var(--es-muted);"><strong>Example:</strong> ${esc(fm.practicalExample)}</div>
                 ${fm.alternatives?.length ? `<div style="font-size:11px; color:var(--es-muted);"><strong>Alternatives:</strong> ${esc(fm.alternatives.join(', '))}</div>` : ''}
                 <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
-                  <button class="es-btn es-btn-sm" onclick="window.esApp.copyText('${esc(fm.formula.replace(/'/g, "\\'"))}')">Copy Formula</button>
-                  <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertFormula('${esc(fm.formula.replace(/'/g, "\\'"))}')">Insert into Spreadsheet</button>
+                  <button class="es-btn es-btn-sm" onclick="window.esApp.copyText('${esc(fm.formula.replace(/'/g, "\\'"))}')">Copy karo</button>
+                  <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertFormula('${esc(fm.formula.replace(/'/g, "\\'"))}')">Sheet me daalo</button>
                 </div>
               </div>
             `).join('')}
@@ -403,18 +434,10 @@
       g.fields.forEach(f => defaults[f.key] = f.defaultVal);
       const initialFormula = g.generate(defaults);
       return `
-        <div class="es-card" data-gen-id="${esc(g.id)}">
-          <div class="sol-lq-preview" onclick="window.esApp.insertGen('${esc(g.id)}')" title="Click to insert generated formula">
-            <div class="sol-lq-winbar">
-              <span class="sol-lq-dots"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#10b981"></i> Formula Builder</span>
-              <span>Live Preview</span>
-            </div>
-            <div class="sol-lq-stage">
-              <div class="sol-lq-fxbar" id="gen-preview-${esc(g.id)}" style="margin-bottom:0;">${esc(initialFormula)}</div>
-            </div>
-          </div>
-          <h4 style="margin:0; font-size:15px;">${esc(g.title)}</h4>
-          <p style="margin:0; font-size:12px; color:var(--es-muted);">${esc(g.desc)}</p>
+        <details class="es-card es-gen-card" data-gen-id="${esc(g.id)}">
+          <summary style="cursor:pointer;list-style:none;"><h4 style="margin:0; font-size:15px;display:inline;">${esc(g.title)}</h4>
+          <p style="margin:4px 0 0; font-size:12px; color:var(--es-muted);">${esc(g.desc)}</p>
+          <span style="font-size:11px;color:#047857;font-weight:700;">Tap karke kholo ▾</span></summary>
           <div style="display:flex; flex-direction:column; gap:7px; margin:4px 0;">
             ${g.fields.map(fld => `
               <label style="font-size:11.5px; font-weight:600; display:flex; flex-direction:column; gap:3px;">
@@ -427,11 +450,12 @@
             `).join('')}
           </div>
           <div style="font-size:11px; color:var(--es-muted);">${esc(g.note)}</div>
+          <div class="sol-lq-fxbar" id="gen-preview-${esc(g.id)}" style="margin:6px 0;">${esc(initialFormula)}</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="es-btn es-btn-sm" onclick="window.esApp.copyGen('${esc(g.id)}')">Copy Formula</button>
-            <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertGen('${esc(g.id)}')">Insert into Selected Cell</button>
+            <button class="es-btn es-btn-sm" onclick="window.esApp.copyGen('${esc(g.id)}')">Copy karo</button>
+            <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertGen('${esc(g.id)}')">Selected cell me daalo</button>
           </div>
-        </div>
+        </details>
       `;
     }).join('');
 
@@ -461,7 +485,8 @@
     const filtered = catalogWithCompat.filter(f => {
       if (activeLibCat !== 'ALL' && f.category !== activeLibCat) return false;
       if (!q) return true;
-      return f.name.toLowerCase().includes(q) || f.summary.toLowerCase().includes(q) || f.syntax.toLowerCase().includes(q);
+      const hay = (f.name + ' ' + f.summary + ' ' + f.syntax + ' ' + (f.difficulty || '')).toLowerCase();
+      return q.split(/\s+/).every(w => hay.includes(w));
     });
 
     gridEl.innerHTML = filtered.map(item => {
@@ -471,14 +496,15 @@
         <div class="es-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
             <strong style="font-size:15px; color:var(--es-accent);">${esc(item.name)}</strong>
-            <span class="es-tag ${isOk ? '' : 'es-tag-warn'}">${isOk ? 'Engine Verified' : 'Compat Note'}</span>
+            <span class="es-tag ${isOk ? '' : 'es-tag-warn'}">${isOk ? 'Sheet me chalega' : 'Dhyan do'}</span>
           </div>
           <div style="font-size:11.5px; color:var(--es-muted);">${esc(cat ? cat.name : item.category)} • ${esc(item.difficulty)}</div>
           <p style="margin:0; font-size:12.5px; line-height:1.45;">${esc(item.summary)}</p>
           <div class="es-code-box" style="font-size:11.5px;">${esc(item.syntax)}</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:auto;">
-            <button class="es-btn es-btn-sm es-btn-primary" onclick="window.esApp.openExplainer('${esc(item.name)}')">Explain & Example</button>
-            <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.tryFormula('${esc(item.name)}')">Try in Sheet</button>
+            <button class="es-btn es-btn-sm es-btn-primary" onclick="window.esApp.openExplainer('${esc(item.name)}')">Samjho + Example</button>
+            <button class="es-btn es-btn-sm" onclick="window.esApp.copyText('${esc(item.example.formula.replace(/'/g, "\\'"))}')">Copy</button>
+            <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertFormula('${esc(item.example.formula.replace(/'/g, "\\'"))}')">Cell me daalo</button>
           </div>
         </div>
       `;
@@ -507,11 +533,12 @@
             <p style="margin:0; font-size:14px; color:var(--es-muted);">${esc(item.summary)}</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="search" class="es-search-input" style="max-width:170px;padding:7px 10px;" placeholder="Formula dhundho…" aria-label="Formula search" oninput="var q=this.value.toLowerCase();this.nextElementSibling.querySelectorAll('option').forEach(function(o){o.hidden=q&&o.value.toLowerCase().indexOf(q)<0})">
             <select class="es-select-mini" style="height:34px;" onchange="window.esApp.openExplainer(this.value)">
               ${catalogWithCompat.map(f => `<option value="${esc(f.name)}" ${f.name === item.name ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}
             </select>
-            <button class="es-btn" onclick="window.esApp.copyText('${esc(item.example.formula.replace(/'/g, "\\'"))}')">Copy Formula</button>
-            <button class="es-btn es-btn-green" onclick="window.esApp.tryFormula('${esc(item.name)}')">Try in Spreadsheet</button>
+            <button class="es-btn" onclick="window.esApp.copyText('${esc(item.example.formula.replace(/'/g, "\\'"))}')">Copy karo</button>
+            <button class="es-btn es-btn-green" onclick="window.esApp.tryFormula('${esc(item.name)}')">Example sheet kholo</button>
           </div>
         </div>
 
@@ -522,6 +549,7 @@
           </div>
         ` : ''}
 
+        <button class="es-btn es-btn-sm" style="margin-bottom:10px;" onclick="window.esApp.setFormulaTab('library')">← Library par wapas</button>
         <div class="es-cards-grid">
           <div class="es-card" style="box-shadow:none; background:var(--es-surface-2);">
             <h4 style="margin:0;">Syntax & Arguments</h4>
@@ -599,9 +627,9 @@
 
     if (catsHost) {
       const suiteCount = all.filter(t => t.isMultiPagePack || (t.sheets && t.sheets.length >= 7)).length;
-      const cats = ['ALL', 'SUITES', ...Array.from(new Set(all.map(t => t.category)))];
+      const cats = ['ALL', 'SUITES', ...Array.from(new Set(all.map(t => tplCat(t))))];
       catsHost.innerHTML = cats.map(c => {
-        const label = c === 'ALL' ? `All (${all.length})` : (c === 'SUITES' ? `7–8 Sheet Suites (${suiteCount})` : c);
+        const label = c === 'ALL' ? `Sab (${all.length})` : (c === 'SUITES' ? `Bade pack, 7–8 sheet (${suiteCount})` : `${c} (${all.filter(t => tplCat(t) === c).length})`);
         return `<button type="button" class="es-pill-btn ${activeTplCat === c ? 'active' : ''}" data-tcat="${esc(c)}">${esc(label)}</button>`;
       }).join('');
       catsHost.querySelectorAll('[data-tcat]').forEach(btn => {
@@ -614,16 +642,16 @@
     }
 
     const q = (searchEl?.value || '').trim().toLowerCase();
-    const filtered = all.filter(tpl => {
-      if (activeTplCat === 'SUITES') {
-        if (!tpl.isMultiPagePack && (!tpl.sheets || tpl.sheets.length < 7)) return false;
-      } else if (activeTplCat !== 'ALL' && tpl.category !== activeTplCat) return false;
-      if (!q) return true;
-      return (tpl.name + ' ' + tpl.category + ' ' + tpl.desc).toLowerCase().includes(q);
-    });
+    const filtered = all.map(tpl => [tplScore(tpl, q), tpl]).filter(([sc, tpl]) => {
+      if (activeTplCat === 'SUITES') { if (!tpl.isMultiPagePack && (!tpl.sheets || tpl.sheets.length < 7)) return false; }
+      else if (activeTplCat !== 'ALL' && tplCat(tpl) !== activeTplCat) return false;
+      return sc > 0;
+    }).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+    const rc = document.getElementById('esTplResultCount');
+    if (rc) rc.textContent = q ? `${filtered.length} template mile “${q}” ke liye` : `${filtered.length} template`;
 
     if (!filtered.length) {
-      grid.innerHTML = '<div class="es-card"><p class="es-card-desc">No matching Excel templates found.</p></div>';
+      grid.innerHTML = `<div class="es-card"><p class="es-card-desc">“${esc(q)}” ke liye koi template nahi mila. Dusra shabd try karo — jaise budget, salary, gst, attendance.</p></div>`;
       return;
     }
 
@@ -633,14 +661,14 @@
       <div class="es-card">
         ${buildExcelMiniPreviewHtml(tpl)}
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; gap:6px; flex-wrap:wrap;">
-          <span class="es-tag es-tag-blue">${esc(tpl.category)}</span>
-          <span style="font-size:11px;font-weight:700;color:${nSheets >= 7 ? '#059669' : 'var(--es-muted)'};">${nSheets > 1 ? `${nSheets} Connected Sheets` : `${(tpl.sheets?.[0]?.data?.length || 1) - 1} rows`}</span>
+          <span class="es-tag es-tag-blue">${esc(tplCat(tpl))}</span>
+          <span style="font-size:11px;font-weight:700;color:${nSheets >= 7 ? '#059669' : 'var(--es-muted)'};">${nSheets > 1 ? `${nSheets} sheet ek saath` : `${(tpl.sheets?.[0]?.data?.length || 1) - 1} rows`}</span>
         </div>
         <h3 style="margin:2px 0 0; font-size:15px;">${esc(tpl.name)}</h3>
         <p style="margin:0; font-size:12px; color:var(--es-muted);">${esc(tpl.desc)}</p>
         <div style="display:flex; gap:8px; margin-top:auto; padding-top:6px;">
-          <button class="es-btn es-btn-green" style="flex:1;" onclick="window.esApp.openTemplate('${esc(tpl.id)}')">Open & Edit</button>
-          <button class="es-btn" onclick="window.esApp.downloadTemplate('${esc(tpl.id)}')">.XLSX</button>
+          <button class="es-btn es-btn-green" style="flex:1;" onclick="window.esApp.openTemplate('${esc(tpl.id)}')">Kholo aur edit karo</button>
+          <button class="es-btn" onclick="window.esApp.downloadTemplate('${esc(tpl.id)}')">Download</button>
         </div>
       </div>
     `;
@@ -656,7 +684,8 @@
     const items = LearnQuiz.LEARN_MODULES.filter(m => {
       if (diff !== 'ALL' && m.difficulty !== diff) return false;
       if (!q) return true;
-      return m.title.toLowerCase().includes(q) || m.summary.toLowerCase().includes(q) || m.lessons.join(' ').toLowerCase().includes(q);
+      const hay = (m.title + ' ' + m.summary + ' ' + m.lessons.join(' ') + ' ' + m.difficulty + ' ' + m.tryFormula).toLowerCase().replace(/\s*\+\s*/g, '+');
+      return q.replace(/\s*\+\s*/g, '+').split(/\s+/).every(w => hay.includes(w));
     });
     const samplePreviews = {
       beginners: [['Item', 'Qty', 'Total'], ['Course', '2', '=B2*$B$1']],
@@ -674,10 +703,10 @@
       const rows = samplePreviews[m.id] || [['Input A', 'Input B', 'Formula'], ['100', '20', m.tryFormula]];
       return `
       <div class="es-card">
-        <div class="sol-lq-preview" onclick="window.esApp.insertFormula('${esc(m.tryFormula.replace(/'/g, "\\'"))}')" title="Click preview to insert example formula">
+        <div class="sol-lq-preview" title="Example preview">
           <div class="sol-lq-winbar">
             <span class="sol-lq-dots"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#10b981"></i> Live Formula Sandbox</span>
-            <span>${esc(m.difficulty)}</span>
+            <span>Example</span>
           </div>
           <div class="sol-lq-stage">
             <div class="sol-lq-fxbar">fx ${esc(m.tryFormula)}</div>
@@ -696,10 +725,11 @@
         </div>
         <h3 style="margin:0; font-size:16px;">${esc(m.title)}</h3>
         <p style="margin:0; font-size:12.5px; color:var(--es-muted);">${esc(m.summary)}</p>
+        <details class="es-learn-acc"><summary style="cursor:pointer;font-weight:700;font-size:13px;padding:6px 0;">Lesson kholo (${m.lessons.length} point) ▾</summary>
         <ul style="margin:4px 0; padding-left:18px; font-size:12.5px; line-height:1.45;">
           ${m.lessons.map(l => `<li>${esc(l)}</li>`).join('')}
-        </ul>
-        <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertFormula('${esc(m.tryFormula.replace(/'/g, "\\'"))}')">Insert Example Formula</button>
+        </ul></details>
+        <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertFormula('${esc(m.tryFormula.replace(/'/g, "\\'"))}')">Example formula cell me daalo</button>
       </div>`;
     }).join('') || `<div class="es-section-box">No learning modules match your filter.</div>`;
   }
@@ -1455,19 +1485,24 @@
     openExplainer: (name) => { activeExplainerFormula = name; activeFormulaTab = 'explainer'; switchView('formulas'); },
     tryFormula: (name) => {
       const entry = catalogWithCompat.find(f => f.name === name);
-      if (entry) loadSampleFormulaInEditor(entry);
+      if (entry && confirm(`"${name}" ki example sheet khulegi. Abhi wali sheet badal jayegi (save ki hui file Recent me rahegi). Kholoon?`)) loadSampleFormulaInEditor(entry);
     },
     insertFormula: (formula, jump = true) => insertFormulaIntoEditor(formula, jump),
-    copyText: (txt) => {
-      navigator.clipboard?.writeText(txt).catch(() => {});
-      showToast('Copied formula: ' + txt);
+    copyText: async (txt) => {
+      try { await navigator.clipboard.writeText(txt); showToast('Copy ho gaya: ' + txt); }
+      catch (_) {
+        const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+        ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+        ta.remove(); showToast(ok ? 'Copy ho gaya: ' + txt : 'Copy nahi hua, formula select karke copy karo.', !ok);
+      }
     },
     copyGen: (gid) => {
       const txt = document.getElementById(`gen-preview-${gid}`)?.textContent || '';
       window.esApp.copyText(txt);
     },
     insertGen: (gid) => {
-      const txt = document.getElementById(`gen-preview-${gid}`)?.textContent || '';
+      const txt = (document.getElementById(`gen-preview-${gid}`)?.textContent || '').trim();
+      if (!txt) { showToast('Pehle calculator khol ke values bharo.', true); return; }
       insertFormulaIntoEditor(txt, true);
     },
     openTemplate: async (id) => {
@@ -1789,10 +1824,10 @@
       const fitW = controller.autoFitColumn(controller.selection.activeC);
       showToast(`Auto-fitted column to ${fitW}px`);
     };
-    document.getElementById('btnPrintSheetLayout').onclick = () => {
+    document.getElementById('btnPrintSheetLayout')?.addEventListener('click', () => {
       applyExcelPrintPageCss();
-      document.getElementById('btnPrintSheet').click();
-    };
+      document.getElementById('btnPrintSheet')?.click();
+    });
     const openSheetColorThemesModal = () => {
       const tablePalettes = [
         { name: 'Corporate Navy', headerBg: '#0f2b46', headerFg: '#ffffff', zebraBg: '#f1f5f9', altBg: '#ffffff' },
@@ -1870,13 +1905,13 @@
     const esFf = document.getElementById('esFontFamily');
     if (globalThis.SolFontGallery && esFf) globalThis.SolFontGallery.populateSelect(esFf);
     esFf.onchange = (e) => controller.applyStyle({ fontFamily: e.target.value });
-    document.getElementById('btnEsFontGallery').onclick = () => {
+    document.getElementById('btnEsFontGallery')?.addEventListener('click', () => {
       globalThis.SolFontGallery.open((stack, name) => {
         esFf.value = stack;
         controller.applyStyle({ fontFamily: stack });
         showToast('Applied font: ' + name);
       }, 'SOLMATES Sheets — 59 Visual Fonts');
-    };
+    });
     document.getElementById('esFontSize').onchange = (e) => controller.applyStyle({ fontSize: parseInt(e.target.value, 10) });
     const esSizeSteps = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 28, 36, 48, 72];
     document.getElementById('btnEsFontGrow').onclick = () => {
@@ -1985,8 +2020,8 @@
       controller.applyStyle({ color: '#059669', bold: true });
       showToast('Inserted Unicode bar sparkline.');
     };
-    document.getElementById('esTextColor').oninput = (e) => controller.applyStyle({ color: e.target.value });
-    document.getElementById('esBgColor').oninput = (e) => controller.applyStyle({ bg: e.target.value });
+    ['oninput','onchange'].forEach(ev => { document.getElementById('esTextColor')[ev] = (e) => controller.applyStyle({ color: e.target.value }); });
+    ['oninput','onchange'].forEach(ev => { document.getElementById('esBgColor')[ev] = (e) => controller.applyStyle({ bg: e.target.value }); });
     document.getElementById('btnClearBgColor').onclick = () => controller.applyStyle({ bg: '' });
     document.getElementById('esBorderSelect').onchange = (e) => { controller.applyStyle({ border: e.target.value }); e.target.value = ''; };
     document.getElementById('esNumFormat').onchange = (e) => controller.applyNumberFormat(e.target.value);
@@ -2074,7 +2109,7 @@
     window.addEventListener('afterprint', () => {
       document.querySelectorAll('.es-print-hide-empty').forEach((n) => n.classList.remove('es-print-hide-empty'));
     });
-    document.getElementById('btnPrintSheet').onclick = () => { markPrintUsedBounds(); window.print(); };
+    document.getElementById('btnPrintSheet')?.addEventListener('click', () => { markPrintUsedBounds(); window.print(); });
     document.getElementById('btnDataValid').onclick = openDataValidationModal;
     document.getElementById('btnTextToCols').onclick = openTextToColsModal;
     document.getElementById('esCleanSelect').onchange = (e) => {
@@ -2099,8 +2134,8 @@
     document.getElementById('btnDelSheet').onclick = () => {
       if (confirm(`Delete worksheet "${controller.activeSheet.name}"?`)) controller.deleteSheet(controller.workbook.activeSheetIndex);
     };
-    document.getElementById('btnAddRows').onclick = () => controller.addMoreRows(20);
-    document.getElementById('btnAddCols').onclick = () => controller.addMoreCols(5);
+    document.getElementById('btnAddRows').onclick = () => { controller.addMoreRows(20); showToast('20 nayi rows neeche jud gayi.'); };
+    document.getElementById('btnAddCols').onclick = () => { controller.addMoreCols(5); showToast('5 naye column right me jud gaye.'); };
 
     // Import / Export / Save / New
     const handleFileUpload = async (file) => {
@@ -2130,6 +2165,7 @@
       document.getElementById('esWbNameInput').value = name;
       switchView('editor');
       saveWorkbookNow(false);
+      showToast('Nayi sheet khul gayi. Cell par tap karke likho.');
     };
     document.getElementById('btnDashNew').onclick = createNewWb;
     document.getElementById('btnNewWb').onclick = createNewWb;
@@ -2153,7 +2189,7 @@
     // Nav & search bindings
     document.querySelectorAll('.es-nav-tab').forEach(b => b.onclick = () => switchView(b.dataset.view, b.dataset.ribtab));
     document.querySelectorAll('.es-fc-tab').forEach(b => b.onclick = () => window.esApp.setFormulaTab(b.dataset.fctab));
-    document.getElementById('esTaskSearchInput').oninput = renderTaskFinder;
+    document.getElementById('esTaskSearchInput').oninput = () => { activeTaskCat = 'ALL'; renderTaskFinder(); };
     document.getElementById('esLibSearchInput').oninput = renderFormulaLibrary;
     document.getElementById('esLearnSearch').oninput = renderLearnView;
     document.getElementById('esLearnDiff').onchange = renderLearnView;
@@ -2172,7 +2208,15 @@
     } catch (_) {}
 
     const startDirect = new URLSearchParams(window.location.search).get('open') === 'editor';
-    switchView(startDirect ? 'editor' : 'dashboard', 'home');
+    const hashView = (location.hash || '').replace('#', '');
+    const validViews = ['dashboard', 'editor', 'formulas', 'templates', 'learn', 'quiz'];
+    switchView(startDirect ? 'editor' : (validViews.includes(hashView) ? hashView : 'dashboard'), 'home', true);
+    try { history.replaceState({ view: activeView, rib: 'home' }, '', '#' + activeView); } catch (_) {}
+    _histInit = true;
+    window.addEventListener('popstate', (e) => {
+      const v = (e.state && e.state.view) || 'dashboard';
+      switchView(validViews.includes(v) ? v : 'dashboard', (e.state && e.state.rib) || 'home', true);
+    });
     renderHomeTemplates('');
     await refreshRecentWorkbooks();
     const esHomeSearch = document.getElementById('esHomeSearch');
@@ -2181,6 +2225,12 @@
       esHomeSearch.addEventListener('input', () => {
         renderHomeTemplates(esHomeSearch.value);
         refreshRecentWorkbooks(esHomeSearch.value);
+      });
+      esHomeSearch.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const ts = document.getElementById('esTplSearch');
+        if (ts) ts.value = esHomeSearch.value;
+        switchView('templates');
       });
     }
     if (typeof lucide !== 'undefined') lucide.createIcons();
