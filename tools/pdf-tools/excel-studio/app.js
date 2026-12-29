@@ -286,9 +286,9 @@
           <span class="es-tag es-tag-blue">${esc(tplCat(tpl))}</span>
           <span style="font-size:11px;font-weight:700;color:var(--es-muted);">${nSheets > 1 ? `${nSheets} Sheets` : `${(tpl.sheets?.[0]?.data?.length || 1) - 1} rows`}</span>
         </div>
-        <h3 style="margin:2px 0 0; font-size:15px;">${esc(tpl.name)}</h3>
-        <div style="display:flex; gap:8px; margin-top:auto; padding-top:6px;">
-          <button class="es-btn es-btn-green" style="flex:1;" onclick="window.esApp.openTemplate('${esc(tpl.id)}')">Use Template</button>
+        <h3 class="sol-tpl-title">${esc(tpl.name)}</h3>
+        <div class="sol-tpl-actions">
+          <button class="es-btn es-btn-green sol-tpl-btn" onclick="window.esApp.openTemplate('${esc(tpl.id)}')">Use Template</button>
         </div>
       </div>`;
     }).join('');
@@ -297,6 +297,7 @@
   async function refreshRecentWorkbooks(filterQ) {
     const listEl = document.getElementById('esRecentWorkbooksList');
     if (!listEl) return;
+    if (!listEl.dataset.menuBound) { listEl.dataset.menuBound = '1'; document.addEventListener('click', () => document.querySelectorAll('.sol-recent-menu.open').forEach(m => m.classList.remove('open'))); }
     try {
       const q = (filterQ !== undefined && filterQ !== null ? filterQ : (document.getElementById('esHomeSearch')?.value || '')).trim().toLowerCase();
       const raw = await Storage.listWorkbooks();
@@ -306,7 +307,7 @@
         return;
       }
       listEl.innerHTML = workbooks.map(wb => {
-        const dt = new Date(wb.updatedAt || Date.now()).toLocaleString();
+        const dt = new Date(wb.updatedAt || Date.now()).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
         const sheetCount = (wb.sheets && wb.sheets.length) || 1;
         const firstData = (wb.sheets && wb.sheets[0] && wb.sheets[0].data) || [['A', 'B'], ['', '']];
         const previewRows = firstData.slice(0, 4);
@@ -327,19 +328,21 @@
                 </table>
               </div>
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-              <div>
-                <div style="font-weight:700; font-size:14px;">${esc(wb.name)}</div>
-                <div style="font-size:11.5px; color:var(--es-muted); margin-top:2px;">Updated ${esc(dt)}</div>
-              </div>
-              <span class="es-tag">On this device</span>
+            <div class="sol-recent-main">
+              <div class="sol-recent-name" title="${esc(wb.name)}">${esc(wb.name)}</div>
+              <div class="sol-recent-meta">Updated ${esc(dt)} · On this device</div>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
-              <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.openSavedWb('${esc(wb.id)}')">Open</button>
-              <button class="es-btn es-btn-sm" onclick="window.esApp.renameSavedWb('${esc(wb.id)}', '${esc(wb.name)}')">Rename</button>
-              <button class="es-btn es-btn-sm" onclick="window.esApp.dupSavedWb('${esc(wb.id)}')">Make a copy</button>
-              <button class="es-btn es-btn-sm" onclick="window.esApp.downloadSavedWb('${esc(wb.id)}')">Download</button>
-              <button class="es-btn es-btn-sm" onclick="window.esApp.deleteSavedWb('${esc(wb.id)}', '${esc(wb.name)}')">Delete</button>
+            <div class="sol-recent-actions">
+              <button class="es-btn es-btn-green sol-recent-open" onclick="window.esApp.openSavedWb('${esc(wb.id)}')">Open</button>
+              <button class="sol-recent-icon" title="Download" aria-label="Download ${esc(wb.name)}" onclick="window.esApp.downloadSavedWb('${esc(wb.id)}')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button>
+              <button class="sol-recent-icon" title="Delete" aria-label="Delete ${esc(wb.name)}" onclick="window.esApp.deleteSavedWb('${esc(wb.id)}', '${esc(wb.name)}')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+              <span class="sol-recent-more-wrap">
+                <button class="sol-recent-icon" title="More options" aria-label="More options for ${esc(wb.name)}" onclick="event.stopPropagation();document.querySelectorAll('.sol-recent-menu.open').forEach(m=>{if(m!==this.nextElementSibling)m.classList.remove('open')});this.nextElementSibling.classList.toggle('open')"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                <span class="sol-recent-menu">
+                  <button onclick="window.esApp.renameSavedWb('${esc(wb.id)}', '${esc(wb.name)}')">Rename</button>
+                  <button onclick="window.esApp.dupSavedWb('${esc(wb.id)}')">Make a copy</button>
+                </span>
+              </span>
             </div>
           </div>
         `;
@@ -666,11 +669,11 @@
           <span class="es-tag es-tag-blue">${esc(tplCat(tpl))}</span>
           <span style="font-size:11px;font-weight:700;color:${nSheets >= 7 ? '#059669' : 'var(--es-muted)'};">${nSheets > 1 ? `${nSheets} sheets together` : `${(tpl.sheets?.[0]?.data?.length || 1) - 1} rows`}</span>
         </div>
-        <h3 style="margin:2px 0 0; font-size:15px;">${esc(tpl.name)}</h3>
-        <p style="margin:0; font-size:12px; color:var(--es-muted);">${esc(tpl.desc)}</p>
-        <div style="display:flex; gap:8px; margin-top:auto; padding-top:6px;">
-          <button class="es-btn es-btn-green" style="flex:1;" onclick="window.esApp.openTemplate('${esc(tpl.id)}')">Open &amp; Edit</button>
-          <button class="es-btn" onclick="window.esApp.downloadTemplate('${esc(tpl.id)}')">Download</button>
+        <h3 class="sol-tpl-title">${esc(tpl.name)}</h3>
+        <p class="sol-tpl-desc">${esc(tpl.desc)}</p>
+        <div class="sol-tpl-actions">
+          <button class="es-btn es-btn-green sol-tpl-btn" onclick="window.esApp.openTemplate('${esc(tpl.id)}')">Open &amp; Edit</button>
+          <button class="es-btn sol-tpl-btn sol-tpl-download" onclick="window.esApp.downloadTemplate('${esc(tpl.id)}')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>Download</span></button>
         </div>
       </div>
     `;
