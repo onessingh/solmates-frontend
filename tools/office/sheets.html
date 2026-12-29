@@ -67,7 +67,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v975">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v977">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v978">
 
   <!-- Client-Side Spreadsheet, Formula, Chart & Icon Libraries -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -731,8 +731,110 @@
   <script src="/tools/pdf-tools/excel-studio/app.js?v=v975"></script>
   <script src="/tools/office/office-hub.js?v=v975"></script>
 
-<script>/* Mobile mini formatting bar: triggers existing editor buttons */
-(function(){var items=[{label:'&#8630;',sel:'#btnUndo',aria:'Undo'},{label:'&#8631;',sel:'#btnRedo',aria:'Redo'},{label:'<b>B</b>',sel:'#btnFmtBold',aria:'Bold'},{label:'<i>I</i>',sel:'#btnFmtItalic',aria:'Italic'},{label:'<u>U</u>',sel:'#btnFmtUnderline',aria:'Underline'}];function build(){if(document.querySelector('.sol-mini-bar'))return;var bar=document.createElement('div');bar.className='sol-mini-bar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Quick formatting');items.forEach(function(it){var b=document.createElement('button');b.type='button';b.innerHTML=it.label;b.setAttribute('aria-label',it.aria);b.addEventListener('mousedown',function(e){e.preventDefault()});b.addEventListener('click',function(){var t=document.querySelector(it.sel);if(t)t.click()});bar.appendChild(b)});document.body.appendChild(bar)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build()})();
+<script>/* SOLMATES mobile editor UI (phone only): bottom tab bar + bottom sheets.
+   Triggers the existing ribbon/view/topbar controls; no logic duplicated. */
+(function(){
+var CFG = {"save": "#btnSaveWb", "print": "#btnPrintSheet", "quick": [{"label": "&#8630;", "sel": "#btnUndo", "aria": "Undo"}, {"label": "&#8631;", "sel": "#btnRedo", "aria": "Redo"}, {"label": "<b>B</b>", "sel": "#btnFmtBold", "aria": "Bold"}, {"label": "<i>I</i>", "sel": "#btnFmtItalic", "aria": "Italic"}, {"label": "<u>U</u>", "sel": "#btnFmtUnderline", "aria": "Underline"}, {"label": "&#9776;", "sel": "#btnMobileActions", "aria": "Cell actions"}], "tabs": [{"icon": "Aa", "label": "Format", "rib": "home", "title": "Format cells"}, {"icon": "+", "label": "Insert", "rib": "insert", "title": "Insert"}, {"icon": "&#402;x", "label": "Formula", "rib": "formulas", "title": "Formulas"}, {"icon": "&#8645;", "label": "Data", "rib": "data", "title": "Data"}, {"icon": "&#8943;", "label": "More", "menu": true}], "menu": [{"icon": "&#8962;", "label": "Home (files & templates)", "view": "dashboard"}, {"icon": "&#128196;", "label": "Page Layout", "rib": "pagelayout"}, {"icon": "&#128172;", "label": "Review & Notes", "rib": "review"}, {"icon": "&#128065;", "label": "View", "rib": "view"}, {"icon": "&#402;", "label": "Formula Hub", "view": "formulas"}, {"icon": "&#9783;", "label": "Templates", "view": "templates"}, {"icon": "&#127891;", "label": "Learn", "view": "learn"}, {"icon": "?", "label": "Quiz", "view": "quiz"}, {"icon": "+", "label": "New Workbook", "sel": "#btnNewWb"}, {"icon": "&#128194;", "label": "Open File", "sel": "#btnUploadFile"}, {"icon": "&#8681;", "label": "Export .CSV", "sel": "#btnExportCsv"}, {"icon": "&#128424;", "label": "Print / PDF", "sel": "#btnPrintSheet"}, {"icon": "&#9998;", "label": "Rename Sheet", "sel": "#btnRenameSheet"}, {"icon": "&#10697;", "label": "Duplicate Sheet", "sel": "#btnDupSheet"}, {"icon": "&#128465;", "label": "Delete Sheet", "sel": "#btnDelSheet"}]};
+function q(s){return document.querySelector(s)}
+function clickSel(sel){var t=q(sel); if(t){t.click(); return true} return false}
+var openRib=null;
+function closeSheets(){openRib=null;document.body.classList.remove('sol-mob-sheet-open','sol-mob-menu-open');
+  document.querySelectorAll('.sol-mob-tabs button').forEach(function(b){b.classList.remove('active')})}
+function openSheet(rib,title,btn){
+  if(openRib===rib){closeSheets();return}
+  var tab=q('[data-ribtab="'+rib+'"]'); if(tab)tab.click();
+  openRib=rib; document.body.classList.remove('sol-mob-menu-open');
+  document.body.classList.add('sol-mob-sheet-open');
+  var h=q('.sol-mob-sheet-head .sol-mob-sheet-title'); if(h)h.textContent=title;
+  document.querySelectorAll('.sol-mob-tabs button').forEach(function(b){b.classList.toggle('active',b===btn)});
+}
+function openMenu(btn){
+  if(document.body.classList.contains('sol-mob-menu-open')){closeSheets();return}
+  openRib=null; document.body.classList.remove('sol-mob-sheet-open');
+  document.body.classList.add('sol-mob-menu-open');
+  document.querySelectorAll('.sol-mob-tabs button').forEach(function(b){b.classList.toggle('active',b===btn)});
+}
+function build(){
+  if(q('.sol-mob-bar'))return;
+  var backdrop=document.createElement('div'); backdrop.className='sol-mob-backdrop';
+  backdrop.addEventListener('click',closeSheets); document.body.appendChild(backdrop);
+  var deck=q('.ms-ribbon-deck');
+  if(deck){var head=document.createElement('div'); head.className='sol-mob-sheet-head';
+    head.innerHTML='<span class="sol-mob-sheet-title">Tools</span>';
+    var x=document.createElement('button'); x.type='button'; x.className='sol-mob-sheet-close';
+    x.setAttribute('aria-label','Close panel'); x.textContent='\u2715';
+    x.addEventListener('click',closeSheets); head.appendChild(x); deck.insertBefore(head,deck.firstChild);}
+  var menu=document.createElement('div'); menu.className='sol-mob-menu';
+  menu.setAttribute('role','menu'); menu.innerHTML='<h3>More</h3>';
+  CFG.menu.forEach(function(it){
+    var b=document.createElement('button'); b.type='button';
+    b.innerHTML='<span class="sol-mob-menu-ic">'+(it.icon||'\u2022')+'</span><span>'+it.label+'</span>';
+    b.addEventListener('click',function(){
+      if(it.rib){openSheet(it.rib,it.label,null)}
+      else{closeSheets();
+        if(it.view){var v=q('[data-view="'+it.view+'"]:not([data-ribtab])'); if(v)v.click()}
+        else if(it.sel)clickSel(it.sel);}
+    }); menu.appendChild(b);});
+  document.body.appendChild(menu);
+  var bar=document.createElement('div'); bar.className='sol-mob-bar';
+  var quick=document.createElement('div'); quick.className='sol-mob-quick';
+  quick.setAttribute('role','toolbar'); quick.setAttribute('aria-label','Quick actions');
+  CFG.quick.forEach(function(it){
+    var b=document.createElement('button'); b.type='button'; b.innerHTML=it.label;
+    b.setAttribute('aria-label',it.aria);
+    b.addEventListener('mousedown',function(e){e.preventDefault()});
+    b.addEventListener('click',function(){clickSel(it.sel)}); quick.appendChild(b);});
+  bar.appendChild(quick);
+  var tabs=document.createElement('div'); tabs.className='sol-mob-tabs';
+  CFG.tabs.forEach(function(it){
+    var b=document.createElement('button'); b.type='button';
+    b.innerHTML='<span class="sol-mob-ic">'+it.icon+'</span><span>'+it.label+'</span>';
+    b.setAttribute('aria-label',it.label);
+    b.addEventListener('mousedown',function(e){e.preventDefault()});
+    b.addEventListener('click',function(){
+      if(it.menu)openMenu(b); else openSheet(it.rib,it.title||it.label,b);});
+    tabs.appendChild(b);});
+  bar.appendChild(tabs); document.body.appendChild(bar);
+  /* keyboard-aware: keep bar above the on-screen keyboard */
+  if(window.visualViewport){var vv=window.visualViewport;
+    var upd=function(){var kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+      document.documentElement.style.setProperty('--sol-kb',(kb>80?kb:0)+'px')};
+    vv.addEventListener('resize',upd); vv.addEventListener('scroll',upd); upd();}
+  /* show only while the editor view is active on phone width */
+  var editor=q('#view-editor');
+  function sync(){var on=window.innerWidth<=768&&editor&&editor.classList.contains('active');
+    document.body.classList.toggle('sol-mob-editor',!!on); if(!on)closeSheets();}
+  if(editor&&window.MutationObserver)
+    new MutationObserver(sync).observe(editor,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',sync); sync();
+}
+
+  /* --- Added: keyboard shortcuts (Ctrl+S save, Ctrl+P print/PDF) + help (?) --- */
+  document.addEventListener('keydown',function(e){
+    if(!(e.ctrlKey||e.metaKey))return; var k=(e.key||'').toLowerCase();
+    if(k==='s'){e.preventDefault(); clickSel(CFG.save);}
+    else if(k==='p'&&CFG.print){e.preventDefault(); clickSel(CFG.print);}
+  });
+  var controls=q('.es-wb-controls');
+  if(controls&&!q('.sol-help-btn')){
+    var hb=document.createElement('button'); hb.type='button'; hb.className='sol-help-btn';
+    hb.textContent='?'; hb.title='Keyboard shortcuts'; hb.setAttribute('aria-label','Keyboard shortcuts');
+    var modal=document.createElement('div'); modal.className='sol-help-modal';
+    modal.innerHTML='<div class="sol-help-card" role="dialog" aria-label="Keyboard shortcuts"><h3>Keyboard Shortcuts</h3><table>'
+      +'<tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save</td></tr>'
+      +'<tr><td><kbd>Ctrl</kbd> + <kbd>P</kbd></td><td>Print / Export PDF</td></tr>'
+      +'<tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo</td></tr>'
+      +'<tr><td><kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>Redo</td></tr>'
+      +'<tr><td><kbd>Ctrl</kbd> + <kbd>B</kbd> / <kbd>I</kbd> / <kbd>U</kbd></td><td>Bold / Italic / Underline</td></tr>'
+      +'<tr><td><kbd>Esc</kbd></td><td>Close panel</td></tr></table>'
+      +'<button type="button" class="sol-help-close">Close</button></div>';
+    hb.addEventListener('click',function(){modal.classList.add('open')});
+    modal.addEventListener('click',function(e){if(e.target===modal||e.target.classList.contains('sol-help-close'))modal.classList.remove('open')});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'){modal.classList.remove('open');closeSheets();}});
+    controls.appendChild(hb); document.body.appendChild(modal);
+  }
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
 </script>
 </body>
 </html>
