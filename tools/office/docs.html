@@ -67,7 +67,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v975">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v978">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v979">
   <link rel="stylesheet" href="/tools/office/word/word-styles.css?v=v975">
 
   <!-- Client-Side Icons & DOCX Libraries -->
@@ -93,7 +93,6 @@
       <button type="button" id="btnWdUpload" class="ms-top-btn" aria-label="Open .DOCX / .TXT / .HTML" title="Open .DOCX / .TXT / .HTML"><i data-lucide="folder-open" style="width:14px;height:14px;"></i> <span>Open</span></button>
       <button type="button" id="btnWdSave" class="ms-top-btn" aria-label="Save Locally" title="Save Locally"><i data-lucide="save" style="width:14px;height:14px;"></i> <span>Save</span></button>
       <button type="button" id="btnWdExportDocx" class="ms-top-btn ms-top-btn-solid" aria-label="Download .DOCX" title="Download .DOCX"><i data-lucide="download" style="width:14px;height:14px;"></i> <span>.DOCX</span></button>
-      <button type="button" id="btnWdExportPdf" class="ms-top-btn" aria-label="Print / Save PDF" title="Print / Save PDF"><i data-lucide="printer" style="width:14px;height:14px;"></i> <span>PDF</span></button>
     </div>
   </header>
 
@@ -413,7 +412,6 @@
               <div class="ms-rib-group-items">
                 <button type="button" id="btnWdMailMerge" class="es-tool-btn es-tool-text">Mail Merge</button>
                 <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnWdExportDocx').click()">.DOCX</button>
-                <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnWdExportPdf').click()">PDF</button>
                 <button type="button" id="btnWdExportHtml" class="es-tool-btn es-tool-text">.HTML</button>
               </div>
               <span class="ms-rib-group-label">Mailings &amp; Export</span>
@@ -424,7 +422,7 @@
           <div id="wdRib-view" class="ms-rib-panel">
             <div class="ms-rib-group">
               <div class="ms-rib-group-items">
-                <button type="button" id="btnWdViewPrint" class="es-tool-btn es-tool-text active">Print Layout</button>
+                <button type="button" id="btnWdViewPrint" class="es-tool-btn es-tool-text active">Page View</button>
                 <button type="button" id="btnWdViewWeb" class="es-tool-btn es-tool-text">Web Layout</button>
                 <button type="button" id="btnWdReadMode" class="es-tool-btn es-tool-text" title="Toggle Distraction-Free Read Mode">Read Mode</button>
               </div>
@@ -490,20 +488,18 @@
       <div class="es-dashboard-wrap">
         <div class="sol-home-hero">
           <div class="sol-home-top">
-            <span class="sol-home-brand"><i data-lucide="file-text" style="width:18px;height:18px;"></i> SOLMATES <i>Docs</i></span>
+            <span class="sol-home-brand"><span class="sol-tool-badge" aria-hidden="true">D</span> SOLMATES Docs</span>
             <a href="/tools/#office" class="sol-home-back"><i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Office Suite</a>
           </div>
-          <h2 class="sol-home-title">What will you <em>write</em> today?</h2>
-          <p class="sol-home-sub">Start a blank document, import an existing .DOCX/.TXT file, or pick an MBA, Resume &amp; Report pack.</p>
-          <p class="sol-home-sub" style="font-size:12px;opacity:.9;">Note: Your files are saved only in this browser. Download/export to keep a copy.</p>
+          <h2 class="sol-home-title">Docs</h2>
+          <p class="sol-home-sub">Documents, resumes &amp; reports</p>
           <div class="sol-home-actions">
-            <button type="button" id="btnDashNew" class="sol-home-cta sol-home-cta--primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> New Blank Document</button>
-            <button type="button" id="btnDashUpload" class="sol-home-cta"><i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Open .DOCX / .TXT</button>
-            <button type="button" class="sol-home-cta" onclick="window.wdApp.switchView('editor')"><i data-lucide="edit-3" style="width:15px;height:15px;"></i> Resume Current</button>
+            <button type="button" id="btnDashNew" class="sol-home-cta sol-home-cta--primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> New document</button>
+            <button type="button" id="btnDashUpload" class="sol-home-cta"><i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Open .docx / .txt</button>
           </div>
           <label class="sol-home-search">
             <i data-lucide="search" style="width:17px;height:17px;color:#64748b;"></i>
-            <input type="search" id="wdHomeSearch" placeholder="Search documents &amp; templates..." aria-label="Search documents and templates">
+            <input type="search" id="wdHomeSearch" placeholder="Search templates" aria-label="Search documents and templates">
           </label>
           <div class="sol-hub-shortcuts" aria-label="Quick start shortcuts">
             <button type="button" class="sol-hub-shortcut" data-hub-action="new"><span class="ic"><i data-lucide="file-plus"></i></span><span class="lb">Blank Doc</span></button>
@@ -516,6 +512,15 @@
           </div>
         </div>
 
+        <div class="es-section-box">
+          <div class="sol-home-sec-head">
+            <h3>Recent documents</h3>
+            <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.switchView('editor')">Resume Editing</button>
+          </div>
+          <div class="es-notice-banner" id="wdStorageNotice"></div>
+          <div id="wdRecentDocsList" class="es-cards-grid"></div>
+        </div>
+
         <div id="wdQuickStrip" class="ms-quick-strip"></div>
 
         <div class="es-section-box" style="margin-bottom:16px;">
@@ -526,14 +531,6 @@
           <div id="wdHomeTemplatesGrid" class="es-cards-grid"></div>
         </div>
 
-        <div class="es-section-box">
-          <div class="sol-home-sec-head">
-            <h3>Recent Documents (Saved on this device)</h3>
-            <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.switchView('editor')">Resume Editing</button>
-          </div>
-          <div class="es-notice-banner" id="wdStorageNotice"></div>
-          <div id="wdRecentDocsList" class="es-cards-grid"></div>
-        </div>
       </div>
     </section>
 
@@ -623,7 +620,7 @@
 <script>/* SOLMATES mobile editor UI (phone only): bottom tab bar + bottom sheets.
    Triggers the existing ribbon/view/topbar controls; no logic duplicated. */
 (function(){
-var CFG = {"save": "#btnWdSave", "print": "#btnWdExportPdf", "quick": [{"label": "&#8630;", "sel": "[data-cmd=undo]", "aria": "Undo"}, {"label": "&#8631;", "sel": "[data-cmd=redo]", "aria": "Redo"}, {"label": "<b>B</b>", "sel": "[data-cmd=bold]", "aria": "Bold"}, {"label": "<i>I</i>", "sel": "[data-cmd=italic]", "aria": "Italic"}, {"label": "<u>U</u>", "sel": "[data-cmd=underline]", "aria": "Underline"}, {"label": "&#8226;&#8801;", "sel": "[data-cmd=insertUnorderedList]", "aria": "Bullet list"}], "tabs": [{"icon": "Aa", "label": "Format", "rib": "home", "title": "Text & paragraph"}, {"icon": "+", "label": "Insert", "rib": "insert", "title": "Insert"}, {"icon": "&#127912;", "label": "Design", "rib": "design", "title": "Design"}, {"icon": "&#9783;", "label": "Layout", "rib": "layout", "title": "Layout"}, {"icon": "&#8943;", "label": "More", "menu": true}], "menu": [{"icon": "&#8962;", "label": "Home (files & templates)", "view": "dashboard"}, {"icon": "&#128218;", "label": "References", "rib": "references"}, {"icon": "&#128172;", "label": "Review", "rib": "review"}, {"icon": "&#128065;", "label": "View", "rib": "view"}, {"icon": "&#10024;", "label": "Writing Assistant", "view": "assistant"}, {"icon": "&#9783;", "label": "Templates", "view": "templates"}, {"icon": "&#127891;", "label": "Learn", "view": "learn"}, {"icon": "?", "label": "Quiz", "view": "quiz"}, {"icon": "#", "label": "Word Count", "sel": "#btnWdWordCountDlg"}, {"icon": "+", "label": "New Document", "sel": "#btnWdNew"}, {"icon": "&#128194;", "label": "Open File", "sel": "#btnWdUpload"}, {"icon": "&#128424;", "label": "Export PDF", "sel": "#btnWdExportPdf"}]};
+var CFG = {"save": "#btnWdSave", "quick": [{"label": "&#8630;", "sel": "[data-cmd=undo]", "aria": "Undo"}, {"label": "&#8631;", "sel": "[data-cmd=redo]", "aria": "Redo"}, {"label": "<b>B</b>", "sel": "[data-cmd=bold]", "aria": "Bold"}, {"label": "<i>I</i>", "sel": "[data-cmd=italic]", "aria": "Italic"}, {"label": "<u>U</u>", "sel": "[data-cmd=underline]", "aria": "Underline"}, {"label": "&#8226;&#8801;", "sel": "[data-cmd=insertUnorderedList]", "aria": "Bullet list"}], "tabs": [{"icon": "Aa", "label": "Format", "rib": "home", "title": "Text & paragraph"}, {"icon": "+", "label": "Insert", "rib": "insert", "title": "Insert"}, {"icon": "&#127912;", "label": "Design", "rib": "design", "title": "Design"}, {"icon": "&#9783;", "label": "Layout", "rib": "layout", "title": "Layout"}, {"icon": "&#8943;", "label": "More", "menu": true}], "menu": [{"icon": "&#8962;", "label": "Home (files & templates)", "view": "dashboard"}, {"icon": "&#128218;", "label": "References", "rib": "references"}, {"icon": "&#128172;", "label": "Review", "rib": "review"}, {"icon": "&#128065;", "label": "View", "rib": "view"}, {"icon": "&#10024;", "label": "Writing Assistant", "view": "assistant"}, {"icon": "&#9783;", "label": "Templates", "view": "templates"}, {"icon": "&#127891;", "label": "Learn", "view": "learn"}, {"icon": "?", "label": "Quiz", "view": "quiz"}, {"icon": "#", "label": "Word Count", "sel": "#btnWdWordCountDlg"}, {"icon": "+", "label": "New Document", "sel": "#btnWdNew"}, {"icon": "&#128194;", "label": "Open File", "sel": "#btnWdUpload"}]};
 function q(s){return document.querySelector(s)}
 function clickSel(sel){var t=q(sel); if(t){t.click(); return true} return false}
 var openRib=null;
@@ -698,11 +695,10 @@ function build(){
   window.addEventListener('resize',sync); sync();
 }
 
-  /* --- Added: keyboard shortcuts (Ctrl+S save, Ctrl+P print/PDF) + help (?) --- */
+  /* --- Added: keyboard shortcuts (Ctrl+S save) + help (?) --- */
   document.addEventListener('keydown',function(e){
     if(!(e.ctrlKey||e.metaKey))return; var k=(e.key||'').toLowerCase();
     if(k==='s'){e.preventDefault(); clickSel(CFG.save);}
-    else if(k==='p'&&CFG.print){e.preventDefault(); clickSel(CFG.print);}
   });
   var controls=q('.es-wb-controls');
   if(controls&&!q('.sol-help-btn')){
@@ -711,7 +707,6 @@ function build(){
     var modal=document.createElement('div'); modal.className='sol-help-modal';
     modal.innerHTML='<div class="sol-help-card" role="dialog" aria-label="Keyboard shortcuts"><h3>Keyboard Shortcuts</h3><table>'
       +'<tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save</td></tr>'
-      +'<tr><td><kbd>Ctrl</kbd> + <kbd>P</kbd></td><td>Print / Export PDF</td></tr>'
       +'<tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo</td></tr>'
       +'<tr><td><kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>Redo</td></tr>'
       +'<tr><td><kbd>Ctrl</kbd> + <kbd>B</kbd> / <kbd>I</kbd> / <kbd>U</kbd></td><td>Bold / Italic / Underline</td></tr>'

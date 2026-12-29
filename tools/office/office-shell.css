@@ -1632,3 +1632,100 @@ body.sol-hub-mode .sol-hub-side {
   .es-grid-viewport::-webkit-scrollbar-thumb, .wd-stage-wrap::-webkit-scrollbar-thumb,
   .pp-filmstrip::-webkit-scrollbar-thumb { background: rgba(15,23,42,.28); border-radius: 99px; }
 }
+
+/* ============================================================
+   HOME REDESIGN (Sheets/Docs/Slides) — clean Google/Microsoft
+   style start screen, phone + laptop. Recent first, one
+   template grid, slim hero, compact cards.
+   ============================================================ */
+.sol-tool-badge{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;
+  background:var(--ms-accent);color:#fff;font-family:'Outfit',sans-serif;font-weight:800;font-size:16px;flex:0 0 auto}
+.es-dashboard-wrap{display:flex;flex-direction:column;gap:14px;max-width:1180px;margin:0 auto;width:100%;box-sizing:border-box}
+.sol-home-hero{padding:18px 20px 16px;margin-bottom:0;border-radius:16px}
+.sol-home-top{margin-bottom:8px}
+.sol-home-title{font-size:26px;line-height:1.1}
+.sol-home-sub{margin-top:3px;font-size:13px}
+.sol-home-actions{margin-top:14px;flex-wrap:nowrap}
+.sol-home-cta{white-space:nowrap;min-height:44px}
+.sol-home-search{margin-top:12px;max-width:none;height:44px}
+.sol-hub-shortcuts{margin-top:14px;overflow:visible;flex-wrap:wrap;gap:6px;padding:0;
+  -webkit-mask-image:none!important;mask-image:none!important}
+.sol-hub-shortcut{width:76px}
+.sol-hub-shortcut .ic{width:44px;height:44px}
+.sol-hub-shortcut .lb{font-size:11px}
+/* distinct tool letter instead of shared F glyph (hub header + sidebar) */
+.sol-hub-mob-brand svg,.sol-hub-logo svg{display:none}
+.sol-hub-mob-brand::before,.sol-hub-logo::before{display:inline-grid;place-items:center;width:28px;height:28px;
+  border-radius:7px;background:var(--ms-accent);color:#fff;font-weight:800;font-size:15px;flex:0 0 auto}
+body.ms-app-excel .sol-hub-mob-brand::before,body.ms-app-excel .sol-hub-logo::before{content:"S"}
+body.ms-app-word .sol-hub-mob-brand::before,body.ms-app-word .sol-hub-logo::before{content:"D"}
+body.ms-app-ppt .sol-hub-mob-brand::before,body.ms-app-ppt .sol-hub-logo::before{content:"P"}
+.sol-hub-mob-office{display:none} /* back link lives in bottom dock/sidebar flow; keeps header slim */
+/* sections + cards */
+.es-dashboard-wrap .es-section-box{margin-bottom:0!important}
+.es-notice-banner:empty{display:none}
+.es-dashboard-wrap .es-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.es-dashboard-wrap .es-card{padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow:hidden}
+.es-card-title{line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.es-card-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.es-card-actions{gap:6px}
+.es-card-actions .es-btn{min-height:38px;padding:6px 12px}
+.es-card-actions .es-btn:last-child{background:transparent!important;color:#64748b!important;
+  border:1px solid rgba(15,23,42,.16)!important;box-shadow:none!important} /* Delete not prominent red */
+.sol-lq-dots{display:none!important} /* no fake macOS dots */
+.wd-tpl-preview{height:120px}
+.wd-tpl-preview-inner h1{display:none} /* title already below card */
+.wd-tpl-pagebadge{bottom:8px;right:8px}
+.sol-lq-slidemini{line-height:1.35;padding:10px}
+.sol-lq-slidemini *{line-height:1.35!important;overflow:visible}
+.ms-quick-strip{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-bottom:0}
+.es-dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+@media (max-width:768px){
+  .es-dashboard-wrap{gap:12px;padding:0 2px}
+  .sol-home-hero{padding:14px}
+  .sol-home-top{display:none}
+  .sol-home-title{font-size:22px}
+  .sol-home-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .sol-home-cta{padding:0 10px;font-size:13px}
+  .sol-home-cta--primary{grid-column:auto}
+  .sol-hub-shortcuts{display:grid;grid-template-columns:repeat(4,1fr);margin-left:0;margin-right:0;padding:0}
+  .sol-hub-shortcut{width:auto}
+  .es-dashboard-wrap .es-cards-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .ms-quick-strip,.es-dash-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .es-dash-card p,.ms-quick-tile span{display:none}
+  .sol-home-sec-head h3{font-size:16px}
+  .es-card-desc{font-size:11.5px}
+}
+/* --- Editor top bar: single compact row on phone --- */
+@media (max-width:768px){
+  body.sol-mob-editor .ms-topbar{flex-wrap:nowrap!important;min-height:52px;padding:4px 8px;gap:6px;align-items:center}
+  body.sol-mob-editor .ms-wb-left{flex:1 1 auto!important;width:auto!important;min-width:0;display:flex;align-items:center;gap:6px}
+  body.sol-mob-editor .ms-wb-left .ms-top-btn{flex:0 0 auto}
+  body.sol-mob-editor .ms-topbar .es-wb-name-input{flex:1 1 auto;min-width:0;height:40px;font-size:15px;
+    background:transparent;border-color:transparent;text-overflow:ellipsis;padding:0 6px}
+  body.sol-mob-editor .ms-topbar .es-save-badge{display:inline-block!important;flex:0 0 auto;font-size:10.5px;
+    padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap}
+  body.sol-mob-editor .es-wb-controls{width:auto!important;flex:0 0 auto;flex-wrap:nowrap!important;gap:6px;justify-content:flex-end}
+  body.sol-mob-editor .sol-help-btn{min-width:44px;min-height:44px;border-radius:10px}
+  /* --- Bottom sheet: never overflow horizontally --- */
+  body.sol-mob-editor.sol-mob-sheet-open .ms-ribbon-deck{width:100vw;max-width:100vw;box-sizing:border-box;
+    overflow-x:hidden!important;overscroll-behavior:contain}
+  body.sol-mob-editor.sol-mob-sheet-open .ms-rib-panel.active{display:grid!important;
+    grid-template-columns:1fr 1fr;gap:10px;align-items:start;width:100%;box-sizing:border-box}
+  body.sol-mob-editor.sol-mob-sheet-open .ms-rib-group{flex:none;min-width:0;width:auto;box-sizing:border-box;overflow:hidden}
+  body.sol-mob-editor.sol-mob-sheet-open .ms-rib-group:nth-child(2){grid-column:1/-1}
+  body.sol-mob-editor.sol-mob-sheet-open .ms-rib-rows,
+  body.sol-mob-editor.sol-mob-sheet-open .ms-rib-row,
+  body.sol-mob-editor.sol-mob-sheet-open .ms-rib-group-items{flex-wrap:wrap!important;max-width:100%;box-sizing:border-box}
+  body.sol-mob-editor.sol-mob-sheet-open .es-tool-btn{max-width:100%;box-sizing:border-box}
+  body.sol-mob-editor.sol-mob-sheet-open .es-select-mini,
+  body.sol-mob-editor.sol-mob-sheet-open select.es-input{max-width:100%!important;width:auto;min-width:0}
+  body.sol-mob-editor .sol-mob-menu{width:100vw;max-width:100vw;box-sizing:border-box}
+  /* Slides: one Present, less empty grey, real thumbnails */
+  body.sol-mob-editor #btnStatusPresent{display:none!important}
+  body.sol-mob-editor .pp-workspace{height:auto!important;min-height:0}
+  body.sol-mob-editor .pp-main-col{flex:none}
+  body.sol-mob-editor .pp-slide-canvas{width:100%!important;max-height:52dvh}
+  body.sol-mob-editor .pp-thumb-preview{min-height:52px;background:#fff}
+  body.sol-mob-editor .pp-thumb-preview-title{color:#0f2b46}
+}

@@ -67,7 +67,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v975">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v978">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v979">
 
   <!-- Client-Side Spreadsheet, Formula, Chart & Icon Libraries -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -94,7 +94,6 @@
       <button type="button" id="btnSaveWb" class="ms-top-btn" aria-label="Save Locally" title="Save Locally"><i data-lucide="save" style="width:14px;height:14px;"></i> <span>Save</span></button>
       <button type="button" id="btnExportXlsx" class="ms-top-btn ms-top-btn-solid" aria-label="Download .XLSX" title="Download .XLSX"><i data-lucide="download" style="width:14px;height:14px;"></i> <span>.XLSX</span></button>
       <button type="button" id="btnExportCsv" class="ms-top-btn" aria-label="Export .CSV" title="Export .CSV"><i data-lucide="file-text" style="width:14px;height:14px;"></i> <span>.CSV</span></button>
-      <button type="button" id="btnPrintSheet" class="ms-top-btn" aria-label="Print / Save PDF" title="Print / Save PDF"><i data-lucide="printer" style="width:14px;height:14px;"></i> <span>PDF</span></button>
     </div>
   </header>
 
@@ -122,20 +121,18 @@
       <div class="es-dashboard-wrap">
         <div class="sol-home-hero">
           <div class="sol-home-top">
-            <span class="sol-home-brand"><i data-lucide="table-2" style="width:18px;height:18px;"></i> SOLMATES <i>Sheets</i></span>
+            <span class="sol-home-brand"><span class="sol-tool-badge" aria-hidden="true">S</span> SOLMATES Sheets</span>
             <a href="/tools/#office" class="sol-home-back"><i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Office Suite</a>
           </div>
-          <h2 class="sol-home-title">What will you <em>analyze</em> today?</h2>
-          <p class="sol-home-sub">Create a blank workbook, import .XLSX / .CSV files, run live formulas &amp; charts, or pick a ready spreadsheet template.</p>
-          <p class="sol-home-sub" style="font-size:12px;opacity:.9;">Note: Your files are saved only in this browser. Download/export to keep a copy.</p>
+          <h2 class="sol-home-title">Sheets</h2>
+          <p class="sol-home-sub">Workbooks, formulas &amp; charts</p>
           <div class="sol-home-actions">
-            <button type="button" id="btnDashNew" class="sol-home-cta sol-home-cta--primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> New Blank Workbook</button>
-            <button type="button" id="btnDashUpload" class="sol-home-cta"><i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Open .XLSX / .CSV</button>
-            <button type="button" class="sol-home-cta" onclick="window.esApp.switchView('editor')"><i data-lucide="table-2" style="width:15px;height:15px;"></i> Resume Current</button>
+            <button type="button" id="btnDashNew" class="sol-home-cta sol-home-cta--primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> New workbook</button>
+            <button type="button" id="btnDashUpload" class="sol-home-cta"><i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Open .xlsx / .csv</button>
           </div>
           <label class="sol-home-search">
             <i data-lucide="search" style="width:17px;height:17px;color:#64748b;"></i>
-            <input type="search" id="esHomeSearch" placeholder="Search workbooks &amp; templates..." aria-label="Search workbooks and templates">
+            <input type="search" id="esHomeSearch" placeholder="Search templates" aria-label="Search workbooks and templates">
           </label>
           <div class="sol-hub-shortcuts" aria-label="Quick start shortcuts">
             <button type="button" class="sol-hub-shortcut" data-hub-action="new"><span class="ic"><i data-lucide="file-plus"></i></span><span class="lb">Blank Sheet</span></button>
@@ -146,6 +143,15 @@
             <button type="button" class="sol-hub-shortcut" data-hub-action="tab:generator"><span class="ic"><i data-lucide="wand-2"></i></span><span class="lb">Formula Gen</span></button>
             <button type="button" class="sol-hub-shortcut" data-hub-action="upload"><span class="ic"><i data-lucide="upload-cloud"></i></span><span class="lb">Open .XLSX</span></button>
           </div>
+        </div>
+
+        <div class="es-section-box">
+          <div class="es-section-header">
+            <h3>Recent workbooks</h3>
+            <button type="button" class="es-btn es-btn-sm es-btn-primary" onclick="window.esApp.switchView('editor')">Open Active Editor</button>
+          </div>
+          <div class="es-notice-banner" id="esStorageNotice"></div>
+          <div id="esRecentWorkbooksList" class="es-cards-grid"></div>
         </div>
 
         <div class="es-section-box" style="margin-bottom:16px;">
@@ -189,14 +195,6 @@
           </div>
         </div>
 
-        <div class="es-section-box">
-          <div class="es-section-header">
-            <h3>Recent Workbooks (Browser IndexedDB)</h3>
-            <button type="button" class="es-btn es-btn-sm es-btn-primary" onclick="window.esApp.switchView('editor')">Open Active Editor</button>
-          </div>
-          <div class="es-notice-banner" id="esStorageNotice"></div>
-          <div id="esRecentWorkbooksList" class="es-cards-grid"></div>
-        </div>
       </div>
     </section>
 
@@ -409,7 +407,7 @@
                   <option value="landscape" selected>Orientation: Landscape</option>
                   <option value="portrait">Orientation: Portrait</option>
                 </select>
-                <select id="esPageMargin" class="es-select-mini" title="Print Margins">
+                <select id="esPageMargin" class="es-select-mini" title="Page Margins">
                   <option value="normal" selected>Margins: Normal</option>
                   <option value="narrow">Margins: Narrow</option>
                   <option value="wide">Margins: Wide</option>
@@ -420,9 +418,8 @@
             </div>
             <div class="ms-rib-group">
               <div class="ms-rib-group-items">
-                <button type="button" id="btnPrintSheetLayout" class="es-tool-btn" title="Print / Save Sheet as PDF">Print / PDF</button>
               </div>
-              <span class="ms-rib-group-label">Print Output</span>
+              <span class="ms-rib-group-label">Page Setup</span>
             </div>
           </div>
 
@@ -531,7 +528,7 @@
         <div class="es-formula-bar">
           <input type="text" id="esNameBox" class="es-name-box" value="A1" title="Active Cell / Jump to Range (e.g. B5 or A1:D6)" aria-label="Cell Name Box">
           <span class="es-fx-badge" title="Open Formula Center" onclick="window.esApp.switchView('formulas')">fx</span>
-          <input type="text" id="esFormulaInput" class="es-formula-input" placeholder="Enter value or =formula (e.g. =SUM(A2:A10))" aria-label="Formula Bar">
+          <input type="text" id="esFormulaInput" class="es-formula-input" placeholder="Value or =formula" aria-label="Formula Bar">
           <button type="button" id="btnFxApply" class="es-btn es-btn-sm es-btn-green es-fx-apply-btn" title="Apply value/formula to active cell">✓</button>
           <button type="button" id="btnMobileRangeMode" class="es-btn es-btn-sm es-mobile-range-btn" title="Tap Range Select Mode: tap start cell/row/col then end cell/row/col">Range</button>
           <button type="button" id="btnMobileActions" class="es-btn es-btn-sm es-mobile-act-btn" title="Cell / Row / Column Actions Menu">⋮</button>
@@ -734,7 +731,7 @@
 <script>/* SOLMATES mobile editor UI (phone only): bottom tab bar + bottom sheets.
    Triggers the existing ribbon/view/topbar controls; no logic duplicated. */
 (function(){
-var CFG = {"save": "#btnSaveWb", "print": "#btnPrintSheet", "quick": [{"label": "&#8630;", "sel": "#btnUndo", "aria": "Undo"}, {"label": "&#8631;", "sel": "#btnRedo", "aria": "Redo"}, {"label": "<b>B</b>", "sel": "#btnFmtBold", "aria": "Bold"}, {"label": "<i>I</i>", "sel": "#btnFmtItalic", "aria": "Italic"}, {"label": "<u>U</u>", "sel": "#btnFmtUnderline", "aria": "Underline"}, {"label": "&#9776;", "sel": "#btnMobileActions", "aria": "Cell actions"}], "tabs": [{"icon": "Aa", "label": "Format", "rib": "home", "title": "Format cells"}, {"icon": "+", "label": "Insert", "rib": "insert", "title": "Insert"}, {"icon": "&#402;x", "label": "Formula", "rib": "formulas", "title": "Formulas"}, {"icon": "&#8645;", "label": "Data", "rib": "data", "title": "Data"}, {"icon": "&#8943;", "label": "More", "menu": true}], "menu": [{"icon": "&#8962;", "label": "Home (files & templates)", "view": "dashboard"}, {"icon": "&#128196;", "label": "Page Layout", "rib": "pagelayout"}, {"icon": "&#128172;", "label": "Review & Notes", "rib": "review"}, {"icon": "&#128065;", "label": "View", "rib": "view"}, {"icon": "&#402;", "label": "Formula Hub", "view": "formulas"}, {"icon": "&#9783;", "label": "Templates", "view": "templates"}, {"icon": "&#127891;", "label": "Learn", "view": "learn"}, {"icon": "?", "label": "Quiz", "view": "quiz"}, {"icon": "+", "label": "New Workbook", "sel": "#btnNewWb"}, {"icon": "&#128194;", "label": "Open File", "sel": "#btnUploadFile"}, {"icon": "&#8681;", "label": "Export .CSV", "sel": "#btnExportCsv"}, {"icon": "&#128424;", "label": "Print / PDF", "sel": "#btnPrintSheet"}, {"icon": "&#9998;", "label": "Rename Sheet", "sel": "#btnRenameSheet"}, {"icon": "&#10697;", "label": "Duplicate Sheet", "sel": "#btnDupSheet"}, {"icon": "&#128465;", "label": "Delete Sheet", "sel": "#btnDelSheet"}]};
+var CFG = {"save": "#btnSaveWb", "quick": [{"label": "&#8630;", "sel": "#btnUndo", "aria": "Undo"}, {"label": "&#8631;", "sel": "#btnRedo", "aria": "Redo"}, {"label": "<b>B</b>", "sel": "#btnFmtBold", "aria": "Bold"}, {"label": "<i>I</i>", "sel": "#btnFmtItalic", "aria": "Italic"}, {"label": "<u>U</u>", "sel": "#btnFmtUnderline", "aria": "Underline"}, {"label": "&#9776;", "sel": "#btnMobileActions", "aria": "Cell actions"}], "tabs": [{"icon": "Aa", "label": "Format", "rib": "home", "title": "Format cells"}, {"icon": "+", "label": "Insert", "rib": "insert", "title": "Insert"}, {"icon": "&#402;x", "label": "Formula", "rib": "formulas", "title": "Formulas"}, {"icon": "&#8645;", "label": "Data", "rib": "data", "title": "Data"}, {"icon": "&#8943;", "label": "More", "menu": true}], "menu": [{"icon": "&#8962;", "label": "Home (files & templates)", "view": "dashboard"}, {"icon": "&#128196;", "label": "Page Layout", "rib": "pagelayout"}, {"icon": "&#128172;", "label": "Review & Notes", "rib": "review"}, {"icon": "&#128065;", "label": "View", "rib": "view"}, {"icon": "&#402;", "label": "Formula Hub", "view": "formulas"}, {"icon": "&#9783;", "label": "Templates", "view": "templates"}, {"icon": "&#127891;", "label": "Learn", "view": "learn"}, {"icon": "?", "label": "Quiz", "view": "quiz"}, {"icon": "+", "label": "New Workbook", "sel": "#btnNewWb"}, {"icon": "&#128194;", "label": "Open File", "sel": "#btnUploadFile"}, {"icon": "&#8681;", "label": "Export .CSV", "sel": "#btnExportCsv"}, {"icon": "&#9998;", "label": "Rename Sheet", "sel": "#btnRenameSheet"}, {"icon": "&#10697;", "label": "Duplicate Sheet", "sel": "#btnDupSheet"}, {"icon": "&#128465;", "label": "Delete Sheet", "sel": "#btnDelSheet"}]};
 function q(s){return document.querySelector(s)}
 function clickSel(sel){var t=q(sel); if(t){t.click(); return true} return false}
 var openRib=null;
@@ -809,11 +806,10 @@ function build(){
   window.addEventListener('resize',sync); sync();
 }
 
-  /* --- Added: keyboard shortcuts (Ctrl+S save, Ctrl+P print/PDF) + help (?) --- */
+  /* --- Added: keyboard shortcuts (Ctrl+S save) + help (?) --- */
   document.addEventListener('keydown',function(e){
     if(!(e.ctrlKey||e.metaKey))return; var k=(e.key||'').toLowerCase();
     if(k==='s'){e.preventDefault(); clickSel(CFG.save);}
-    else if(k==='p'&&CFG.print){e.preventDefault(); clickSel(CFG.print);}
   });
   var controls=q('.es-wb-controls');
   if(controls&&!q('.sol-help-btn')){
@@ -822,7 +818,6 @@ function build(){
     var modal=document.createElement('div'); modal.className='sol-help-modal';
     modal.innerHTML='<div class="sol-help-card" role="dialog" aria-label="Keyboard shortcuts"><h3>Keyboard Shortcuts</h3><table>'
       +'<tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save</td></tr>'
-      +'<tr><td><kbd>Ctrl</kbd> + <kbd>P</kbd></td><td>Print / Export PDF</td></tr>'
       +'<tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo</td></tr>'
       +'<tr><td><kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>Redo</td></tr>'
       +'<tr><td><kbd>Ctrl</kbd> + <kbd>B</kbd> / <kbd>I</kbd> / <kbd>U</kbd></td><td>Bold / Italic / Underline</td></tr>'

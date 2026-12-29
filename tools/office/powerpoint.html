@@ -67,7 +67,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v975">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v978">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v979">
   <link rel="stylesheet" href="/tools/office/powerpoint/ppt-styles.css?v=v975">
 
   <!-- Client-Side Icons & PPTX Libraries -->
@@ -93,7 +93,6 @@
       <button type="button" id="btnPpSave" class="ms-top-btn" aria-label="Save Locally" title="Save Locally"><i data-lucide="save" style="width:14px;height:14px;"></i> <span>Save</span></button>
       <button type="button" id="btnPpPresent" class="ms-top-btn" aria-label="Start Slideshow" title="Start Slideshow"><i data-lucide="play" style="width:14px;height:14px;"></i> <span>Present</span></button>
       <button type="button" id="btnPpExportPptx" class="ms-top-btn ms-top-btn-solid" aria-label="Download .PPTX" title="Download .PPTX"><i data-lucide="download" style="width:14px;height:14px;"></i> <span>.PPTX</span></button>
-      <button type="button" id="btnPpExportPdf" class="ms-top-btn" aria-label="Print / PDF Handout" title="Print / PDF Handout"><i data-lucide="printer" style="width:14px;height:14px;"></i> <span>PDF</span></button>
     </div>
   </header>
 
@@ -383,7 +382,6 @@
             <div class="ms-rib-group">
               <div class="ms-rib-group-items">
                 <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnPpExportPptx').click()">Export .PPTX</button>
-                <button type="button" class="es-tool-btn es-tool-text" onclick="document.getElementById('btnPpExportPdf').click()">Print Handouts</button>
               </div>
               <span class="ms-rib-group-label">Export &amp; Handouts</span>
             </div>
@@ -473,20 +471,18 @@
       <div class="es-dashboard-wrap">
         <div class="sol-home-hero">
           <div class="sol-home-top">
-            <span class="sol-home-brand"><i data-lucide="presentation" style="width:18px;height:18px;"></i> SOLMATES <i>Slides</i></span>
+            <span class="sol-home-brand"><span class="sol-tool-badge" aria-hidden="true">P</span> SOLMATES Slides</span>
             <a href="/tools/#office" class="sol-home-back"><i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Office Suite</a>
           </div>
-          <h2 class="sol-home-title">What will you <em>present</em> today?</h2>
-          <p class="sol-home-sub">Start a blank 16:9 presentation, import a .PPTX deck, or customize a modern Pitch &amp; MBA template.</p>
-          <p class="sol-home-sub" style="font-size:12px;opacity:.9;">Note: Your files are saved only in this browser. Download/export to keep a copy.</p>
+          <h2 class="sol-home-title">Slides</h2>
+          <p class="sol-home-sub">Presentations &amp; pitch decks</p>
           <div class="sol-home-actions">
-            <button type="button" id="btnDashNew" class="sol-home-cta sol-home-cta--primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> New Blank Presentation</button>
-            <button type="button" id="btnDashUpload" class="sol-home-cta"><i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Open .PPTX</button>
-            <button type="button" class="sol-home-cta" onclick="window.ppApp.switchView('editor')"><i data-lucide="play-circle" style="width:15px;height:15px;"></i> Resume Current</button>
+            <button type="button" id="btnDashNew" class="sol-home-cta sol-home-cta--primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> New presentation</button>
+            <button type="button" id="btnDashUpload" class="sol-home-cta"><i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Open .pptx</button>
           </div>
           <label class="sol-home-search">
             <i data-lucide="search" style="width:17px;height:17px;color:#64748b;"></i>
-            <input type="search" id="ppHomeSearch" placeholder="Search your presentations &amp; templates..." aria-label="Search presentations and templates">
+            <input type="search" id="ppHomeSearch" placeholder="Search templates" aria-label="Search presentations and templates">
           </label>
           <div class="sol-hub-shortcuts" aria-label="Quick start shortcuts">
             <button type="button" class="sol-hub-shortcut" data-hub-action="new"><span class="ic"><i data-lucide="presentation"></i></span><span class="lb">16:9 Deck</span></button>
@@ -496,6 +492,15 @@
             <button type="button" class="sol-hub-shortcut" data-hub-action="view:templates"><span class="ic"><i data-lucide="layout-template"></i></span><span class="lb">All Decks</span></button>
             <button type="button" class="sol-hub-shortcut" data-hub-action="upload"><span class="ic"><i data-lucide="upload-cloud"></i></span><span class="lb">Open .PPTX</span></button>
           </div>
+        </div>
+
+        <div class="es-section-box">
+          <div class="sol-home-sec-head">
+            <h3>Recent presentations</h3>
+            <button type="button" class="es-btn es-btn-sm es-btn-ppt" onclick="window.ppApp.switchView('editor')">Resume Slide Editor</button>
+          </div>
+          <div class="es-notice-banner" id="ppStorageNotice"></div>
+          <div id="ppRecentDecksList" class="es-cards-grid"></div>
         </div>
 
         <div id="ppQuickStrip" class="ms-quick-strip"></div>
@@ -508,14 +513,6 @@
           <div id="ppHomeTemplatesGrid" class="es-cards-grid"></div>
         </div>
 
-        <div class="es-section-box">
-          <div class="sol-home-sec-head">
-            <h3>Recent Presentations (Saved on this device)</h3>
-            <button type="button" class="es-btn es-btn-sm es-btn-ppt" onclick="window.ppApp.switchView('editor')">Resume Slide Editor</button>
-          </div>
-          <div class="es-notice-banner" id="ppStorageNotice"></div>
-          <div id="ppRecentDecksList" class="es-cards-grid"></div>
-        </div>
       </div>
     </section>
 
@@ -624,7 +621,7 @@
 <script>/* SOLMATES mobile editor UI (phone only): bottom tab bar + bottom sheets.
    Triggers the existing ribbon/view/topbar controls; no logic duplicated. */
 (function(){
-var CFG = {"save": "#btnPpSave", "print": "#btnPpExportPdf", "quick": [{"label": "&#8630;", "sel": "#btnPpUndo", "aria": "Undo"}, {"label": "&#8631;", "sel": "#btnPpRedo", "aria": "Redo"}, {"label": "<b>B</b>", "sel": "#btnElBold", "aria": "Bold"}, {"label": "<i>I</i>", "sel": "#btnElItalic", "aria": "Italic"}, {"label": "<u>U</u>", "sel": "#btnElUnderline", "aria": "Underline"}, {"label": "&#9654;", "sel": "#btnPpPresent", "aria": "Present"}], "tabs": [{"icon": "&#9638;", "label": "Slide", "rib": "home", "title": "Slide & text"}, {"icon": "+", "label": "Insert", "rib": "insert", "title": "Insert"}, {"icon": "&#127912;", "label": "Design", "rib": "design", "title": "Design"}, {"icon": "&#9654;", "label": "Show", "rib": "slideshow", "title": "Slide show"}, {"icon": "&#8943;", "label": "More", "menu": true}], "menu": [{"icon": "&#8962;", "label": "Home (files & templates)", "view": "dashboard"}, {"icon": "&#10024;", "label": "Transitions", "rib": "transitions"}, {"icon": "&#127916;", "label": "Animations", "rib": "animations"}, {"icon": "&#128172;", "label": "Review & Notes", "rib": "review"}, {"icon": "&#128065;", "label": "View", "rib": "view"}, {"icon": "&#10024;", "label": "Assistant", "view": "assistant"}, {"icon": "&#9783;", "label": "Templates", "view": "templates"}, {"icon": "&#127891;", "label": "Learn", "view": "learn"}, {"icon": "?", "label": "Quiz", "view": "quiz"}, {"icon": "+", "label": "New Presentation", "sel": "#btnPpNew"}, {"icon": "&#128194;", "label": "Open File", "sel": "#btnPpUpload"}, {"icon": "&#8681;", "label": "Download .PPTX", "sel": "#btnPpExportPptx"}, {"icon": "&#128424;", "label": "Export PDF", "sel": "#btnPpExportPdf"}]};
+var CFG = {"save": "#btnPpSave", "quick": [{"label": "&#8630;", "sel": "#btnPpUndo", "aria": "Undo"}, {"label": "&#8631;", "sel": "#btnPpRedo", "aria": "Redo"}, {"label": "<b>B</b>", "sel": "#btnElBold", "aria": "Bold"}, {"label": "<i>I</i>", "sel": "#btnElItalic", "aria": "Italic"}, {"label": "<u>U</u>", "sel": "#btnElUnderline", "aria": "Underline"}], "tabs": [{"icon": "&#9638;", "label": "Slide", "rib": "home", "title": "Slide & text"}, {"icon": "+", "label": "Insert", "rib": "insert", "title": "Insert"}, {"icon": "&#127912;", "label": "Design", "rib": "design", "title": "Design"}, {"icon": "&#9654;", "label": "Show", "rib": "slideshow", "title": "Slide show"}, {"icon": "&#8943;", "label": "More", "menu": true}], "menu": [{"icon": "&#8962;", "label": "Home (files & templates)", "view": "dashboard"}, {"icon": "&#10024;", "label": "Transitions", "rib": "transitions"}, {"icon": "&#127916;", "label": "Animations", "rib": "animations"}, {"icon": "&#128172;", "label": "Review & Notes", "rib": "review"}, {"icon": "&#128065;", "label": "View", "rib": "view"}, {"icon": "&#10024;", "label": "Assistant", "view": "assistant"}, {"icon": "&#9783;", "label": "Templates", "view": "templates"}, {"icon": "&#127891;", "label": "Learn", "view": "learn"}, {"icon": "?", "label": "Quiz", "view": "quiz"}, {"icon": "+", "label": "New Presentation", "sel": "#btnPpNew"}, {"icon": "&#128194;", "label": "Open File", "sel": "#btnPpUpload"}, {"icon": "&#8681;", "label": "Download .PPTX", "sel": "#btnPpExportPptx"}]};
 function q(s){return document.querySelector(s)}
 function clickSel(sel){var t=q(sel); if(t){t.click(); return true} return false}
 var openRib=null;
@@ -699,11 +696,10 @@ function build(){
   window.addEventListener('resize',sync); sync();
 }
 
-  /* --- Added: keyboard shortcuts (Ctrl+S save, Ctrl+P print/PDF) + help (?) --- */
+  /* --- Added: keyboard shortcuts (Ctrl+S save) + help (?) --- */
   document.addEventListener('keydown',function(e){
     if(!(e.ctrlKey||e.metaKey))return; var k=(e.key||'').toLowerCase();
     if(k==='s'){e.preventDefault(); clickSel(CFG.save);}
-    else if(k==='p'&&CFG.print){e.preventDefault(); clickSel(CFG.print);}
   });
   var controls=q('.es-wb-controls');
   if(controls&&!q('.sol-help-btn')){
@@ -712,7 +708,6 @@ function build(){
     var modal=document.createElement('div'); modal.className='sol-help-modal';
     modal.innerHTML='<div class="sol-help-card" role="dialog" aria-label="Keyboard shortcuts"><h3>Keyboard Shortcuts</h3><table>'
       +'<tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save</td></tr>'
-      +'<tr><td><kbd>Ctrl</kbd> + <kbd>P</kbd></td><td>Print / Export PDF</td></tr>'
       +'<tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo</td></tr>'
       +'<tr><td><kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>Redo</td></tr>'
       +'<tr><td><kbd>Ctrl</kbd> + <kbd>B</kbd> / <kbd>I</kbd> / <kbd>U</kbd></td><td>Bold / Italic / Underline</td></tr>'
@@ -725,6 +720,14 @@ function build(){
   }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
+</script>
+
+<script>
+/* Slides placeholder copy: formatting is in the bottom bar on phone */
+(function(){function fix(){document.querySelectorAll('#ppCanvas *').forEach(function(el){
+  if(el.children.length===0&&/toolbar above/i.test(el.textContent||''))
+    el.textContent=el.textContent.replace(/toolbar above/ig,'bottom bar');});}
+  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();})();
 </script>
 </body>
 </html>
