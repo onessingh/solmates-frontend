@@ -4,7 +4,7 @@
 (function (global) {
   const DEFAULT_HTML = `<h1>Welcome to SOLMATES Word Studio</h1>
 <p>Create professional assignments, resumes, reports, and business letters 100% inside your browser.</p>
-<div class="wd-callout"><strong>Quick Start:</strong> Edit this page directly, open <em>Templates (10)</em> for ready-made MBA/Job formats, use <em>Document Assistant</em> to insert SWOT/APA/tables, or click <strong>.DOCX</strong> / <strong>PDF</strong> above to export.</div>
+<div class="wd-callout"><strong>Quick Start:</strong> Edit this page directly, open <em>Templates (10)</em> for ready-made MBA/Job formats, use <em>Document Assistant</em> to insert SWOT/APA/tables, or click <strong>.DOCX</strong> above to download.</div>
 <h2>Sample Project Checklist</h2>
 <table>
   <thead><tr><th>Task</th><th>Owner</th><th>Status</th></tr></thead>
@@ -248,6 +248,7 @@
   }
 
   function createNewDoc(name, html) {
+    state.savedRange = null;
     state.currentDocId = 'wd_' + Date.now() + '_' + Math.floor(Math.random() * 999);
     state.currentDocCreatedAt = new Date().toISOString();
     const nameInput = document.getElementById('wdDocNameInput');
@@ -264,6 +265,7 @@
   async function loadDocById(id) {
     const doc = await global.WordStorage.getDoc(id);
     if (!doc) { toast('Document not found.', 'error'); return; }
+    state.savedRange = null;
     state.currentDocId = doc.id;
     state.currentDocCreatedAt = doc.createdAt;
     const nameInput = document.getElementById('wdDocNameInput');
@@ -377,7 +379,7 @@
   function renderSidePane(q) {
     const body = document.getElementById('wdSidePaneBody');
     if (!body) return;
-    if (!body.dataset.init) {
+    if (!body.dataset.init || !document.getElementById('wdPaneItems')) {
       body.dataset.init = '1';
       body.innerHTML = `<button type="button" class="es-btn es-btn-sm" onclick="document.getElementById('wdSidePane').classList.remove('open')">&larr; Back to document</button><input type="text" id="wdPaneSearch" class="es-input" placeholder="Search Resume, SWOT, APA, Letter...">
         <div id="wdPaneItems" style="display:grid;gap:8px;"></div>`;
@@ -1051,7 +1053,8 @@
     };
 
     document.getElementById('btnWdSave').onclick = () => saveCurrentDoc(false);
-    document.getElementById('btnWdExportDocx').onclick = async () => {
+    document.getElementById('btnWdExportDocx').onclick = async (e) => {
+      if (e.currentTarget.disabled) return; e.currentTarget.disabled = true;
       try {
         const res = await global.WordBridge.exportDocx(document.getElementById('wdDocNameInput').value, getEditorEl().innerHTML);
         toast('Downloaded ' + res.fileName);
@@ -1060,7 +1063,7 @@
         }
       } catch (err) {
         toast('DOCX export error: ' + err.message, 'error');
-      }
+      } finally { document.getElementById('btnWdExportDocx').disabled = false; }
     };
     /* Print/PDF option removed: download only. */
     document.getElementById('btnWdExportHtml').onclick = () => {
