@@ -375,7 +375,13 @@
       // Find all matching links across navbar, mobile menu, and homepage cards
       const elements = document.querySelectorAll(sec.sel);
       elements.forEach(function (el) {
-        const isCard = el.classList.contains('main-option-card') || el.classList.contains('category-card');
+        // Internal section cards (e.g. Database / Healthcare category cards)
+        // have their own per-section lock buttons in the same corner.
+        // Never overlay the site-wide lock button/state on them: the guard
+        // button sat exactly on top of the section unlock button, so
+        // clicking "Unlock Notes" actually locked the whole Database.
+        if (el.classList.contains('category-card') || el.hasAttribute('data-sec-id')) return;
+        const isCard = el.classList.contains('main-option-card');
 
         if (isLocked) {
           el.classList.add('site-section-locked');

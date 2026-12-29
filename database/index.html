@@ -27,7 +27,7 @@
   <meta name="supported-color-schemes" content="only light">
   <meta name="google" content="notranslate">
   <link rel="stylesheet" href="/css/global-lockdown.css?v=v955">
-  <script src="/js/site-lock-guard.js?v=v955"></script>
+  <script src="/js/site-lock-guard.js?v=v983"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <!-- Favicon Icons -->
@@ -1507,7 +1507,7 @@
         try {
           const res = await window.solmatesAPI.getSOLFolders('hc-recorded-class', 0, null, false);
           const folders = (res && res.data) ? res.data : [];
-          const lockFolder = folders.find(f => (f.name || '').includes(HC_LOCK_FOLDER));
+          const lockFolder = folders.find(f => (f.name || '').trim() === HC_LOCK_FOLDER);
           hcIsLockedGlobal = !!lockFolder;
           applyHcLockUI();
         } catch(e) {
@@ -1541,7 +1541,7 @@
                 if (hcIsLockedGlobal) {
                   const res2 = await window.solmatesAPI.getSOLFolders('hc-recorded-class', 0, null, false);
                   const folders2 = (res2 && res2.data) ? res2.data : [];
-                  const lockF = folders2.find(f => (f.name || '').includes(HC_LOCK_FOLDER));
+                  const lockF = folders2.find(f => (f.name || '').trim() === HC_LOCK_FOLDER);
                   if (lockF) await window.solmatesAPI.deleteSOLFolder(lockF.id);
                   hcIsLockedGlobal = false;
                 } else {

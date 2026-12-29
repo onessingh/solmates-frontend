@@ -27,7 +27,7 @@
   <meta name="supported-color-schemes" content="only light">
   <meta name="google" content="notranslate">
   <link rel="stylesheet" href="/css/global-lockdown.css?v=v955">
-  <script src="/js/site-lock-guard.js?v=v955"></script>
+  <script src="/js/site-lock-guard.js?v=v983"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <!-- Favicon Icons -->
@@ -996,7 +996,7 @@
         try {
           const res = await window.solmatesAPI.getSOLFolders('hc-recorded-class', 0, null, false);
           const folders = (res && res.data) ? res.data : [];
-          const isLocked = folders.some(f => (f.name||'').includes('__HC_LOCKED__'));
+          const isLocked = folders.some(f => (f.name||'').trim() === '__HC_LOCKED__');
           if (isLocked) {
             if (isAdmin) {
               const t = document.createElement('div');
@@ -1480,7 +1480,7 @@ async function initHcSectionLocks() {
     }
     if (!matchedSection) return;
 
-    const lockFolder = lockFolders.find(function(f) { return (f.name||'').includes(matchedSection.lockKey); });
+    const lockFolder = lockFolders.find(function(f) { return (f.name||'').trim() === matchedSection.lockKey; });
     let isLocked = !!lockFolder;
 
     function applyState() {
@@ -1525,7 +1525,7 @@ async function initHcSectionLocks() {
           if (isLocked) {
             const r2 = await window.solmatesAPI.getSOLFolders('hc-recorded-class', 0, null, false);
             const flds = (r2 && r2.data) ? r2.data : [];
-            const lf = flds.find(function(f) { return (f.name||'').includes(matchedSection.lockKey); });
+            const lf = flds.find(function(f) { return (f.name||'').trim() === matchedSection.lockKey; });
             if (lf) await window.solmatesAPI.deleteSOLFolder(lf.id);
             isLocked = false;
           } else {
@@ -1533,6 +1533,12 @@ async function initHcSectionLocks() {
             isLocked = true;
           }
           if (window.solmatesAPI._cacheClear) window.solmatesAPI._cacheClear('');
+          try {
+            const _c = JSON.parse(localStorage.getItem('solmates_hc_locks_cache') || '{}');
+            _c[matchedSection.lockKey] = isLocked;
+            localStorage.setItem('solmates_hc_locks_cache', JSON.stringify(_c));
+          } catch(e) {}
+          if (!isLocked) card.onclick = null;
           applyState();
         } catch(err) {
           alert('Lock error: ' + err.message);
@@ -1559,6 +1565,11 @@ async function initHcSectionLocks() {
     }
 
     applyState();
+    try {
+      const _c = JSON.parse(localStorage.getItem('solmates_hc_locks_cache') || '{}');
+      _c[matchedSection.lockKey] = isLocked;
+      localStorage.setItem('solmates_hc_locks_cache', JSON.stringify(_c));
+    } catch(e) {}
   });
 }
 
