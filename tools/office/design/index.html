@@ -544,7 +544,7 @@
 
 </script>
 
-<script id="sol-theme-toggle-script">
+<script id="sol-theme-sync-script">
 (function(){
   var KEY='solmates_theme',timer=null;
   function cur(){try{return localStorage.getItem(KEY)==='dark'?'dark':'light';}catch(e){return 'light';}}
@@ -569,21 +569,10 @@
     var d=t==='dark',h=document.documentElement;
     h.classList.toggle('dark',d);h.setAttribute('data-theme',t);h.setAttribute('data-solmates-theme',t);h.style.colorScheme=t;h.style.background=d?'#0f172a':'';
     var tm=document.querySelector('meta[name="theme-color"]');if(tm)tm.setAttribute('content',d?'#0f172a':'#0f2b46');
-    document.querySelectorAll('.sol-theme-toggle').forEach(function(b){b.textContent=d?'\u2600':'\u263E';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');});
     recolor();
   }
-  function mount(){
-    if(document.querySelector('.sol-theme-toggle'))return;
-    var anchor=null;
-    document.querySelectorAll('#root button,#root a').forEach(function(el){if(!anchor&&/office suite/i.test(el.textContent||''))anchor=el;});
-    var b=document.createElement('button');b.type='button';b.className='sol-theme-toggle';
-    b.addEventListener('click',function(){var t=cur()==='dark'?'light':'dark';try{localStorage.setItem(KEY,t);}catch(e){}apply(t);});
-    if(anchor&&anchor.parentElement){anchor.parentElement.insertBefore(b,anchor);}
-    else{b.style.cssText='position:fixed;top:10px;right:10px';document.body.appendChild(b);}
-    apply(cur());
-  }
-  apply(cur());mount();
-  new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(function(){mount();recolor();},250);}).observe(document.body,{childList:true,subtree:true});
+  apply(cur());
+  new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(function(){recolor();},250);}).observe(document.body,{childList:true,subtree:true});
   window.addEventListener('storage',function(e){if(e.key===KEY)apply(cur());});
 })();
 </script>
