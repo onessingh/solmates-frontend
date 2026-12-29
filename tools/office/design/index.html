@@ -89,9 +89,9 @@
     b.type = 'button';
     b.textContent = 'Fit';
     b.setAttribute('aria-label', 'Fit canvas to screen');
-    b.style.cssText = 'position:fixed;right:12px;bottom:76px;z-index:9990;' +
-      'padding:8px 14px;border-radius:999px;border:1px solid rgba(15,43,70,.25);' +
-      'background:#fff;color:#0f2b46;font:600 13px system-ui,sans-serif;' +
+    b.style.cssText = 'position:fixed;right:10px;bottom:calc(150px + env(safe-area-inset-bottom, 0px));z-index:9990;' +
+      'padding:6px 11px;border-radius:999px;border:1px solid rgba(15,43,70,.25);' +
+      'background:#fff;color:#0f2b46;font:600 12px system-ui,sans-serif;' +
       'box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer';
     b.addEventListener('click', function () {
       try { editor.zoomToFit(); } catch (e) {}
@@ -224,5 +224,323 @@
     setTimeout(schedule,1500);
   }catch(e){}
 })();
+</script>
+<script>
+/* Quick Edits entry + deep-link panel opener (wrapper only).
+   Core tools work in the compiled app; home cards and ?panel= links did not
+   reach them on phone. This layer only intercepts those entry points,
+   simulates the same taps a user would make, and fails silently otherwise.
+   It never injects anything inside existing buttons. */
+(function(){
+  'use strict';
+  var TOOL_KEY='sol-quick-tool';
+  var pendingTool=null, pendingFile=null, pendingDataUrl=null;
+  function norm(s){return (s||'').replace(/\s+/g,' ').trim();}
+  function visible(el){
+    if(!el||!el.getBoundingClientRect) return false;
+    var r=el.getBoundingClientRect(), st;
+    try{st=getComputedStyle(el);}catch(e){return false;}
+    return r.width>4&&r.height>4&&st.display!=='none'&&st.visibility!=='hidden';
+  }
+  function toast(msg,ms){
+    try{
+      var old=document.getElementById('sol-quick-toast'); if(old) old.remove();
+      var t=document.createElement('div'); t.id='sol-quick-toast'; t.textContent=msg;
+      t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:10050;'+
+        'max-width:min(92vw,430px);padding:11px 16px;border-radius:14px;background:#0f2b46;color:#fff;'+
+        'font:600 13.5px/1.45 system-ui,sans-serif;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.35)';
+      document.body.appendChild(t);
+      setTimeout(function(){try{t.remove();}catch(e){}},ms||5200);
+    }catch(e){}
+  }
+  function clickables(){
+    return Array.prototype.slice.call(document.querySelectorAll(
+      '#root button,#root a,#root [role="button"],#root [role="tab"],#root li,#root div,#root span'));
+  }
+  function findByText(re,opts){
+    opts=opts||{};
+    var best=null,bestScore=1e9,nodes=clickables();
+    for(var i=0;i<nodes.length;i++){
+      var el=nodes[i];
+      if(el.id==='sol-size-guide'||(el.closest&&el.closest('#sol-size-guide'))) continue;
+      if(el.id==='sol-quick-toast') continue;
+      var t=norm(el.textContent);
+      if(!t||t.length>(opts.maxLen||70)||!re.test(t)) continue;
+      if(!visible(el)) continue;
+      var r=el.getBoundingClientRect();
+      var score=t.length;
+      if(opts.bottom&&r.top>window.innerHeight*0.55) score-=40;
+      if(opts.exact&&re.source.replace(/[\^$]/g,'').toLowerCase()===t.toLowerCase()) score-=60;
+      if(score<bestScore){bestScore=score;best=el;}
+    }
+    return best;
+  }
+  function tap(el){
+    if(!el) return false;
+    try{el.scrollIntoView({block:'center'});}catch(e){}
+    try{
+      ['pointerdown','mousedown','pointerup','mouseup','click'].forEach(function(type){
+        el.dispatchEvent(new MouseEvent(type,{bubbles:true,cancelable:true,view:window}));
+      });
+      return true;
+    }catch(e){ try{el.click();return true;}catch(e2){return false;} }
+  }
+  function tapText(re,opts){ var el=findByText(re,opts); return el?tap(el):false; }
+  /* Run steps in order; each step returns true when done. Retries while the
+     compiled app mounts / panels animate. */
+  function runSteps(steps,timeoutMs){
+    var idx=0,start=Date.now();
+    (function next(){
+      if(idx>=steps.length) return;
+      var done=false;
+      try{done=steps[idx]();}catch(e){done=false;}
+      if(done){idx++;setTimeout(next,650);return;}
+      if(Date.now()-start<(timeoutMs||20000)) setTimeout(next,450);
+    })();
+  }
+  function isEditor(){return /\/design\/[^/]+\/edit/.test(location.hash||'');}
+
+  /* ---------- editor lookup (same approach as size fix above) ---------- */
+  function isEd(o){return !!o&&typeof o==='object'&&o.frame&&typeof o.frame.setSize==='function'&&typeof o.zoomToFit==='function';}
+  function scan(o,d,seen){
+    if(!o||typeof o!=='object'||d<0||seen.has(o))return null; seen.add(o);
+    if(isEd(o))return o;
+    var ks; try{ks=Object.keys(o);}catch(e){return null;}
+    for(var i=0;i<ks.length&&i<60;i++){var v;try{v=o[ks[i]];}catch(e){continue;}
+      if(v&&typeof v==='object'){var f=scan(v,d-1,seen);if(f)return f;}}
+    return null;
+  }
+  function findEditor(){
+    var root=document.getElementById('root'); if(!root)return null;
+    var seen=new Set(),nodes=[root].concat(Array.prototype.slice.call(root.querySelectorAll('*'),0,400));
+    for(var i=0;i<nodes.length;i++){
+      var keys=Object.keys(nodes[i]).filter(function(k){return k.indexOf('__reactFiber$')===0||k.indexOf('__reactProps$')===0;});
+      for(var j=0;j<keys.length;j++){
+        var fiber=nodes[i][keys[j]],hops=0;
+        while(fiber&&hops<80){hops++;
+          var f=scan(fiber.memoizedProps,3,seen)||scan(fiber.memoizedState,3,seen)||scan(fiber.dependencies,4,seen);
+          if(f)return f; fiber=fiber.return;}
+      }
+    }
+    return null;
+  }
+
+  /* ---------- 1. Home Quick Edits cards ---------- */
+  function quickCardFrom(target){
+    var el=target;
+    for(var up=0;up<7&&el&&el!==document.body;up++,el=el.parentElement){
+      var t=norm(el.textContent);
+      var m=t.match(/^(Remove background|Magic Eraser)\b/i);
+      if(m&&t.length<140){
+        var hasMedia=el.querySelector&&el.querySelector('img,canvas,video,svg');
+        if(hasMedia||up>=2) return {tool:/magic/i.test(m[1])?'magic':'removebg',card:el};
+      }
+    }
+    return null;
+  }
+  function feedFileToApp(file){
+    /* Try the app's own upload input first (Photos/Uploads panel). */
+    var inputs=document.querySelectorAll('input[type="file"]');
+    for(var i=0;i<inputs.length;i++){
+      try{
+        var dt=new DataTransfer(); dt.items.add(file);
+        inputs[i].files=dt.files;
+        inputs[i].dispatchEvent(new Event('input',{bubbles:true}));
+        inputs[i].dispatchEvent(new Event('change',{bubbles:true}));
+        return true;
+      }catch(e){}
+    }
+    /* Fallback: drop/paste onto the canvas area, which most editors accept. */
+    try{
+      var dt2=new DataTransfer(); dt2.items.add(file);
+      var target=document.querySelector('#root canvas')||document.getElementById('root');
+      ['dragenter','dragover','drop'].forEach(function(type){
+        target.dispatchEvent(new DragEvent(type,{bubbles:true,cancelable:true,dataTransfer:dt2}));
+      });
+      var paste=new Event('paste',{bubbles:true,cancelable:true});
+      paste.clipboardData=dt2; document.dispatchEvent(paste);
+      return true;
+    }catch(e){return false;}
+  }
+  function openEditorForPhoto(tool){
+    var label=tool==='magic'?'Magic Eraser':'Remove BG';
+    toast('Opening editor. Add your photo, select it, then tap '+label+'.',6500);
+    if(isEditor()){ afterEditor(tool); return; }
+    runSteps([
+      function(){ return tapText(/^(Social post|New Graphic.*|Blank.*)$/i,{bottom:false})||
+                         tapText(/social post/i); },
+      function(){ return isEditor(); },
+      function(){ afterEditor(tool); return true; }
+    ],16000);
+  }
+  function afterEditor(tool){
+    var label=tool==='magic'?'Magic Eraser':'Remove BG';
+    runSteps([
+      function(){ return tapText(/^(Photos|Uploads|Upload)$/i,{bottom:true})||tapText(/photos|uploads/i,{bottom:true}); },
+      function(){
+        if(pendingFile&&feedFileToApp(pendingFile)){pendingFile=null;return true;}
+        return !pendingFile;
+      },
+      function(){
+        toast('Photo added. Select the photo, then tap '+label+' in the toolbar.',6500);
+        /* Best effort: open Apps/tool panel so the tool is one tap away. */
+        tapText(/^(Apps|More)$/i,{bottom:true});
+        return true;
+      },
+      function(){
+        return tapText(tool==='magic'?/magic eraser/i:/remove bg|remove background/i,{maxLen:40});
+      }
+    ],14000);
+  }
+  document.addEventListener('click',function(ev){
+    try{
+      if(isEditor()) return;
+      var hit=quickCardFrom(ev.target);
+      if(!hit) return;
+      ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+      pendingTool=hit.tool;
+      try{sessionStorage.setItem(TOOL_KEY,hit.tool);}catch(e){}
+      var input=document.createElement('input');
+      input.type='file'; input.accept='image/*'; input.style.display='none';
+      document.body.appendChild(input);
+      input.addEventListener('change',function(){
+        var file=input.files&&input.files[0];
+        input.remove();
+        if(!file){ toast('No photo selected. Tap the card again and choose a photo.'); return; }
+        pendingFile=file;
+        openEditorForPhoto(hit.tool);
+      });
+      input.click();
+    }catch(e){}
+  },true);
+
+  /* ---------- 2. Deep links ?panel= / ?app= / ?starter= ---------- */
+  function params(){
+    var out={};
+    try{
+      var qs=(location.search||'').replace(/^\?/,'');
+      var hash=location.hash||'', qi=hash.indexOf('?');
+      if(qi>=0) qs+=(qs?'&':'')+hash.slice(qi+1);
+      qs.split('&').forEach(function(p){
+        var kv=p.split('='); if(kv[0]) out[decodeURIComponent(kv[0]).toLowerCase()]=decodeURIComponent(kv[1]||'');
+      });
+    }catch(e){}
+    return out;
+  }
+  function openPanelSequence(panel,app,category){
+    var key=(app||panel||'').toLowerCase();
+    var steps=[];
+    function bottom(re){return function(){return tapText(re,{bottom:true,maxLen:40});};}
+    function any(re){return function(){return tapText(re,{maxLen:50});};}
+    if(/qr/.test(key)){
+      steps=[bottom(/^(Apps|More)$/i),any(/^QR( Code)?$/i),any(/qr code/i)];
+    }else if(/chart/.test(key)){
+      steps=[bottom(/^(Apps|More)$/i),any(/^Charts?$/i)];
+    }else if(/video|reel/.test(key)){
+      steps=[bottom(/^(Video|Reels?|More)$/i),any(/^(Video|Reels?|New Reel.*)$/i)];
+    }else if(/template/.test(key)){
+      steps=[bottom(/^Templates$/i)];
+      if(category){
+        steps.push(function(){
+          if(tapText(new RegExp('^'+category+'$','i'),{maxLen:40})) return true;
+          var inputs=document.querySelectorAll('#root input[type="search"],#root input[placeholder*="earch" i]');
+          for(var i=0;i<inputs.length;i++){
+            if(!visible(inputs[i]))continue;
+            try{
+              var setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;
+              setter.call(inputs[i],category);
+              inputs[i].dispatchEvent(new Event('input',{bubbles:true}));
+              inputs[i].dispatchEvent(new Event('change',{bubbles:true}));
+              return true;
+            }catch(e){}
+          }
+          return false;
+        });
+      }
+    }else if(/text/.test(key)){
+      steps=[bottom(/^Text$/i),any(/^Add (a )?heading$/i)];
+    }else if(/photo|upload/.test(key)){
+      steps=[bottom(/^(Photos|Uploads)$/i)];
+    }else if(/element/.test(key)){
+      steps=[bottom(/^Elements$/i)];
+    }else if(panel){
+      steps=[bottom(new RegExp('^'+panel+'$','i'))];
+    }
+    if(steps.length) runSteps(steps,20000);
+  }
+
+  /* ---------- 3. Fit button: hide on home, smaller, above sheet ---------- */
+  function fixFitButton(){
+    var b=document.getElementById('sol-design-fit'); if(!b)return;
+    if(!isEditor()){ b.style.display='none'; return; }
+    b.style.display='';
+    b.style.right='10px';
+    b.style.bottom='calc(150px + env(safe-area-inset-bottom, 0px))';
+    b.style.padding='6px 11px';
+    b.style.fontSize='12px';
+    b.style.opacity='0.94';
+    b.style.zIndex='9990';
+  }
+
+  /* ---------- 4. Styled heading inserted tiny: bump size if possible ---------- */
+  var headingWatchUntil=0;
+  document.addEventListener('click',function(ev){
+    try{
+      if(!isEditor())return;
+      var t=norm(ev.target&&ev.target.textContent);
+      if(/^(Add (a )?heading|Heading)$/i.test(t)||/add heading/i.test(t)) headingWatchUntil=Date.now()+6000;
+    }catch(e){}
+  },true);
+  function bumpTinyHeading(){
+    if(Date.now()>headingWatchUntil) return;
+    try{
+      var ed=findEditor(); if(!ed||typeof ed.exportToJSON!=='function')return;
+      var json=ed.exportToJSON(); if(!json||!json.objects)return;
+      var texts=json.objects.filter(function(o){return o&&/text/i.test(o.type||'');});
+      var last=texts[texts.length-1];
+      if(!last||(last.fontSize&&last.fontSize>=40))return;
+      /* Fabric-like object APIs vary; try the common shapes, silently. */
+      var objs=(ed.canvas&&ed.canvas.getObjects&&ed.canvas.getObjects())||ed.objects||[];
+      for(var i=objs.length-1;i>=0;i--){
+        var o=objs[i];
+        if(o&&/text/i.test(o.type||'')&&typeof o.set==='function'){
+          o.set({fontSize:56}); if(o.setCoords)o.setCoords();
+          if(ed.canvas&&ed.canvas.requestRenderAll)ed.canvas.requestRenderAll();
+          headingWatchUntil=0; return;
+        }
+      }
+    }catch(e){}
+  }
+
+  /* ---------- 5. Whiteboard starter: fit once editor is ready ---------- */
+  function whiteboardFit(p){
+    if(!/whiteboard/i.test((p.starter||'')+' '+(location.hash||'')))return;
+    var tries=0;
+    (function go(){
+      var ed=findEditor();
+      if(ed&&isEditor()){ try{ed.zoomToFit();}catch(e){} return; }
+      if(++tries<40)setTimeout(go,500);
+    })();
+  }
+
+  function init(){
+    var p=params();
+    fixFitButton(); whiteboardFit(p);
+    if(p.panel||p.app) setTimeout(function(){openPanelSequence(p.panel,p.app,p.category||p.filter||'');},900);
+    var saved=null; try{saved=sessionStorage.getItem(TOOL_KEY);}catch(e){}
+    if(saved&&isEditor()){ try{sessionStorage.removeItem(TOOL_KEY);}catch(e){} afterEditor(saved); }
+  }
+  try{
+    var mo=new MutationObserver(function(){fixFitButton();bumpTinyHeading();});
+    document.addEventListener('DOMContentLoaded',function(){
+      try{mo.observe(document.body,{childList:true,subtree:true});}catch(e){}
+      setTimeout(init,700);
+    });
+    window.addEventListener('hashchange',function(){setTimeout(init,700);});
+    setInterval(fixFitButton,1500);
+    setTimeout(init,1800);
+  }catch(e){}
+})();
+
 </script>
 </body></html>
