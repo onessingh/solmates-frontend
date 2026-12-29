@@ -67,7 +67,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v975">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v979">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v980">
 
   <!-- Client-Side Spreadsheet, Formula, Chart & Icon Libraries -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -124,16 +124,15 @@
             <span class="sol-home-brand"><span class="sol-tool-badge" aria-hidden="true">S</span> SOLMATES Sheets</span>
             <a href="/tools/#office" class="sol-home-back"><i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Office Suite</a>
           </div>
-          <h2 class="sol-home-title">Sheets</h2>
-          <p class="sol-home-sub">Workbooks, formulas &amp; charts</p>
-          <div class="sol-home-actions">
+          <div class="sol-home-actions sol-g-hidden-actions">
             <button type="button" id="btnDashNew" class="sol-home-cta sol-home-cta--primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> New workbook</button>
             <button type="button" id="btnDashUpload" class="sol-home-cta"><i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Open .xlsx / .csv</button>
           </div>
           <label class="sol-home-search">
             <i data-lucide="search" style="width:17px;height:17px;color:#64748b;"></i>
-            <input type="search" id="esHomeSearch" placeholder="Search templates" aria-label="Search workbooks and templates">
+            <input type="search" id="esHomeSearch" placeholder="Search" aria-label="Search workbooks and templates">
           </label>
+          <div class="sol-g-sec"><h3>Start a new</h3><button type="button" class="sol-g-gallery" onclick="window.esApp.switchView('templates')">Template gallery</button></div>
           <div class="sol-hub-shortcuts" aria-label="Quick start shortcuts">
             <button type="button" class="sol-hub-shortcut" data-hub-action="new"><span class="ic"><i data-lucide="file-plus"></i></span><span class="lb">Blank Sheet</span></button>
             <button type="button" class="sol-hub-shortcut" data-hub-action="tpl:monthly-expense"><span class="ic"><i data-lucide="wallet"></i></span><span class="lb">Budget</span></button>
@@ -147,7 +146,7 @@
 
         <div class="es-section-box">
           <div class="es-section-header">
-            <h3>Recent workbooks</h3>
+            <h3>Recent</h3>
             <button type="button" class="es-btn es-btn-sm es-btn-primary" onclick="window.esApp.switchView('editor')">Open Active Editor</button>
           </div>
           <div class="es-notice-banner" id="esStorageNotice"></div>
@@ -156,8 +155,8 @@
 
         <div class="es-section-box" style="margin-bottom:16px;">
           <div class="sol-home-sec-head">
-            <h3>Start from a Template</h3>
-            <button type="button" class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.switchView('templates')">Browse All Templates →</button>
+            <h3>Templates</h3>
+            <button type="button" class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.switchView('templates')">Template gallery</button>
           </div>
           <div id="esHomeTemplatesGrid" class="es-cards-grid"></div>
         </div>

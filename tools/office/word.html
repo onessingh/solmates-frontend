@@ -67,7 +67,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v975">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v979">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v980">
   <link rel="stylesheet" href="/tools/office/word/word-styles.css?v=v975">
 
   <!-- Client-Side Icons & DOCX Libraries -->
@@ -491,16 +491,15 @@
             <span class="sol-home-brand"><span class="sol-tool-badge" aria-hidden="true">D</span> SOLMATES Docs</span>
             <a href="/tools/#office" class="sol-home-back"><i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Office Suite</a>
           </div>
-          <h2 class="sol-home-title">Docs</h2>
-          <p class="sol-home-sub">Documents, resumes &amp; reports</p>
-          <div class="sol-home-actions">
+          <div class="sol-home-actions sol-g-hidden-actions">
             <button type="button" id="btnDashNew" class="sol-home-cta sol-home-cta--primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> New document</button>
             <button type="button" id="btnDashUpload" class="sol-home-cta"><i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Open .docx / .txt</button>
           </div>
           <label class="sol-home-search">
             <i data-lucide="search" style="width:17px;height:17px;color:#64748b;"></i>
-            <input type="search" id="wdHomeSearch" placeholder="Search templates" aria-label="Search documents and templates">
+            <input type="search" id="wdHomeSearch" placeholder="Search" aria-label="Search documents and templates">
           </label>
+          <div class="sol-g-sec"><h3>Start a new</h3><button type="button" class="sol-g-gallery" onclick="window.wdApp.switchView('templates')">Template gallery</button></div>
           <div class="sol-hub-shortcuts" aria-label="Quick start shortcuts">
             <button type="button" class="sol-hub-shortcut" data-hub-action="new"><span class="ic"><i data-lucide="file-plus"></i></span><span class="lb">Blank Doc</span></button>
             <button type="button" class="sol-hub-shortcut" data-hub-action="tpl:ats_resume"><span class="ic"><i data-lucide="user-check"></i></span><span class="lb">ATS Resume</span></button>
@@ -514,7 +513,7 @@
 
         <div class="es-section-box">
           <div class="sol-home-sec-head">
-            <h3>Recent documents</h3>
+            <h3>Recent</h3>
             <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.switchView('editor')">Resume Editing</button>
           </div>
           <div class="es-notice-banner" id="wdStorageNotice"></div>
@@ -525,8 +524,8 @@
 
         <div class="es-section-box" style="margin-bottom:16px;">
           <div class="sol-home-sec-head">
-            <h3>Start from a Template</h3>
-            <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.switchView('templates')">Browse All Templates →</button>
+            <h3>Templates</h3>
+            <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.switchView('templates')">Template gallery</button>
           </div>
           <div id="wdHomeTemplatesGrid" class="es-cards-grid"></div>
         </div>
