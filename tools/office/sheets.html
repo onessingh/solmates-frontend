@@ -26,7 +26,11 @@
   <link rel="stylesheet" href="/css/global-lockdown.css?v=v956">
   <script src="/js/site-lock-guard.js?v=v956"></script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Solmates Sheets">
   <link rel="icon" href="/favicon.ico?v=v956" type="image/x-icon">
   <link rel="shortcut icon" href="/favicon.ico?v=v956" type="image/x-icon">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=v956">
@@ -67,7 +71,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v984">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v985">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v986">
 
   <!-- Client-Side Spreadsheet, Formula, Chart & Icon Libraries -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -732,6 +736,7 @@
 var CFG = {"save": "#btnSaveWb", "quick": [{"label": "&#8630;", "sel": "#btnUndo", "aria": "Undo"}, {"label": "&#8631;", "sel": "#btnRedo", "aria": "Redo"}, {"label": "<b>B</b>", "sel": "#btnFmtBold", "aria": "Bold"}, {"label": "<i>I</i>", "sel": "#btnFmtItalic", "aria": "Italic"}, {"label": "<u>U</u>", "sel": "#btnFmtUnderline", "aria": "Underline"}, {"label": "&#9776;", "sel": "#btnMobileActions", "aria": "Cell actions"}], "tabs": [{"icon": "Aa", "label": "Format", "rib": "home", "title": "Format cells"}, {"icon": "+", "label": "Insert", "rib": "insert", "title": "Insert"}, {"icon": "&#402;x", "label": "Formula", "rib": "formulas", "title": "Formulas"}, {"icon": "&#8645;", "label": "Data", "rib": "data", "title": "Data"}, {"icon": "&#8943;", "label": "More", "menu": true}], "menu": [{"icon": "&#8962;", "label": "Home (files & templates)", "view": "dashboard"}, {"icon": "&#128196;", "label": "Page Layout", "rib": "pagelayout"}, {"icon": "&#128172;", "label": "Review & Notes", "rib": "review"}, {"icon": "&#128065;", "label": "View", "rib": "view"}, {"icon": "&#402;", "label": "Formula Hub", "view": "formulas"}, {"icon": "&#9783;", "label": "Templates", "view": "templates"}, {"icon": "&#127891;", "label": "Learn", "view": "learn"}, {"icon": "?", "label": "Quiz", "view": "quiz"}, {"icon": "+", "label": "New Workbook", "sel": "#btnNewWb"}, {"icon": "&#128194;", "label": "Open File", "sel": "#btnUploadFile"}, {"icon": "&#8681;", "label": "Export .CSV", "sel": "#btnExportCsv"}, {"icon": "&#9998;", "label": "Rename Sheet", "sel": "#btnRenameSheet"}, {"icon": "&#10697;", "label": "Duplicate Sheet", "sel": "#btnDupSheet"}, {"icon": "&#128465;", "label": "Delete Sheet", "sel": "#btnDelSheet"}]};
 function q(s){return document.querySelector(s)}
 function clickSel(sel){var t=q(sel); if(t){t.click(); return true} return false}
+function buzz(){try{if(window.innerWidth<=768&&navigator.vibrate)navigator.vibrate(10)}catch(e){}}
 var openRib=null;
 function closeSheets(){openRib=null;document.body.classList.remove('sol-mob-sheet-open','sol-mob-menu-open');
   document.querySelectorAll('.sol-mob-tabs button').forEach(function(b){b.classList.remove('active')})}
@@ -758,13 +763,13 @@ function build(){
     head.innerHTML='<span class="sol-mob-sheet-title">Tools</span>';
     var x=document.createElement('button'); x.type='button'; x.className='sol-mob-sheet-close';
     x.setAttribute('aria-label','Close panel'); x.textContent='Done';
-    x.addEventListener('click',closeSheets); head.appendChild(x); deck.insertBefore(head,deck.firstChild);}
+    x.addEventListener('click',function(){buzz();closeSheets()}); head.appendChild(x); deck.insertBefore(head,deck.firstChild);}
   var menu=document.createElement('div'); menu.className='sol-mob-menu';
   menu.setAttribute('role','menu'); menu.innerHTML='<h3>More</h3>';
   CFG.menu.forEach(function(it){
     var b=document.createElement('button'); b.type='button';
     b.innerHTML='<span class="sol-mob-menu-ic">'+(it.icon||'\u2022')+'</span><span>'+it.label+'</span>';
-    b.addEventListener('click',function(){
+    b.addEventListener('click',function(){buzz();
       if(it.rib){openSheet(it.rib,it.label,null)}
       else{closeSheets();
         if(it.view){var v=q('[data-view="'+it.view+'"]:not([data-ribtab])'); if(v)v.click()}
@@ -778,15 +783,21 @@ function build(){
     var b=document.createElement('button'); b.type='button'; b.innerHTML=it.label;
     b.setAttribute('aria-label',it.aria); b.dataset.sel=it.sel;
     b.addEventListener('mousedown',function(e){e.preventDefault()});
-    b.addEventListener('click',function(){clickSel(it.sel)}); quick.appendChild(b);});
-  bar.appendChild(quick);
+    b.addEventListener('click',function(){buzz();clickSel(it.sel)}); quick.appendChild(b);});
+  var done=document.createElement('button'); done.type='button'; done.className='sol-mob-done';
+  done.textContent='Done'; done.setAttribute('aria-label','Done editing');
+  done.addEventListener('mousedown',function(e){e.preventDefault()});
+  done.addEventListener('click',function(){buzz();var fx=q('#esFormulaInput');
+    if(fx&&document.activeElement===fx)clickSel('#btnFxApply');
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();});
+  quick.appendChild(done); bar.appendChild(quick);
   var tabs=document.createElement('div'); tabs.className='sol-mob-tabs';
   CFG.tabs.forEach(function(it){
     var b=document.createElement('button'); b.type='button';
     b.innerHTML='<span class="sol-mob-ic">'+it.icon+'</span><span>'+it.label+'</span>';
     b.setAttribute('aria-label',it.label);
     b.addEventListener('mousedown',function(e){e.preventDefault()});
-    b.addEventListener('click',function(){
+    b.addEventListener('click',function(){buzz();
       if(it.menu)openMenu(b); else openSheet(it.rib,it.title||it.label,b);});
     tabs.appendChild(b);});
   bar.appendChild(tabs); document.body.appendChild(bar);
@@ -798,10 +809,24 @@ function build(){
       dst.setAttribute('aria-pressed',src.classList.contains('active')?'true':'false')};
     new MutationObserver(upd).observe(src,{attributes:true,attributeFilter:['class']}); upd();
   });
+  /* haptic tick when a ribbon option applies */
+  if(deck)deck.addEventListener('click',function(e){if(e.target.closest('button'))buzz()});
+  /* double-tap a cell = edit it (inline editor, else formula bar) */
+  var grid=q('#esGridViewport'),lastTap={t:0,r:-1,c:-1};
+  if(grid)grid.addEventListener('touchend',function(e){
+    var td=e.target.closest&&e.target.closest('td.grid-cell'); if(!td)return;
+    var now=Date.now(),r=+td.dataset.r,c=+td.dataset.c;
+    if(now-lastTap.t<380&&r===lastTap.r&&c===lastTap.c){buzz();lastTap.t=0;
+      setTimeout(function(){var ed=q('.grid-inline-editor'),fx=q('#esFormulaInput');
+        if(ed){ed.focus()}else if(fx){fx.focus();fx.select()}},70);}
+    else lastTap={t:now,r:r,c:c};
+  },{passive:true});
   /* keyboard-aware: keep bar above the on-screen keyboard */
-  if(window.visualViewport){var vv=window.visualViewport;
-    var upd=function(){var kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
-      document.documentElement.style.setProperty('--sol-kb',(kb>80?kb:0)+'px')};
+  if(window.visualViewport){var vv=window.visualViewport,kbRaf=0;
+    var upd=function(){if(kbRaf)return;kbRaf=requestAnimationFrame(function(){kbRaf=0;
+      var kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop),open=kb>80;
+      document.documentElement.style.setProperty('--sol-kb',(open?kb:0)+'px');
+      document.body.classList.toggle('sol-kb-open',open);})};
     vv.addEventListener('resize',upd); vv.addEventListener('scroll',upd); upd();}
   /* show only while the editor view is active on phone width */
   var editor=q('#view-editor');

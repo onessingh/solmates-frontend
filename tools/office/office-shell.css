@@ -1993,3 +1993,56 @@ body.sol-mob-editor #esToast{bottom:calc(132px + env(safe-area-inset-bottom))!im
   body.ms-app-excel .es-ctx-menu{max-height:calc(100dvh - 16px);overflow-y:auto}
   body.ms-app-excel .es-ctx-shortcut{opacity:.55;font-size:11px}
 }
+
+/* ============================================================
+   SHEETS app-feel v986 — keyboard-aware toolbar, touch-first
+   grid, transform panels (Sheets only, phone only)
+   ============================================================ */
+.sol-mob-done{display:none}
+@media (max-width:768px){
+  /* no double-tap zoom / tap flash anywhere in the editor */
+  body.ms-app-excel.sol-mob-editor button,
+  body.ms-app-excel.sol-mob-editor .grid-cell,
+  body.ms-app-excel.sol-mob-editor .grid-col-th,
+  body.ms-app-excel.sol-mob-editor .grid-row-th{
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  /* smooth native-feeling grid scroll; headers already sticky */
+  body.ms-app-excel.sol-mob-editor .es-grid-viewport{
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none}
+  body.ms-app-excel.sol-mob-editor .grid-inline-editor{
+    -webkit-user-select:text;user-select:text;font-size:16px!important}
+  body.ms-app-excel.sol-mob-editor{overscroll-behavior-y:none}
+  /* inputs >=16px so iOS/Android never zoom-jump on focus */
+  body.ms-app-excel.sol-mob-editor .es-name-box,
+  body.ms-app-excel.sol-mob-editor .es-wb-name-input,
+  body.ms-app-excel.sol-mob-editor .es-search-input,
+  body.ms-app-excel.sol-mob-editor .es-modal input,
+  body.ms-app-excel.sol-mob-editor .es-modal select,
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .es-select-mini{
+    font-size:16px!important}
+  /* bottom bar rides above the keyboard (transform only) */
+  body.ms-app-excel.sol-mob-editor .sol-mob-bar{
+    transition:transform .18s ease;will-change:transform}
+  /* keyboard open: tabs row hides, quick row + Done sit on keyboard */
+  body.ms-app-excel.sol-mob-editor.sol-kb-open .sol-mob-tabs{display:none}
+  body.ms-app-excel.sol-mob-editor.sol-kb-open .sol-mob-quick{padding:4px 8px}
+  body.ms-app-excel.sol-mob-editor.sol-kb-open .sol-mob-done{
+    display:block;flex:0 0 auto;min-height:44px;padding:0 18px;border:0;
+    border-radius:10px;background:var(--ms-accent,#15803d);color:#fff;
+    font-size:15px;font-weight:700;cursor:pointer}
+  /* panels/menu/toast also clear the keyboard, slide via transform */
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .ms-ribbon-deck{
+    bottom:calc(112px + var(--sol-kb,0px) + env(safe-area-inset-bottom))!important;
+    animation:solSheetIn .2s ease;will-change:transform}
+  body.ms-app-excel.sol-mob-editor.sol-kb-open.sol-mob-sheet-open .ms-ribbon-deck{
+    bottom:calc(56px + var(--sol-kb,0px) + env(safe-area-inset-bottom))!important}
+  body.ms-app-excel.sol-mob-editor .sol-mob-menu{
+    bottom:calc(112px + var(--sol-kb,0px) + env(safe-area-inset-bottom));
+    will-change:transform,opacity}
+  body.ms-app-excel.sol-mob-editor #esToast{
+    bottom:calc(132px + var(--sol-kb,0px) + env(safe-area-inset-bottom))!important;
+    animation:solToastIn .18s ease;will-change:transform}
+  @keyframes solSheetIn{from{transform:translateY(28px);opacity:.6}to{transform:none;opacity:1}}
+  @keyframes solToastIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+}
