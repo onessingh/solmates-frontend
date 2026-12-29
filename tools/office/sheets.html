@@ -71,7 +71,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v984">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v989">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v990">
 
   <!-- Client-Side Spreadsheet, Formula, Chart & Icon Libraries -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -124,10 +124,6 @@
     <section id="view-dashboard" class="es-view active">
       <div class="es-dashboard-wrap">
         <div class="sol-home-hero">
-          <div class="sol-home-top">
-            <span class="sol-home-brand"><span class="sol-tool-badge" aria-hidden="true">S</span> SOLMATES Sheets</span>
-            <a href="/tools/#office" class="sol-home-back" aria-label="Back to Office Suite"><i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Office Suite</a>
-          </div>
           <div class="sol-home-actions sol-g-hidden-actions">
             <button type="button" id="btnDashNew" class="sol-home-cta sol-home-cta--primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> New workbook</button>
             <button type="button" id="btnDashUpload" class="sol-home-cta"><i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Open .xlsx / .csv</button>
@@ -738,6 +734,25 @@
   <script src="/tools/pdf-tools/excel-studio/grid-editor.js?v=v973"></script>
   <script src="/tools/pdf-tools/excel-studio/app.js?v=v988"></script>
   <script src="/tools/office/office-hub.js?v=v975"></script>
+<script>/* Sheets navbar: back arrow to Office Suite (leftmost) + title "Solmates" only.
+   Runs after office-hub.js mounts the mobile top navbar (#solHubMobHead). */
+(function(){
+function fixNav(){
+  var head=document.getElementById('solHubMobHead'); if(!head) return;
+  var brand=head.querySelector('.sol-hub-mob-brand span');
+  if(brand) brand.textContent='Solmates';
+  var brandLink=head.querySelector('.sol-hub-mob-brand');
+  if(brandLink){brandLink.href='/';brandLink.onclick=null;brandLink.title='Solmates home';}
+  if(head.querySelector('.sol-nav-back')) return;
+  var a=document.createElement('a');
+  a.href='/tools/#office'; a.className='sol-nav-back';
+  a.setAttribute('aria-label','Back to Office Suite'); a.title='Back to Office Suite';
+  a.innerHTML='&#8592;';
+  head.insertBefore(a,head.firstChild);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixNav);else fixNav();
+})();
+</script>
 
 <script>/* SOLMATES mobile editor UI (phone only): bottom tab bar + bottom sheets.
    Triggers the existing ribbon/view/topbar controls; no logic duplicated. */
