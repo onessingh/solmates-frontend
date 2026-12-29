@@ -2046,3 +2046,63 @@ body.sol-mob-editor #esToast{bottom:calc(132px + env(safe-area-inset-bottom))!im
   @keyframes solSheetIn{from{transform:translateY(28px);opacity:.6}to{transform:none;opacity:1}}
   @keyframes solToastIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
 }
+
+/* ============================================================
+   SHEETS panel polish v987 — label spacing + Fill swatches
+   Option names were stuck to icons; give every icon/label
+   pair clear breathing room (Sheets only, phone only).
+   ============================================================ */
+.sol-fill-swatches{display:none}
+@media (max-width:768px){
+  /* bottom tabs: icon above, name below, clear gap */
+  body.ms-app-excel.sol-mob-editor .sol-mob-tabs button{
+    gap:5px;padding:7px 2px 6px;line-height:1.25}
+  body.ms-app-excel.sol-mob-editor .sol-mob-tabs button .sol-mob-ic{
+    line-height:1.15;margin-bottom:1px}
+  /* panel options: icon + name never touch */
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .es-tool-btn{
+    gap:8px;padding:9px 12px;line-height:1.3}
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .es-tool-btn svg,
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .es-tool-btn i{
+    flex:0 0 auto}
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .ms-rib-rows{
+    gap:8px}
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .ms-rib-row,
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .ms-rib-group-items{
+    gap:8px!important;row-gap:8px!important}
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .ms-rib-group-label{
+    line-height:1.35;margin:0 0 9px!important;padding-bottom:2px}
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .ms-rib-group{
+    padding:10px 2px 12px!important}
+  /* colour buttons: label and colour box separated, full height */
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .es-color-btn{
+    display:inline-flex;align-items:center;gap:8px;min-height:44px;
+    padding:6px 10px;border:1px solid #e8eaed;border-radius:10px;
+    background:#f8fafd;font-size:13px;line-height:1.3}
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .es-color-btn input[type="color"]{
+    width:30px;height:30px;flex:0 0 auto;border-radius:7px}
+  /* Fill preset swatches: tap = fill applies live, ring = selected */
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .sol-fill-swatches{
+    display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;padding:2px 0}
+  body.ms-app-excel .sol-fill-swatch{
+    width:38px;height:38px;border-radius:10px;cursor:pointer;padding:0;
+    border:1.5px solid rgba(15,23,42,.22);touch-action:manipulation}
+  body.ms-app-excel .sol-fill-swatch.active{
+    outline:3px solid var(--ms-accent,#15803d);outline-offset:2px;
+    border-color:var(--ms-accent,#15803d)}
+  /* More menu rows: icon and name separated */
+  body.ms-app-excel.sol-mob-editor .sol-mob-menu button{gap:14px;line-height:1.35}
+}
+
+/* Sheets v987b: compact category chips + clean clear-search X */
+body.ms-app-excel #esTaskCats,body.ms-app-excel #esLibCats{
+  margin-top:10px;padding-bottom:6px}
+body.ms-app-excel .sol-search-wrap{position:relative;flex-wrap:nowrap}
+body.ms-app-excel .sol-search-wrap .es-search-input{
+  flex:1;min-width:0;padding-right:46px}
+body.ms-app-excel .sol-search-clear{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:34px;height:34px;place-items:center;border:0;border-radius:99px;
+  background:rgba(15,23,42,.07);color:#475569;font-size:14px;font-weight:700;
+  cursor:pointer;touch-action:manipulation}
+body.ms-app-excel .sol-search-clear:active{background:rgba(15,23,42,.16)}

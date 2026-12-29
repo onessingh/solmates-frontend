@@ -71,7 +71,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v984">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v986">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v987">
 
   <!-- Client-Side Spreadsheet, Formula, Chart & Icon Libraries -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -269,6 +269,14 @@
                   <label class="es-color-btn" title="Text Color">A<input type="color" id="esTextColor" class="es-color-pick" value="#0f172a"></label>
                   <label class="es-color-btn" title="Fill Color">Fill<input type="color" id="esBgColor" class="es-color-pick" value="#fef08a"></label>
                   <button type="button" id="btnClearBgColor" class="es-tool-btn" title="No Fill (Reset Background)">No Fill</button>
+                  <span class="sol-fill-swatches" role="group" aria-label="Fill colours">
+                    <button type="button" class="sol-fill-swatch" data-fill="#fef08a" style="background:#fef08a" title="Fill yellow" aria-label="Fill yellow"></button>
+                    <button type="button" class="sol-fill-swatch" data-fill="#bbf7d0" style="background:#bbf7d0" title="Fill green" aria-label="Fill green"></button>
+                    <button type="button" class="sol-fill-swatch" data-fill="#bfdbfe" style="background:#bfdbfe" title="Fill blue" aria-label="Fill blue"></button>
+                    <button type="button" class="sol-fill-swatch" data-fill="#fbcfe8" style="background:#fbcfe8" title="Fill pink" aria-label="Fill pink"></button>
+                    <button type="button" class="sol-fill-swatch" data-fill="#fed7aa" style="background:#fed7aa" title="Fill orange" aria-label="Fill orange"></button>
+                    <button type="button" class="sol-fill-swatch" data-fill="#e5e7eb" style="background:#e5e7eb" title="Fill grey" aria-label="Fill grey"></button>
+                  </span>
                   <select id="esBorderSelect" class="es-select-mini" title="Cell Borders">
                     <option value="">Borders...</option>
                     <option value="all">All Borders</option>
@@ -602,7 +610,7 @@
             <div class="es-search-row">
               <input type="text" id="esTaskSearchInput" class="es-search-input" placeholder="Describe what you want to calculate (e.g. profit, GST, EMI)">
             </div>
-            <div id="esTaskCats" class="es-subnav" style="margin-bottom:0;"></div>
+            <div id="esTaskCats" class="es-subnav es-chip-scroll" style="margin-bottom:0;"></div>
           </div>
           <div id="esTaskResults"></div>
         </div>
@@ -622,7 +630,7 @@
             <div class="es-search-row">
               <input type="text" id="esLibSearchInput" class="es-search-input" placeholder="Search formula by name or purpose (e.g. XLOOKUP, SUMIFS, PMT, DATEDIF)...">
             </div>
-            <div id="esLibCats" class="es-subnav" style="margin-bottom:0;"></div>
+            <div id="esLibCats" class="es-subnav es-chip-scroll" style="margin-bottom:0;"></div>
           </div>
           <div id="esLibGrid" class="es-cards-grid"></div>
         </div>
@@ -644,10 +652,11 @@
               <p style="margin:0; font-size:13px; color:var(--es-muted);">Every template includes working formulas. Tap <strong>Open &amp; Edit</strong> to start. Larger packs include 7–8 linked sheets.</p>
             </div>
           </div>
-          <div class="es-search-row" style="margin-bottom:10px;">
+          <div class="es-search-row sol-search-wrap" style="margin-bottom:10px;">
             <input type="text" id="esTplSearch" class="es-search-input" placeholder="Search templates — marksheet, GST, salary, budget">
+            <button type="button" id="esTplClearSearch" class="sol-search-clear" style="display:none;" aria-label="Clear search" title="Clear search" onclick="var i=document.getElementById('esTplSearch');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()">✕</button>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span id="esTplResultCount" style="font-size:12px;color:var(--es-muted);font-weight:700;"></span><button type="button" class="es-btn es-btn-sm" onclick="var i=document.getElementById('esTplSearch');i.value='';i.dispatchEvent(new Event('input'))">Clear search ✕</button></div><div id="esTplCats" class="es-subnav es-chip-scroll" style="margin-bottom:0;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span id="esTplResultCount" style="font-size:12px;color:var(--es-muted);font-weight:700;"></span></div><div id="esTplCats" class="es-subnav es-chip-scroll" style="margin-bottom:0;"></div>
         </div>
         <div id="esTemplatesGrid" class="es-cards-grid"></div>
       </div>
@@ -727,7 +736,7 @@
   <script src="/tools/pdf-tools/excel-studio/xlsx-bridge.js?v=v973"></script>
   <script src="/tools/pdf-tools/excel-studio/charts-manager.js?v=v973"></script>
   <script src="/tools/pdf-tools/excel-studio/grid-editor.js?v=v973"></script>
-  <script src="/tools/pdf-tools/excel-studio/app.js?v=v985"></script>
+  <script src="/tools/pdf-tools/excel-studio/app.js?v=v987"></script>
   <script src="/tools/office/office-hub.js?v=v975"></script>
 
 <script>/* SOLMATES mobile editor UI (phone only): bottom tab bar + bottom sheets.
@@ -821,6 +830,19 @@ function build(){
         if(ed){ed.focus()}else if(fx){fx.focus();fx.select()}},70);}
     else lastTap={t:now,r:r,c:c};
   },{passive:true});
+  /* Fill swatches: one tap applies fill live; No Fill clears it */
+  var fillInp=q('#esBgColor'), noFill=q('#btnClearBgColor');
+  document.querySelectorAll('.sol-fill-swatch').forEach(function(sw){
+    sw.addEventListener('mousedown',function(e){e.preventDefault()});
+    sw.addEventListener('click',function(){buzz();
+      document.querySelectorAll('.sol-fill-swatch').forEach(function(x){x.classList.toggle('active',x===sw)});
+      if(fillInp){fillInp.value=sw.dataset.fill;fillInp.dispatchEvent(new Event('input',{bubbles:true}));}});
+  });
+  if(noFill)noFill.addEventListener('click',function(){
+    document.querySelectorAll('.sol-fill-swatch').forEach(function(x){x.classList.remove('active')});});
+  if(fillInp)fillInp.addEventListener('input',function(){
+    document.querySelectorAll('.sol-fill-swatch').forEach(function(x){
+      x.classList.toggle('active',x.dataset.fill.toLowerCase()===fillInp.value.toLowerCase())});});
   /* keyboard-aware: keep bar above the on-screen keyboard */
   if(window.visualViewport){var vv=window.visualViewport,kbRaf=0;
     var upd=function(){if(kbRaf)return;kbRaf=requestAnimationFrame(function(){kbRaf=0;

@@ -332,14 +332,14 @@
                 <div style="font-weight:700; font-size:14px;">${esc(wb.name)}</div>
                 <div style="font-size:11.5px; color:var(--es-muted); margin-top:2px;">Updated ${esc(dt)}</div>
               </div>
-              <span class="es-tag">Is device par</span>
+              <span class="es-tag">On this device</span>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
               <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.openSavedWb('${esc(wb.id)}')">Open</button>
               <button class="es-btn es-btn-sm" onclick="window.esApp.renameSavedWb('${esc(wb.id)}', '${esc(wb.name)}')">Rename</button>
               <button class="es-btn es-btn-sm" onclick="window.esApp.dupSavedWb('${esc(wb.id)}')">Make a copy</button>
               <button class="es-btn es-btn-sm" onclick="window.esApp.downloadSavedWb('${esc(wb.id)}')">Download</button>
-              <button class="es-btn es-btn-sm" onclick="window.esApp.deleteSavedWb('${esc(wb.id)}', '${esc(wb.name)}')">Hatao</button>
+              <button class="es-btn es-btn-sm" onclick="window.esApp.deleteSavedWb('${esc(wb.id)}', '${esc(wb.name)}')">Delete</button>
             </div>
           </div>
         `;
@@ -502,7 +502,7 @@
           <p style="margin:0; font-size:12.5px; line-height:1.45;">${esc(item.summary)}</p>
           <div class="es-code-box" style="font-size:11.5px;">${esc(item.syntax)}</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:auto;">
-            <button class="es-btn es-btn-sm es-btn-primary" onclick="window.esApp.openExplainer('${esc(item.name)}')">Samjho + Example</button>
+            <button class="es-btn es-btn-sm es-btn-primary" onclick="window.esApp.openExplainer('${esc(item.name)}')">Explain + Example</button>
             <button class="es-btn es-btn-sm" onclick="window.esApp.copyText('${esc(item.example.formula.replace(/'/g, "\\'"))}')">Copy</button>
             <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertFormula('${esc(item.example.formula.replace(/'/g, "\\'"))}')">Insert in cell</button>
           </div>
@@ -549,7 +549,7 @@
           </div>
         ` : ''}
 
-        <button class="es-btn es-btn-sm" style="margin-bottom:10px;" onclick="window.esApp.setFormulaTab('library')">← Library par wapas</button>
+        <button class="es-btn es-btn-sm" style="margin-bottom:10px;" onclick="window.esApp.setFormulaTab('library')">← Back to Library</button>
         <div class="es-cards-grid">
           <div class="es-card" style="box-shadow:none; background:var(--es-surface-2);">
             <h4 style="margin:0;">Syntax & Arguments</h4>
@@ -629,7 +629,7 @@
       const suiteCount = all.filter(t => t.isMultiPagePack || (t.sheets && t.sheets.length >= 7)).length;
       const cats = ['ALL', 'SUITES', ...Array.from(new Set(all.map(t => tplCat(t))))];
       catsHost.innerHTML = cats.map(c => {
-        const label = c === 'ALL' ? `Sab (${all.length})` : (c === 'SUITES' ? `Bade pack, 7–8 sheet (${suiteCount})` : `${c} (${all.filter(t => tplCat(t) === c).length})`);
+        const label = c === 'ALL' ? `All (${all.length})` : (c === 'SUITES' ? `Large packs, 7–8 sheets (${suiteCount})` : `${c} (${all.filter(t => tplCat(t) === c).length})`);
         return `<button type="button" class="es-pill-btn ${activeTplCat === c ? 'active' : ''}" data-tcat="${esc(c)}">${esc(label)}</button>`;
       }).join('');
       catsHost.querySelectorAll('[data-tcat]').forEach(btn => {
@@ -647,6 +647,8 @@
       else if (activeTplCat !== 'ALL' && tplCat(tpl) !== activeTplCat) return false;
       return sc > 0;
     }).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+    const clearBtn = document.getElementById('esTplClearSearch');
+    if (clearBtn) clearBtn.style.display = q ? 'grid' : 'none';
     const rc = document.getElementById('esTplResultCount');
     if (rc) rc.textContent = q ? `${filtered.length} templates found for “${q}”` : `${filtered.length} template`;
 
@@ -662,7 +664,7 @@
         ${buildExcelMiniPreviewHtml(tpl)}
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; gap:6px; flex-wrap:wrap;">
           <span class="es-tag es-tag-blue">${esc(tplCat(tpl))}</span>
-          <span style="font-size:11px;font-weight:700;color:${nSheets >= 7 ? '#059669' : 'var(--es-muted)'};">${nSheets > 1 ? `${nSheets} sheet ek saath` : `${(tpl.sheets?.[0]?.data?.length || 1) - 1} rows`}</span>
+          <span style="font-size:11px;font-weight:700;color:${nSheets >= 7 ? '#059669' : 'var(--es-muted)'};">${nSheets > 1 ? `${nSheets} sheets together` : `${(tpl.sheets?.[0]?.data?.length || 1) - 1} rows`}</span>
         </div>
         <h3 style="margin:2px 0 0; font-size:15px;">${esc(tpl.name)}</h3>
         <p style="margin:0; font-size:12px; color:var(--es-muted);">${esc(tpl.desc)}</p>
@@ -1485,7 +1487,7 @@
     openExplainer: (name) => { activeExplainerFormula = name; activeFormulaTab = 'explainer'; switchView('formulas'); },
     tryFormula: (name) => {
       const entry = catalogWithCompat.find(f => f.name === name);
-      if (entry && confirm(`"${name}" ki example sheet khulegi. Abhi wali sheet badal jayegi (save ki hui file Recent me rahegi). Kholoon?`)) loadSampleFormulaInEditor(entry);
+      if (entry && confirm(`Open the "${name}" example sheet? It will replace the current sheet (saved files stay in Recent).`)) loadSampleFormulaInEditor(entry);
     },
     insertFormula: (formula, jump = true) => insertFormulaIntoEditor(formula, jump),
     copyText: async (txt) => {
@@ -1502,7 +1504,7 @@
     },
     insertGen: (gid) => {
       const txt = (document.getElementById(`gen-preview-${gid}`)?.textContent || '').trim();
-      if (!txt) { showToast('Pehle calculator khol ke values bharo.', true); return; }
+      if (!txt) { showToast('Open a calculator and enter values first.', true); return; }
       insertFormulaIntoEditor(txt, true);
     },
     openTemplate: async (id) => {
@@ -2134,8 +2136,8 @@
     document.getElementById('btnDelSheet').onclick = () => {
       if (confirm(`Delete worksheet "${controller.activeSheet.name}"?`)) controller.deleteSheet(controller.workbook.activeSheetIndex);
     };
-    document.getElementById('btnAddRows').onclick = () => { controller.addMoreRows(20); showToast('20 nayi rows neeche jud gayi.'); };
-    document.getElementById('btnAddCols').onclick = () => { controller.addMoreCols(5); showToast('5 naye column right me jud gaye.'); };
+    document.getElementById('btnAddRows').onclick = () => { controller.addMoreRows(20); showToast('Added 20 rows below.'); };
+    document.getElementById('btnAddCols').onclick = () => { controller.addMoreCols(5); showToast('Added 5 columns on the right.'); };
 
     // Import / Export / Save / New
     const handleFileUpload = async (file) => {
