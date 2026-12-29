@@ -67,7 +67,7 @@
   </script>
 
   <link rel="stylesheet" href="/tools/pdf-tools/excel-studio/styles.css?v=v984">
-  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v984">
+  <link rel="stylesheet" href="/tools/office/office-shell.css?v=v985">
 
   <!-- Client-Side Spreadsheet, Formula, Chart & Icon Libraries -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -130,7 +130,7 @@
           </div>
           <label class="sol-home-search">
             <i data-lucide="search" style="width:17px;height:17px;color:#64748b;"></i>
-            <input type="search" id="esHomeSearch" placeholder="File ya template dhundho…" aria-label="Search workbooks and templates">
+            <input type="search" id="esHomeSearch" placeholder="Search files or templates" aria-label="Search workbooks and templates">
           </label>
           <div class="sol-g-sec"><h3>Start a new</h3><button type="button" class="sol-g-gallery" onclick="window.esApp.switchView('templates')">Template gallery</button></div>
           <div class="sol-hub-shortcuts" aria-label="Quick start shortcuts">
@@ -147,7 +147,7 @@
         <div class="es-section-box">
           <div class="es-section-header">
             <h3>Recent</h3>
-            <button type="button" class="es-btn es-btn-sm es-btn-primary" onclick="window.esApp.switchView('editor')">Abhi wali sheet kholo</button>
+            <button type="button" class="es-btn es-btn-sm es-btn-primary" onclick="window.esApp.switchView('editor')">Open current sheet</button>
           </div>
           <div class="es-notice-banner" id="esStorageNotice"></div>
           <div id="esRecentWorkbooksList" class="es-cards-grid"></div>
@@ -233,7 +233,7 @@
             <div class="ms-rib-group">
               <div class="ms-rib-rows">
                 <div class="ms-rib-row">
-                  <select id="esFontFamily" class="es-select-mini" title="Font chuno" style="max-width:130px;">
+                  <select id="esFontFamily" class="es-select-mini" title="Choose font" style="max-width:130px;">
                     <option value="Inter, sans-serif" selected>Inter</option>
                     <option value="Georgia, serif">Georgia</option>
                   </select>
@@ -524,9 +524,9 @@
 
         <!-- Formula Bar & Name Box -->
         <div class="es-formula-bar">
-          <input type="text" id="esNameBox" class="es-name-box" value="A1" title="Cell ka naam — yahan B5 likhkar us cell par jao" aria-label="Cell Name Box">
+          <input type="text" id="esNameBox" class="es-name-box" value="A1" title="Cell name — type B5 to go to that cell" aria-label="Cell Name Box">
           <span class="es-fx-badge" title="Open Formula Center" onclick="window.esApp.switchView('formulas')">fx</span>
-          <input type="text" id="esFormulaInput" class="es-formula-input" placeholder="Yahan value ya =formula likho" aria-label="Formula Bar">
+          <input type="text" id="esFormulaInput" class="es-formula-input" placeholder="Value or =formula" aria-label="Formula Bar">
           <button type="button" id="btnFxApply" class="es-btn es-btn-sm es-btn-green es-fx-apply-btn" title="Apply value/formula to active cell">✓</button>
           <button type="button" id="btnMobileRangeMode" class="es-btn es-btn-sm es-mobile-range-btn" title="Tap Range Select Mode: tap start cell/row/col then end cell/row/col">Range</button>
           <button type="button" id="btnMobileActions" class="es-btn es-btn-sm es-mobile-act-btn" title="Cell / Row / Column Actions Menu">⋮</button>
@@ -575,7 +575,7 @@
             <button type="button" id="btnAddRows" class="es-btn es-btn-sm">+20 Rows</button>
             <button type="button" id="btnAddCols" class="es-btn es-btn-sm">+5 Cols</button>
           </div>
-          <div id="esSelectionStats" class="es-status-bar">Ready | Cell A1</div>
+          <div id="esSelectionStats" class="es-status-bar">Cell A1</div>
         </div>
       </div>
     </section>
@@ -594,9 +594,9 @@
         <div id="fc-finder" class="es-fc-panel">
           <div class="es-section-box">
             <h2 style="margin:0 0 6px; font-size:20px;">What do you want to do in Excel?</h2>
-            <p style="margin:0 0 12px; font-size:13px; color:var(--es-muted);">Search by work in plain English or Hinglish — e.g. <em>"Mujhe profit calculate karna hai"</em>, <em>"attendance percentage"</em>, <em>"gst"</em>, <em>"emi"</em>, <em>"duplicate"</em>, or pick a category below.</p>
+            <p style="margin:0 0 12px; font-size:13px; color:var(--es-muted);">Search by task — e.g. <em>"profit"</em>, <em>"attendance percentage"</em>, <em>"gst"</em>, <em>"emi"</em>, <em>"duplicate"</em>, or pick a category below.</p>
             <div class="es-search-row">
-              <input type="text" id="esTaskSearchInput" class="es-search-input" placeholder="Describe what you want to calculate... (e.g. Mujhe profit calculate karna hai)">
+              <input type="text" id="esTaskSearchInput" class="es-search-input" placeholder="Describe what you want to calculate (e.g. profit, GST, EMI)">
             </div>
             <div id="esTaskCats" class="es-subnav" style="margin-bottom:0;"></div>
           </div>
@@ -636,14 +636,14 @@
         <div class="es-section-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
             <div>
-              <h2 style="margin:0 0 4px; font-size:20px;">Ready templates (<span id="esTplTotalCount">110</span>) — tap karke kholo, edit karo</h2>
-              <p style="margin:0; font-size:13px; color:var(--es-muted);">Har template me formula pehle se lage hain. <strong>Kholo aur edit karo</strong> dabao, sheet khul jayegi. Kuch bade pack me 7–8 sheet ek saath hain.</p>
+              <h2 style="margin:0 0 4px; font-size:20px;">Ready templates (<span id="esTplTotalCount">110</span>)</h2>
+              <p style="margin:0; font-size:13px; color:var(--es-muted);">Every template includes working formulas. Tap <strong>Open &amp; Edit</strong> to start. Larger packs include 7–8 linked sheets.</p>
             </div>
           </div>
           <div class="es-search-row" style="margin-bottom:10px;">
-            <input type="text" id="esTplSearch" class="es-search-input" placeholder="Template dhundho — marksheet, gst, salary, budget…">
+            <input type="text" id="esTplSearch" class="es-search-input" placeholder="Search templates — marksheet, GST, salary, budget">
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span id="esTplResultCount" style="font-size:12px;color:var(--es-muted);font-weight:700;"></span><button type="button" class="es-btn es-btn-sm" onclick="var i=document.getElementById('esTplSearch');i.value='';i.dispatchEvent(new Event('input'))">Search saaf karo ✕</button></div><div id="esTplCats" class="es-subnav es-chip-scroll" style="margin-bottom:0;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span id="esTplResultCount" style="font-size:12px;color:var(--es-muted);font-weight:700;"></span><button type="button" class="es-btn es-btn-sm" onclick="var i=document.getElementById('esTplSearch');i.value='';i.dispatchEvent(new Event('input'))">Clear search ✕</button></div><div id="esTplCats" class="es-subnav es-chip-scroll" style="margin-bottom:0;"></div>
         </div>
         <div id="esTemplatesGrid" class="es-cards-grid"></div>
       </div>
@@ -723,7 +723,7 @@
   <script src="/tools/pdf-tools/excel-studio/xlsx-bridge.js?v=v973"></script>
   <script src="/tools/pdf-tools/excel-studio/charts-manager.js?v=v973"></script>
   <script src="/tools/pdf-tools/excel-studio/grid-editor.js?v=v973"></script>
-  <script src="/tools/pdf-tools/excel-studio/app.js?v=v984"></script>
+  <script src="/tools/pdf-tools/excel-studio/app.js?v=v985"></script>
   <script src="/tools/office/office-hub.js?v=v975"></script>
 
 <script>/* SOLMATES mobile editor UI (phone only): bottom tab bar + bottom sheets.
@@ -757,7 +757,7 @@ function build(){
   if(deck){var head=document.createElement('div'); head.className='sol-mob-sheet-head';
     head.innerHTML='<span class="sol-mob-sheet-title">Tools</span>';
     var x=document.createElement('button'); x.type='button'; x.className='sol-mob-sheet-close';
-    x.setAttribute('aria-label','Close panel'); x.textContent='\u2715';
+    x.setAttribute('aria-label','Close panel'); x.textContent='Done';
     x.addEventListener('click',closeSheets); head.appendChild(x); deck.insertBefore(head,deck.firstChild);}
   var menu=document.createElement('div'); menu.className='sol-mob-menu';
   menu.setAttribute('role','menu'); menu.innerHTML='<h3>More</h3>';
@@ -776,7 +776,7 @@ function build(){
   quick.setAttribute('role','toolbar'); quick.setAttribute('aria-label','Quick actions');
   CFG.quick.forEach(function(it){
     var b=document.createElement('button'); b.type='button'; b.innerHTML=it.label;
-    b.setAttribute('aria-label',it.aria);
+    b.setAttribute('aria-label',it.aria); b.dataset.sel=it.sel;
     b.addEventListener('mousedown',function(e){e.preventDefault()});
     b.addEventListener('click',function(){clickSel(it.sel)}); quick.appendChild(b);});
   bar.appendChild(quick);
@@ -790,6 +790,14 @@ function build(){
       if(it.menu)openMenu(b); else openSheet(it.rib,it.title||it.label,b);});
     tabs.appendChild(b);});
   bar.appendChild(tabs); document.body.appendChild(bar);
+  /* live selected state: quick B/I/U mirrors the ribbon buttons */
+  ['#btnFmtBold','#btnFmtItalic','#btnFmtUnderline'].forEach(function(sel){
+    var src=q(sel), dst=q('.sol-mob-quick button[data-sel="'+sel+'"]');
+    if(!src||!dst)return;
+    var upd=function(){dst.classList.toggle('active',src.classList.contains('active'));
+      dst.setAttribute('aria-pressed',src.classList.contains('active')?'true':'false')};
+    new MutationObserver(upd).observe(src,{attributes:true,attributeFilter:['class']}); upd();
+  });
   /* keyboard-aware: keep bar above the on-screen keyboard */
   if(window.visualViewport){var vv=window.visualViewport;
     var upd=function(){var kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);

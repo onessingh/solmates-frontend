@@ -144,7 +144,7 @@
     if (statusStats) {
       statusStats.textContent = count > 1
         ? `Count: ${nonEmpty} | Num Count: ${count} | Sum: ${Math.round(sum * 100) / 100} | Avg: ${Math.round((sum / count) * 100) / 100}`
-        : `Ready | Cell ${refStr}`;
+        : `Cell ${refStr}`;
     }
 
     // Highlight active formatting toolbar states
@@ -210,15 +210,15 @@
   }
 
   function insertFormulaIntoEditor(formulaStr, jumpToEditor = true) {
-    if (!controller) { showToast('Pehle ek sheet kholo, phir formula daalo.', true); return; }
-    if (!formulaStr) { showToast('Formula khaali hai.', true); return; }
+    if (!controller) { showToast('Open a sheet first, then insert the formula.', true); return; }
+    if (!formulaStr) { showToast('The formula is empty.', true); return; }
     const sel = controller.getNormSel();
     const addr = G.addrToStr(sel.activeR, sel.activeC);
     const existing = controller.getCellRaw ? controller.getCellRaw(sel.activeR, sel.activeC) : '';
-    if (existing && String(existing).trim() && !confirm(`Cell ${addr} me pehle se "${existing}" hai.\nUske upar ye formula likh dun?\n${formulaStr}`)) return;
+    if (existing && String(existing).trim() && !confirm(`Cell ${addr} already contains "${existing}".\nReplace it with this formula?\n${formulaStr}`)) return;
     if (jumpToEditor) switchView('editor');
     controller.setCellRaw(sel.activeR, sel.activeC, formulaStr);
-    showToast(`Formula ${addr} cell me lag gaya: ${formulaStr}`);
+    showToast(`Formula added to cell ${addr}: ${formulaStr}`);
   }
 
   function loadSampleFormulaInEditor(entry) {
@@ -302,7 +302,7 @@
       const raw = await Storage.listWorkbooks();
       const workbooks = q ? raw.filter(w => (w.name || '').toLowerCase().includes(q)) : raw;
       if (!workbooks.length) {
-        listEl.innerHTML = `<div style="padding:18px; text-align:center; color:var(--es-muted); font-size:13px;">${q ? `“${esc(q)}” naam ki koi file nahi mili.` : 'Abhi koi file save nahi hai. Upar Blank Sheet ya koi template kholo, file yahin dikhegi.'}</div>`;
+        listEl.innerHTML = `<div style="padding:18px; text-align:center; color:var(--es-muted); font-size:13px;">${q ? `No file named “${esc(q)}” was found.` : 'No saved files yet. Open a blank sheet or a template and it will appear here.'}</div>`;
         return;
       }
       listEl.innerHTML = workbooks.map(wb => {
@@ -337,7 +337,7 @@
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
               <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.openSavedWb('${esc(wb.id)}')">Open</button>
               <button class="es-btn es-btn-sm" onclick="window.esApp.renameSavedWb('${esc(wb.id)}', '${esc(wb.name)}')">Rename</button>
-              <button class="es-btn es-btn-sm" onclick="window.esApp.dupSavedWb('${esc(wb.id)}')">Copy banao</button>
+              <button class="es-btn es-btn-sm" onclick="window.esApp.dupSavedWb('${esc(wb.id)}')">Make a copy</button>
               <button class="es-btn es-btn-sm" onclick="window.esApp.downloadSavedWb('${esc(wb.id)}')">Download</button>
               <button class="es-btn es-btn-sm" onclick="window.esApp.deleteSavedWb('${esc(wb.id)}', '${esc(wb.name)}')">Hatao</button>
             </div>
@@ -415,8 +415,8 @@
                 <div style="font-size:11.5px; color:var(--es-muted);"><strong>Example:</strong> ${esc(fm.practicalExample)}</div>
                 ${fm.alternatives?.length ? `<div style="font-size:11px; color:var(--es-muted);"><strong>Alternatives:</strong> ${esc(fm.alternatives.join(', '))}</div>` : ''}
                 <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
-                  <button class="es-btn es-btn-sm" onclick="window.esApp.copyText('${esc(fm.formula.replace(/'/g, "\\'"))}')">Copy karo</button>
-                  <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertFormula('${esc(fm.formula.replace(/'/g, "\\'"))}')">Sheet me daalo</button>
+                  <button class="es-btn es-btn-sm" onclick="window.esApp.copyText('${esc(fm.formula.replace(/'/g, "\\'"))}')">Copy</button>
+                  <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertFormula('${esc(fm.formula.replace(/'/g, "\\'"))}')">Insert in sheet</button>
                 </div>
               </div>
             `).join('')}
@@ -437,7 +437,7 @@
         <details class="es-card es-gen-card" data-gen-id="${esc(g.id)}">
           <summary style="cursor:pointer;list-style:none;"><h4 style="margin:0; font-size:15px;display:inline;">${esc(g.title)}</h4>
           <p style="margin:4px 0 0; font-size:12px; color:var(--es-muted);">${esc(g.desc)}</p>
-          <span style="font-size:11px;color:#047857;font-weight:700;">Tap karke kholo ▾</span></summary>
+          <span style="font-size:11px;color:#047857;font-weight:700;">Tap to open ▾</span></summary>
           <div style="display:flex; flex-direction:column; gap:7px; margin:4px 0;">
             ${g.fields.map(fld => `
               <label style="font-size:11.5px; font-weight:600; display:flex; flex-direction:column; gap:3px;">
@@ -452,8 +452,8 @@
           <div style="font-size:11px; color:var(--es-muted);">${esc(g.note)}</div>
           <div class="sol-lq-fxbar" id="gen-preview-${esc(g.id)}" style="margin:6px 0;">${esc(initialFormula)}</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="es-btn es-btn-sm" onclick="window.esApp.copyGen('${esc(g.id)}')">Copy karo</button>
-            <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertGen('${esc(g.id)}')">Selected cell me daalo</button>
+            <button class="es-btn es-btn-sm" onclick="window.esApp.copyGen('${esc(g.id)}')">Copy</button>
+            <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertGen('${esc(g.id)}')">Insert in selected cell</button>
           </div>
         </details>
       `;
@@ -496,7 +496,7 @@
         <div class="es-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
             <strong style="font-size:15px; color:var(--es-accent);">${esc(item.name)}</strong>
-            <span class="es-tag ${isOk ? '' : 'es-tag-warn'}">${isOk ? 'Sheet me chalega' : 'Dhyan do'}</span>
+            <span class="es-tag ${isOk ? '' : 'es-tag-warn'}">${isOk ? 'Works in Sheets' : 'Check first'}</span>
           </div>
           <div style="font-size:11.5px; color:var(--es-muted);">${esc(cat ? cat.name : item.category)} • ${esc(item.difficulty)}</div>
           <p style="margin:0; font-size:12.5px; line-height:1.45;">${esc(item.summary)}</p>
@@ -504,7 +504,7 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:auto;">
             <button class="es-btn es-btn-sm es-btn-primary" onclick="window.esApp.openExplainer('${esc(item.name)}')">Samjho + Example</button>
             <button class="es-btn es-btn-sm" onclick="window.esApp.copyText('${esc(item.example.formula.replace(/'/g, "\\'"))}')">Copy</button>
-            <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertFormula('${esc(item.example.formula.replace(/'/g, "\\'"))}')">Cell me daalo</button>
+            <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertFormula('${esc(item.example.formula.replace(/'/g, "\\'"))}')">Insert in cell</button>
           </div>
         </div>
       `;
@@ -533,12 +533,12 @@
             <p style="margin:0; font-size:14px; color:var(--es-muted);">${esc(item.summary)}</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="search" class="es-search-input" style="max-width:170px;padding:7px 10px;" placeholder="Formula dhundho…" aria-label="Formula search" oninput="var q=this.value.toLowerCase();this.nextElementSibling.querySelectorAll('option').forEach(function(o){o.hidden=q&&o.value.toLowerCase().indexOf(q)<0})">
+            <input type="search" class="es-search-input" style="max-width:170px;padding:7px 10px;" placeholder="Search formula" aria-label="Formula search" oninput="var q=this.value.toLowerCase();this.nextElementSibling.querySelectorAll('option').forEach(function(o){o.hidden=q&&o.value.toLowerCase().indexOf(q)<0})">
             <select class="es-select-mini" style="height:34px;" onchange="window.esApp.openExplainer(this.value)">
               ${catalogWithCompat.map(f => `<option value="${esc(f.name)}" ${f.name === item.name ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}
             </select>
-            <button class="es-btn" onclick="window.esApp.copyText('${esc(item.example.formula.replace(/'/g, "\\'"))}')">Copy karo</button>
-            <button class="es-btn es-btn-green" onclick="window.esApp.tryFormula('${esc(item.name)}')">Example sheet kholo</button>
+            <button class="es-btn" onclick="window.esApp.copyText('${esc(item.example.formula.replace(/'/g, "\\'"))}')">Copy</button>
+            <button class="es-btn es-btn-green" onclick="window.esApp.tryFormula('${esc(item.name)}')">Open example sheet</button>
           </div>
         </div>
 
@@ -648,10 +648,10 @@
       return sc > 0;
     }).sort((a, b) => b[0] - a[0]).map(x => x[1]);
     const rc = document.getElementById('esTplResultCount');
-    if (rc) rc.textContent = q ? `${filtered.length} template mile “${q}” ke liye` : `${filtered.length} template`;
+    if (rc) rc.textContent = q ? `${filtered.length} templates found for “${q}”` : `${filtered.length} template`;
 
     if (!filtered.length) {
-      grid.innerHTML = `<div class="es-card"><p class="es-card-desc">“${esc(q)}” ke liye koi template nahi mila. Dusra shabd try karo — jaise budget, salary, gst, attendance.</p></div>`;
+      grid.innerHTML = `<div class="es-card"><p class="es-card-desc">No templates found for “${esc(q)}”. Try another word — such as budget, salary, GST, or attendance.</p></div>`;
       return;
     }
 
@@ -667,7 +667,7 @@
         <h3 style="margin:2px 0 0; font-size:15px;">${esc(tpl.name)}</h3>
         <p style="margin:0; font-size:12px; color:var(--es-muted);">${esc(tpl.desc)}</p>
         <div style="display:flex; gap:8px; margin-top:auto; padding-top:6px;">
-          <button class="es-btn es-btn-green" style="flex:1;" onclick="window.esApp.openTemplate('${esc(tpl.id)}')">Kholo aur edit karo</button>
+          <button class="es-btn es-btn-green" style="flex:1;" onclick="window.esApp.openTemplate('${esc(tpl.id)}')">Open &amp; Edit</button>
           <button class="es-btn" onclick="window.esApp.downloadTemplate('${esc(tpl.id)}')">Download</button>
         </div>
       </div>
@@ -725,11 +725,11 @@
         </div>
         <h3 style="margin:0; font-size:16px;">${esc(m.title)}</h3>
         <p style="margin:0; font-size:12.5px; color:var(--es-muted);">${esc(m.summary)}</p>
-        <details class="es-learn-acc"><summary style="cursor:pointer;font-weight:700;font-size:13px;padding:6px 0;">Lesson kholo (${m.lessons.length} point) ▾</summary>
+        <details class="es-learn-acc"><summary style="cursor:pointer;font-weight:700;font-size:13px;padding:6px 0;">Open lesson (${m.lessons.length} points) ▾</summary>
         <ul style="margin:4px 0; padding-left:18px; font-size:12.5px; line-height:1.45;">
           ${m.lessons.map(l => `<li>${esc(l)}</li>`).join('')}
         </ul></details>
-        <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertFormula('${esc(m.tryFormula.replace(/'/g, "\\'"))}')">Example formula cell me daalo</button>
+        <button class="es-btn es-btn-sm es-btn-green" onclick="window.esApp.insertFormula('${esc(m.tryFormula.replace(/'/g, "\\'"))}')">Insert example formula in cell</button>
       </div>`;
     }).join('') || `<div class="es-section-box">No learning modules match your filter.</div>`;
   }
@@ -1489,11 +1489,11 @@
     },
     insertFormula: (formula, jump = true) => insertFormulaIntoEditor(formula, jump),
     copyText: async (txt) => {
-      try { await navigator.clipboard.writeText(txt); showToast('Copy ho gaya: ' + txt); }
+      try { await navigator.clipboard.writeText(txt); showToast('Copied: ' + txt); }
       catch (_) {
         const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
         ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
-        ta.remove(); showToast(ok ? 'Copy ho gaya: ' + txt : 'Copy nahi hua, formula select karke copy karo.', !ok);
+        ta.remove(); showToast(ok ? 'Copied: ' + txt : 'Copy failed. Select the formula and copy it manually.', !ok);
       }
     },
     copyGen: (gid) => {
@@ -1768,9 +1768,9 @@
         const menu = document.getElementById('esCtxMenu');
         if (!menu) return;
         const bRect = mobileActBtn.getBoundingClientRect();
-        menu.style.left = Math.max(8, Math.min(window.innerWidth - 205, bRect.right - 190)) + 'px';
-        menu.style.top = Math.min(window.innerHeight - 360, bRect.bottom + 4) + 'px';
+        const willOpen = !menu.classList.contains('open');
         menu.classList.toggle('open');
+        if (willOpen) positionCtxMenu(menu, bRect.right - menu.offsetWidth, bRect.bottom + 4);
       };
     }
     document.getElementById('btnCellComment').onclick = openCellCommentModal;
@@ -2165,7 +2165,7 @@
       document.getElementById('esWbNameInput').value = name;
       switchView('editor');
       saveWorkbookNow(false);
-      showToast('Nayi sheet khul gayi. Cell par tap karke likho.');
+      showToast('New sheet opened. Tap a cell to start typing.');
     };
     document.getElementById('btnDashNew').onclick = createNewWb;
     document.getElementById('btnNewWb').onclick = createNewWb;
@@ -2235,6 +2235,15 @@
     }
     if (typeof lucide !== 'undefined') lucide.createIcons();
 
+    // Keep the cell menu fully inside the viewport (scrolls if tall)
+    function positionCtxMenu(menu, x, y) {
+      const margin = 8;
+      const bottomReserve = window.innerWidth <= 768 ? 124 : margin;
+      menu.style.maxHeight = Math.max(180, window.innerHeight - bottomReserve - margin) + 'px';
+      const w = menu.offsetWidth, h = menu.offsetHeight;
+      menu.style.left = Math.max(margin, Math.min(window.innerWidth - w - margin, x)) + 'px';
+      menu.style.top = Math.max(margin, Math.min(window.innerHeight - bottomReserve - h, y)) + 'px';
+    }
     // Excel Right-Click Context Menu on Grid
     let ctxMenu = document.getElementById('esCtxMenu');
     if (!ctxMenu) {
@@ -2263,7 +2272,7 @@
         ['clear', 'Clear Contents', 'Del']
       ].map((it) => it === 'sep'
         ? '<div class="es-ctx-sep"></div>'
-        : `<button type="button" class="es-ctx-item" data-ctx="${it[0]}"><span>${it[1]}</span><span style="opacity:0.55;font-size:11px;">${it[2]}</span></button>`
+        : `<button type="button" class="es-ctx-item" data-ctx="${it[0]}"><span>${it[1]}</span><span class="es-ctx-shortcut">${it[2]}</span></button>`
       ).join('');
       document.body.appendChild(ctxMenu);
 
@@ -2317,9 +2326,8 @@
       }
       controller.render();
       updateSelectionBar();
-      ctxMenu.style.left = Math.min(window.innerWidth - 205, e.clientX) + 'px';
-      ctxMenu.style.top = Math.min(window.innerHeight - 360, e.clientY) + 'px';
       ctxMenu.classList.add('open');
+      positionCtxMenu(ctxMenu, e.clientX, e.clientY);
     });
   }
 

@@ -1949,3 +1949,47 @@ body.sol-mob-editor #esToast{bottom:calc(132px + env(safe-area-inset-bottom))!im
   .es-learn-acc summary{min-height:40px;display:flex;align-items:center}
   #view-learn .es-card,#fc-generator .es-card{padding:12px}
 }
+
+/* ============================================================
+   SHEETS phone editor v985 — compact live panels (Sheets only)
+   Panel stays half-height so the selected cell stays visible
+   above it and formatting applies live in view. No dim backdrop.
+   ============================================================ */
+@media (max-width:768px){
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .ms-ribbon-deck{
+    max-height:45dvh!important;bottom:calc(112px + env(safe-area-inset-bottom))!important;
+    border-radius:16px 16px 0 0;padding:0 12px 14px!important;
+    box-shadow:0 -8px 28px rgba(15,23,42,.22)}
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .sol-mob-backdrop{
+    opacity:0!important;pointer-events:none!important;background:transparent!important}
+  body.ms-app-excel.sol-mob-editor .sol-mob-menu{max-height:45dvh!important}
+  body.ms-app-excel.sol-mob-editor .sol-mob-sheet-head{padding:10px 2px 6px;margin-bottom:6px}
+  body.ms-app-excel.sol-mob-editor .sol-mob-sheet-close{
+    min-width:64px;min-height:40px;padding:0 14px;border-radius:99px;
+    background:var(--ms-accent,#15803d);color:#fff;font-weight:700;font-size:13.5px}
+  /* clean grouped options: white sections, small-caps labels, chips */
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .ms-rib-group{
+    background:#fff!important;border:0!important;border-bottom:1px solid #e8eaed!important;
+    border-radius:0!important;padding:8px 2px 10px!important;margin:0!important}
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .ms-rib-group-label{
+    order:-1;font-size:11px!important;letter-spacing:.08em;color:#80868b!important;margin:0 0 6px!important}
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .ms-rib-group{display:flex;flex-direction:column}
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .es-tool-btn{
+    min-height:44px!important;background:#f8fafd;border:1px solid #e8eaed!important;
+    border-radius:10px!important;font-size:13px;color:#202124}
+  body.ms-app-excel.sol-mob-editor.sol-mob-sheet-open .es-tool-btn.active,
+  body.ms-app-excel.sol-mob-editor .sol-mob-quick button.active{
+    background:var(--ms-accent,#15803d)!important;color:#fff!important;
+    border-color:var(--ms-accent,#15803d)!important}
+  /* cell context menu: scrollable, inside viewport, no shortcut hints */
+  body.ms-app-excel .es-ctx-menu{
+    position:fixed;z-index:10001;width:min(280px,calc(100vw - 16px));
+    max-height:calc(100dvh - 140px);overflow-y:auto;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;padding:6px 0 14px;box-sizing:border-box}
+  body.ms-app-excel .es-ctx-item{min-height:44px;width:100%;box-sizing:border-box}
+  body.ms-app-excel .es-ctx-shortcut{display:none!important}
+}
+@media (min-width:769px){
+  body.ms-app-excel .es-ctx-menu{max-height:calc(100dvh - 16px);overflow-y:auto}
+  body.ms-app-excel .es-ctx-shortcut{opacity:.55;font-size:11px}
+}
