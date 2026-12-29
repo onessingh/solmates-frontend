@@ -108,6 +108,22 @@
         try { btn.classList.toggle('active', document.queryCommandState(cmd)); } catch (_) {}
       }
     });
+    const anchorEl = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentNode : sel.anchorNode;
+    const block = anchorEl && anchorEl.closest ? anchorEl.closest('h1,h2,h3,p,blockquote,pre,li') : null;
+    const fmt = document.getElementById('wdBlockFormat');
+    if (fmt && block) {
+      const tag = block.tagName.toLowerCase();
+      const val = ['h1','h2','h3','p','blockquote','pre'].includes(tag) ? tag : 'p';
+      if ([...fmt.options].some((o) => o.value.toLowerCase() === val)) fmt.value = [...fmt.options].find((o) => o.value.toLowerCase() === val).value;
+    }
+    const inTable = !!(anchorEl && anchorEl.closest && anchorEl.closest('td, th'));
+    ['btnWdAddRow','btnWdAddCol','btnWdDelRow','btnWdDelCol','btnWdDelTable'].forEach((id) => {
+      const b = document.getElementById(id); if (b) { b.disabled = !inTable; b.classList.toggle('sol-disabled', !inTable); }
+    });
+    const hasTracked = !!ed.querySelector('.wd-track-ins, .wd-track-del, .wd-comment-mark');
+    ['btnWdAcceptAll','btnWdRejectAll'].forEach((id) => {
+      const b = document.getElementById(id); if (b) { b.disabled = !hasTracked; b.classList.toggle('sol-disabled', !hasTracked); }
+    });
   }
 
   function execCmd(cmd, value) {
@@ -127,6 +143,15 @@
     const sel = global.getSelection();
     if (sel && sel.rangeCount > 0 && ed.contains(sel.anchorNode)) {
       const range = sel.getRangeAt(0);
+      const anchorEl = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentNode : sel.anchorNode;
+      const badBlock = anchorEl && anchorEl.closest ? anchorEl.closest('a, h1, h2, h3') : null;
+      if (badBlock && ed.contains(badBlock) && /<table|<div|<p[ >]|<h[1-6]/i.test(clean)) {
+        const pAfter = document.createElement('p');
+        badBlock.after(pAfter);
+        range.setStart(pAfter, 0); range.collapse(true);
+      } else if (badBlock && badBlock.tagName === 'A') {
+        range.setStartAfter(badBlock); range.collapse(true);
+      }
       range.deleteContents();
       const temp = document.createElement('div');
       temp.innerHTML = clean;
@@ -171,6 +196,7 @@
 
   function onEditorInput() {
     updateMetrics();
+    try { syncWordRibbonState(); } catch (_) {}
     setSaveStatus('Unsaved', true);
     clearTimeout(state.autoSaveTimer);
     state.autoSaveTimer = setTimeout(() => saveCurrentDoc(true), 1200);
@@ -228,7 +254,7 @@
     if (nameInput) nameInput.value = name || 'Untitled Document';
     const ed = getEditorEl();
     if (ed) {
-      ed.innerHTML = html || '<h1>Untitled Document</h1><p>Start typing here...</p>';
+      ed.innerHTML = html || '<p><br></p>';
       applyWordPageBg('#ffffff');
     }
     updateMetrics();
@@ -261,7 +287,7 @@
     const all = global.WordData.TEMPLATES || [];
     const list = (s ? all.filter((t) => (t.name + ' ' + t.category + ' ' + t.desc).toLowerCase().includes(s)) : all).slice(0, 6);
     if (!list.length) {
-      wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">No matching document templates.</p></div>';
+      wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">No matching templates</p><div class="es-card-actions sol-card-actions-stack"><button type="button" class="es-btn es-btn-sm" onclick="window.wdApp.clearHomeSearch()">Clear search</button></div></div>';
       return;
     }
     wrap.innerHTML = list.map((tpl) => {
@@ -279,8 +305,9 @@
           <span class="es-pill es-pill-blue">${esc(tpl.category)}</span>
         </div>
       </div>
-      <div class="es-card-actions">
-        <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.openTemplate('${esc(tpl.id)}')">Use Template</button>
+      <div class="es-card-actions sol-card-actions-stack">
+        <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.openTemplate('${esc(tpl.id)}')">Open &amp; Edit</button>
+        <button type="button" class="es-btn es-btn-sm" onclick="window.wdApp.downloadTemplate('${esc(tpl.id)}')">Download</button>
       </div>
     </div>`;
     }).join('');
@@ -294,28 +321,29 @@
       const raw = await global.WordStorage.listDocs();
       const list = q ? raw.filter((d) => (d.name || '').toLowerCase().includes(q)) : raw;
       if (!list.length) {
-        wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">No locally saved documents yet. Create a document or open a template to begin.</p></div>';
+        wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">' + (q ? 'No matching documents' : 'No documents yet. Create a document or open a template to begin.') + '</p></div>';
         return;
       }
       wrap.innerHTML = list.map((doc) => {
-        const dt = new Date(doc.updatedAt).toLocaleString();
+        const dt = new Date(doc.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
         const isCurrent = doc.id === state.currentDocId;
-        return `<div class="es-card">
-          <div class="wd-tpl-preview" onclick="window.wdApp.loadDoc('${esc(doc.id)}')" title="Click preview to open document">
-            <div class="wd-tpl-preview-inner">${doc.html || '<p>Empty document</p>'}</div>
-            <div class="wd-tpl-preview-fade"></div>
+        return `<div class="es-card sol-recent-row">
+          <span class="sol-recent-ic" aria-hidden="true">D</span>
+          <div class="sol-recent-main">
+            <div class="sol-recent-name">${esc(doc.name)} ${isCurrent ? '<span class="es-pill es-pill-green">Active</span>' : ''}</div>
+            <div class="sol-recent-meta">${doc.wordCount || 0} words &middot; Updated ${esc(dt)} &middot; On this device</div>
           </div>
-          <div class="es-card-top">
-            <div>
-              <div class="es-card-title">${esc(doc.name)} ${isCurrent ? '<span class="es-pill es-pill-green">Active</span>' : ''}</div>
-              <div class="es-card-meta">${doc.wordCount || 0} words • Updated ${esc(dt)}</div>
-            </div>
-          </div>
-          <div class="es-card-actions">
+          <div class="sol-recent-actions">
             <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.loadDoc('${esc(doc.id)}')">Open</button>
-            <button type="button" class="es-btn es-btn-sm" onclick="window.wdApp.renameDoc('${esc(doc.id)}')">Rename</button>
-            <button type="button" class="es-btn es-btn-sm" onclick="window.wdApp.duplicateDoc('${esc(doc.id)}')">Duplicate</button>
-            <button type="button" class="es-btn es-btn-sm es-btn-danger" onclick="window.wdApp.deleteDoc('${esc(doc.id)}')">Delete</button>
+            <button type="button" class="sol-icon-btn" aria-label="Download ${esc(doc.name)}" title="Download" onclick="window.wdApp.downloadDoc('${esc(doc.id)}')">&#8681;</button>
+            <button type="button" class="sol-icon-btn" aria-label="Delete ${esc(doc.name)}" title="Delete" onclick="window.wdApp.deleteDoc('${esc(doc.id)}')">&#128465;</button>
+            <span class="sol-recent-menu-wrap">
+              <button type="button" class="sol-icon-btn" aria-label="More actions" onclick="window.wdApp.toggleRecentMenu(this)">&#8943;</button>
+              <span class="sol-recent-menu">
+                <button type="button" onclick="window.wdApp.renameDoc('${esc(doc.id)}')">Rename</button>
+                <button type="button" onclick="window.wdApp.duplicateDoc('${esc(doc.id)}')">Duplicate</button>
+              </span>
+            </span>
           </div>
         </div>`;
       }).join('');
@@ -324,8 +352,15 @@
     }
   }
 
+  let wdFromPop = false;
   function switchView(viewName, ribTab) {
+    const changed = state.activeView !== viewName;
     state.activeView = viewName;
+    if (changed && !wdFromPop && global.history && global.history.pushState) {
+      try { global.history.pushState({ wdView: viewName }, '', '#' + viewName); } catch (_) {}
+    }
+    wdFromPop = false;
+    global.scrollTo(0, 0);
     if (viewName === 'editor' && ribTab) state.activeRibTab = ribTab;
     document.querySelectorAll('.es-view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + viewName));
     document.querySelectorAll('.es-nav-tab').forEach((t) => {
@@ -344,7 +379,7 @@
     if (!body) return;
     if (!body.dataset.init) {
       body.dataset.init = '1';
-      body.innerHTML = `<input type="text" id="wdPaneSearch" class="es-input" placeholder="Search Resume, SWOT, APA, Letter...">
+      body.innerHTML = `<button type="button" class="es-btn es-btn-sm" onclick="document.getElementById('wdSidePane').classList.remove('open')">&larr; Back to document</button><input type="text" id="wdPaneSearch" class="es-input" placeholder="Search Resume, SWOT, APA, Letter...">
         <div id="wdPaneItems" style="display:grid;gap:8px;"></div>`;
       body.querySelector('#wdPaneSearch').addEventListener('input', (e) => renderSidePane(e.target.value));
     }
@@ -476,8 +511,12 @@
       return (tpl.name + ' ' + tpl.category + ' ' + tpl.desc).toLowerCase().includes(q);
     });
 
+    const rc = document.getElementById('wdTplResultCount');
+    if (rc) rc.textContent = list.length + (list.length === 1 ? ' template' : ' templates');
+    const clr = document.getElementById('wdTplSearchClear');
+    if (clr) clr.hidden = !q;
     if (!list.length) {
-      wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">No matching Word templates found.</p></div>';
+      wrap.innerHTML = '<div class="es-card"><p class="es-card-desc">No matching templates</p></div>';
       return;
     }
 
@@ -498,8 +537,9 @@
         </div>
       </div>
       <p class="es-card-desc">${esc(tpl.desc)}</p>
-      <div class="es-card-actions">
-        <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.openTemplate('${esc(tpl.id)}')">Open in Editor</button>
+      <div class="es-card-actions sol-card-actions-stack">
+        <button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.openTemplate('${esc(tpl.id)}')">Open &amp; Edit</button>
+        <button type="button" class="es-btn es-btn-sm" onclick="window.wdApp.downloadTemplate('${esc(tpl.id)}')">Download</button>
       </div>
     </div>`;
     }).join('');
@@ -520,7 +560,6 @@
       <div class="sol-lq-preview" onclick="window.wdApp.switchView('editor')" title="Click preview to open Docs Editor">
         <div class="sol-lq-winbar">
           <span class="sol-lq-dots"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#10b981"></i> A4 Guide Sample</span>
-          <span>${esc(l.level)}</span>
         </div>
         <div class="sol-lq-stage"><div class="sol-lq-docmini">${previews[idx % previews.length]}</div></div>
       </div>
@@ -530,8 +569,9 @@
       </div>
       <p class="es-card-desc">${esc(l.summary)}</p>
       <ul style="margin:4px 0 0; padding-left:18px; font-size:12.5px; line-height:1.5;">
-        ${l.points.map((p) => `<li>${esc(p)}</li>`).join('')}
+        ${l.points.filter((p) => !(global.innerWidth <= 768 && /ctrl|shortcut/i.test(p))).map((p) => `<li>${esc(p)}</li>`).join('')}
       </ul>
+      <div class="es-card-actions sol-card-actions-stack"><button type="button" class="es-btn es-btn-sm es-btn-word" onclick="window.wdApp.switchView('editor')">Open in Editor</button></div>
     </div>`).join('');
   }
 
@@ -557,7 +597,7 @@
           ? `<span class="es-pill ${chosen === q.answer ? 'es-pill-green' : 'es-pill-amber'}">${chosen === q.answer ? 'Correct ✓' : 'Review'}</span>`
           : `<span class="es-pill es-pill-blue">${esc(q.level)}</span>`;
         return `<div class="es-card">
-          <div class="es-card-top"><div class="es-card-title">Q${idx + 1}. ${esc(q.q)}</div>${statusPill}</div>
+          <div class="es-card-top"><div class="es-card-title sol-quiz-q">Q${idx + 1}. ${esc(global.innerWidth <= 768 ? q.q.replace(/Ctrl\s*\+\s*[A-Z]/gi, 'the toolbar button') : q.q)}</div>${statusPill}</div>
           <div style="display:grid; gap:6px; margin-top:6px;">
             ${q.options.map((opt, oIdx) => {
               let cls = 'es-btn es-btn-sm sol-mcq-btn';
@@ -983,7 +1023,7 @@
     if (nameInput) nameInput.addEventListener('input', () => setSaveStatus('Unsaved', true));
 
     document.getElementById('btnWdNew').onclick = () => {
-      createNewDoc('Untitled Document', '<h1>Untitled Document</h1><p>Start writing your document here...</p>');
+      createNewDoc('Untitled Document', '<p><br></p>');
       switchView('editor');
       toast('New document created.');
     };
@@ -1114,6 +1154,14 @@
     document.getElementById('wdTextColor').oninput = (e) => execCmd('foreColor', e.target.value);
     document.getElementById('wdHighlightColor').oninput = (e) => execCmd('hiliteColor', e.target.value);
     document.getElementById('btnWdNoHighlight').onclick = () => execCmd('hiliteColor', 'transparent');
+    document.querySelectorAll('[data-wd-fore]').forEach((b) => {
+      b.onmousedown = (e) => e.preventDefault();
+      b.onclick = () => { document.getElementById('wdTextColor').value = b.dataset.wdFore; execCmd('foreColor', b.dataset.wdFore); };
+    });
+    document.querySelectorAll('[data-wd-hilite]').forEach((b) => {
+      b.onmousedown = (e) => e.preventDefault();
+      b.onclick = () => { document.getElementById('wdHighlightColor').value = b.dataset.wdHilite; execCmd('hiliteColor', b.dataset.wdHilite); };
+    });
     global.addEventListener('keydown', (e) => {
       if (state.activeView !== 'editor') return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveCurrentDoc(false); }
@@ -1527,7 +1575,7 @@
         prev.innerHTML = `<strong>Generated ${docs.length} personalized document(s):</strong><hr>` + docs.join('');
         prev.style.display = 'block';
         global.WordBridge.exportHtml('MailMerge_Bundle', docs.join(''));
-        toast('Exported ' + docs.length + ' merged documents as HTML (Print to PDF).');
+        toast('Exported ' + docs.length + ' merged documents as HTML.');
       };
     };
 
@@ -1543,14 +1591,17 @@
     };
 
     document.getElementById('btnWdLink').onclick = () => {
+      const selText = (global.getSelection() && !global.getSelection().isCollapsed) ? global.getSelection().toString() : '';
       showModal('Insert Hyperlink', `<div style="display:grid; gap:10px;">
+        <div><label style="font-size:12px;font-weight:600;">Display text</label><input type="text" id="wdLinkText" class="es-input" placeholder="Link text" value="${esc(selText)}"></div>
         <div><label style="font-size:12px;font-weight:600;">URL</label><input type="url" id="wdLinkUrl" class="es-input" placeholder="https://example.com"></div>
         <button type="button" class="es-btn es-btn-word" id="wdBtnApplyLink">Insert Link</button>
       </div>`);
       document.getElementById('wdBtnApplyLink').onclick = () => {
         const url = document.getElementById('wdLinkUrl').value.trim();
+        const text = document.getElementById('wdLinkText').value.trim() || url;
         closeModal();
-        if (url) execCmd('createLink', url);
+        if (url) insertHtmlAtCursor(`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>&nbsp;`);
       };
     };
 
@@ -1714,12 +1765,21 @@
 
     if (!restored) {
       document.getElementById('wdDocNameInput').value = 'Untitled Document';
-      getEditorEl().innerHTML = DEFAULT_HTML;
+      getEditorEl().innerHTML = '<p><br></p>';
       await saveCurrentDoc(true);
     }
 
+    const hashView = (global.location.hash || '').replace('#', '');
+    const validViews = ['dashboard','editor','assistant','templates','learn','quiz'];
     const startDirect = new URLSearchParams(global.location.search).get('open') === 'editor';
-    switchView(startDirect ? 'editor' : 'dashboard', 'home');
+    switchView(validViews.includes(hashView) ? hashView : (startDirect ? 'editor' : 'dashboard'), 'home');
+    global.addEventListener('popstate', (e) => {
+      const v = (e.state && e.state.wdView) || (global.location.hash || '').replace('#', '') || 'dashboard';
+      wdFromPop = true;
+      switchView(validViews.includes(v) ? v : 'dashboard', state.activeRibTab);
+    });
+    const tplClear = document.getElementById('wdTplSearchClear');
+    if (tplClear) tplClear.onclick = () => { const i = document.getElementById('wdTplSearch'); if (i) { i.value = ''; renderTemplates(); i.focus(); } };
     updateMetrics();
     setSaveStatus('Saved locally', false);
     renderQuiz();
@@ -1729,9 +1789,13 @@
     if (homeSearch && !homeSearch.dataset.bound) {
       homeSearch.dataset.bound = '1';
       homeSearch.addEventListener('input', () => {
+        const c = document.getElementById('wdHomeSearchClear');
+        if (c) c.hidden = !homeSearch.value;
         renderHomeTemplates(homeSearch.value);
         renderRecentDocs(homeSearch.value);
       });
+      const homeClear = document.getElementById('wdHomeSearchClear');
+      if (homeClear) homeClear.onclick = () => { homeSearch.value = ''; homeClear.hidden = true; renderHomeTemplates(''); renderRecentDocs(''); homeSearch.focus(); };
     }
   }
 
@@ -1771,11 +1835,15 @@
       document.getElementById('wdConfirmDel').onclick = async () => {
         await global.WordStorage.deleteDoc(id);
         closeModal();
-        if (state.currentDocId === id) createNewDoc('Untitled Document', DEFAULT_HTML);
+        if (state.currentDocId === id) createNewDoc('Untitled Document', '<p><br></p>');
         renderRecentDocs();
         toast('Document deleted.');
       };
     },
+    clearHomeSearch: () => { const i = document.getElementById('wdHomeSearch'); if (i) { i.value = ''; const c = document.getElementById('wdHomeSearchClear'); if (c) c.hidden = true; renderHomeTemplates(''); renderRecentDocs(''); } },
+    toggleRecentMenu: (btn) => { const m = btn.parentNode.querySelector('.sol-recent-menu'); const was = m && m.classList.contains('open'); document.querySelectorAll('.sol-recent-menu.open').forEach((x) => x.classList.remove('open')); if (m && !was) m.classList.add('open'); },
+    downloadDoc: async (id) => { const doc = await global.WordStorage.getDoc(id); if (!doc) return; const res = await global.WordBridge.exportDocx(doc.name, doc.html || '<p></p>'); toast('Downloaded ' + res.fileName); },
+    downloadTemplate: async (tplId) => { const tpl = global.WordData.TEMPLATES.find((t) => t.id === tplId); if (!tpl) return; const res = await global.WordBridge.exportDocx(tpl.name, tpl.html); toast('Downloaded ' + res.fileName); },
     openTemplate: (tplId) => {
       const tpl = global.WordData.TEMPLATES.find((t) => t.id === tplId);
       if (!tpl) return;
@@ -1786,6 +1854,7 @@
     insertTask: (taskId) => {
       const task = global.WordData.ASSISTANT_TASKS.find((t) => t.id === taskId);
       if (!task) return;
+      document.getElementById('wdSidePane')?.classList.remove('open');
       switchView('editor');
       setTimeout(() => {
         insertHtmlAtCursor(task.insertHtml);
