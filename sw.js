@@ -1,9 +1,9 @@
 /**
- * SOLMATES Service Worker (v1020 - Slides thumbnail cache fix)
+ * SOLMATES Service Worker (v1040 - Slides thumbnail cache fix)
  * Handles offline static caching & lets browser HTTP ETags handle API revalidation.
  */
 
-const CACHE_NAME = 'solmates-cache-v1020';
+const CACHE_NAME = 'solmates-cache-v1040';
 
 const STATIC_ASSETS = [
     '/android-chrome-192x192.png',

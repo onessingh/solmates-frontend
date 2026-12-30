@@ -3086,3 +3086,40 @@ html.dark body.ms-app-ppt .pp-thumb-card{background:transparent!important}
   /* More menu: icon dabbe aur naam ke beech halka gap */
   body.sol-mob-editor .sol-mob-menu button{gap:14px!important}
 }
+
+/* ============================================================
+   PHONE LAYOUT FIX v1040 — Sheets status cut + sections
+   zoomed-out/squeezed (Templates/Formulas, Docs/Slides too)
+   Root: wide card/table min-content expanded layout width,
+   browser scaled page down; bottom bar grew past reserved
+   padding so Cell status clipped.
+   ============================================================ */
+@media (max-width:768px){
+  html,body{overflow-x:clip!important;max-width:100vw!important}
+  body.sol-hub-mode{display:block!important;width:100%!important;max-width:100vw!important;box-sizing:border-box!important}
+  body.sol-hub-mode main.es-main,body.sol-hub-mode .es-view,
+  .es-page-container,.es-dashboard-wrap,.es-subpage{
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    box-sizing:border-box!important;margin-left:0!important;margin-right:0!important}
+  .es-page-container,.es-dashboard-wrap{padding-left:12px!important;padding-right:12px!important}
+  .es-section-box{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important}
+  /* Cards: two readable columns, never wider than screen */
+  #esTemplatesGrid,#wdTemplatesGrid,#ppTemplatesGrid,
+  #esHomeTemplatesGrid,#wdHomeTemplatesGrid,#ppHomeTemplatesGrid,
+  .es-cards-grid,.es-dash-grid{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:12px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+  #view-formulas .es-cards-grid,#view-learn .es-cards-grid,#view-quiz .es-cards-grid{grid-template-columns:minmax(0,1fr)!important}
+  .es-card,.es-dash-card{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+  .es-card *,.es-dash-card *{max-width:100%!important;box-sizing:border-box!important}
+  .es-card table,.es-card pre,.es-card code{display:block!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  .sol-lq-preview,.wd-tpl-preview,.tpl-preview,.pp-tpl-preview-box{width:100%!important;max-width:100%!important;overflow:hidden!important}
+  /* Chips/search stay inside screen, chips scroll sideways */
+  .es-chip-scroll,.es-subnav{max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;box-sizing:border-box!important}
+  .es-search-row{max-width:100%!important;box-sizing:border-box!important}
+  .es-search-input{min-width:0!important;width:100%!important;box-sizing:border-box!important}
+  /* Editor: reserve full bottom-bar height, status fully visible */
+  body.sol-mob-editor #view-editor{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+  body.sol-mob-editor .es-sheetbar{flex-wrap:wrap!important;overflow:visible!important;padding:6px 8px 8px!important;box-sizing:border-box!important}
+  body.sol-mob-editor .es-status-bar{display:flex!important;align-items:center!important;min-height:24px!important;line-height:1.3!important;padding:2px 4px!important;white-space:normal!important;overflow:visible!important}
+}
