@@ -670,7 +670,7 @@ class SolmatesAPI {
   // solmates-backend) is no longer called at all.
   async _ytSearchIndex(category, semester, folderId) {
     const TTL = 15 * 60 * 1000;
-    const key = `sol_yt_index_v1043_${category}_${semester}_${folderId || 'root'}`;
+    const key = `sol_yt_index_v1044_${category}_${semester}_${folderId || 'root'}`;
     if (!this._ytIndexMem) this._ytIndexMem = new Map();
     const mem = this._ytIndexMem.get(key);
     if (mem && Date.now() - mem.ts < TTL) return mem.data;
@@ -757,24 +757,120 @@ class SolmatesAPI {
     catch (e) { this._ytIndexMem.delete(key); throw e; }
   }
 
+  // Frontend-only static search index (data/youtube-search-index.json),
+  // served + cached by Cloudflare Pages. Normal searches make ZERO
+  // backend requests. Regenerate with
+  // scripts/generate-youtube-search-index.mjs after adding many videos;
+  // forgetting is safe — a missing index falls back to the scoped
+  // backend search above, and an index older than 7 days background-
+  // merges fresh videos into the session cache.
+  async _ytStaticIndex() {
+    if (this._ytStaticMem) return this._ytStaticMem;
+    if (this._ytStaticPromise) return this._ytStaticPromise;
+    this._ytStaticPromise = (async () => {
+      const res = await fetch('/data/youtube-search-index.json?v=v1044');
+      if (!res.ok) throw new Error('index HTTP ' + res.status);
+      const raw = await res.json();
+      const folders = (raw.folders || []).map(f => ({
+        id: f[0], name: f[1], parentId: f[2] || null, category: f[3], semester: f[4]
+      }));
+      const videos = (raw.videos || []).map(v => ({
+        id: v[0], title: v[1], videoUrl: v[2], location: v[3],
+        category: v[4], semester: v[5], folderId: v[6] || '', subject: v[7] || ''
+      }));
+      const data = { folders, videos, generatedAt: raw.generatedAt || null };
+      this._ytStaticMem = data;
+      return data;
+    })();
+    try { return await this._ytStaticPromise; }
+    catch (e) { this._ytStaticPromise = null; throw e; }
+  }
+
   async searchYouTubeContent(query, scope = {}) {
     const category = scope.category || 'youtube';
     const semester = scope.semester || 1;
     const folderId = scope.folderId || null;
     const tokens = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
     if (!tokens.length) return { success: true, folders: [], videos: [] };
-    const index = await this._ytSearchIndex(category, semester, folderId);
     const matches = (item) => {
       const hay = `${item.name || ''} ${item.title || ''} ${item.subject || ''} ${item.location || ''}`.toLowerCase();
       return tokens.every(t => hay.includes(t));
     };
-    return {
-      success: true,
-      folders: index.folders.filter(matches),
-      videos: index.videos.filter(matches),
-      fallback: true,
-      scoped: true
-    };
+
+    // Session-merged fresh videos (from a stale-index background refresh)
+    let merged = null;
+    try {
+      const rawMerged = sessionStorage.getItem(`sol_yt_merged_v1044_${category}_${semester}_${folderId || 'root'}`);
+      if (rawMerged) merged = JSON.parse(rawMerged);
+    } catch (e) { /* ignore */ }
+
+    try {
+      const index = await this._ytStaticIndex();
+      const inScope = (item) =>
+        item.category === category && String(item.semester) === String(semester);
+      let folders = index.folders.filter(inScope);
+      let videos = index.videos.filter(inScope);
+      if (folderId) {
+        // Keep only the open subject folder's subtree.
+        const byParent = new Map();
+        folders.forEach(f => {
+          const p = String(f.parentId || '');
+          if (!byParent.has(p)) byParent.set(p, []);
+          byParent.get(p).push(f);
+        });
+        const subtree = new Set();
+        const queue = folders.filter(f => String(f.id) === String(folderId));
+        while (queue.length) {
+          const f = queue.shift();
+          if (!f || subtree.has(String(f.id))) continue;
+          subtree.add(String(f.id));
+          (byParent.get(String(f.id)) || []).forEach(c => queue.push(c));
+        }
+        if (subtree.size) {
+          folders = folders.filter(f => subtree.has(String(f.id)));
+          videos = videos.filter(v => subtree.has(String(v.folderId || '')));
+        }
+      }
+      if (merged && merged.videos) {
+        const seen = new Set(videos.map(v => `${v.id}|${v.videoUrl}|${v.location}`));
+        merged.videos.forEach(v => {
+          const k = `${v.id}|${v.videoUrl}|${v.location}`;
+          if (!seen.has(k)) { seen.add(k); videos.push(v); }
+        });
+      }
+      // Stale index: refresh in background once, merge for next search.
+      const age = index.generatedAt ? Date.now() - new Date(index.generatedAt).getTime() : Infinity;
+      if (age > 7 * 24 * 60 * 60 * 1000 && !this._ytMergeStarted) {
+        this._ytMergeStarted = true;
+        this._ytSearchIndex(category, semester, folderId)
+          .then(fresh => {
+            try {
+              sessionStorage.setItem(
+                `sol_yt_merged_v1044_${category}_${semester}_${folderId || 'root'}`,
+                JSON.stringify({ ts: Date.now(), videos: fresh.videos }));
+            } catch (e) { /* quota */ }
+          })
+          .catch(() => {});
+      }
+      return {
+        success: true,
+        folders: folders.filter(matches),
+        videos: videos.filter(matches),
+        fallback: false,
+        staticIndex: true,
+        scoped: true
+      };
+    } catch (e) {
+      // Index missing/unreachable: scoped + session-cached backend search.
+      const index = await this._ytSearchIndex(category, semester, folderId);
+      return {
+        success: true,
+        folders: index.folders.filter(matches),
+        videos: index.videos.filter(matches),
+        fallback: true,
+        scoped: true
+      };
+    }
   }
 
   async addSOLItem(category, semester, data) {
