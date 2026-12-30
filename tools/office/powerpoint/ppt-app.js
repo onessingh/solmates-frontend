@@ -447,7 +447,7 @@
 
       const preview = document.createElement('div');
       preview.className = 'pp-thumb-preview pp-thumb-mini';
-      preview.style.cssText = 'position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:14px 12px 10px;';
+      preview.style.cssText = 'position:relative;width:100%;height:auto;aspect-ratio:16/9;overflow:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;margin:0;flex:none;';
       applySlideBgStyles(preview, s);
       // Dark-mode shell CSS forces divs dark with !important; keep the
       // slide's own background so the box looks like the real slide.
@@ -459,9 +459,9 @@
       const num = document.createElement('div');
       num.className = 'pp-thumb-number';
       num.textContent = String(idx + 1);
-      num.style.cssText = 'display:flex;align-items:center;justify-content:center;text-align:center;font-size:34px;font-weight:800;line-height:1;letter-spacing:0;pointer-events:none;width:52px;height:52px;border-radius:999px;';
-      num.style.setProperty('background', isActive ? '#ea580c' : 'rgba(255,255,255,0.92)', 'important');
-      num.style.setProperty('color', isActive ? '#ffffff' : '#0f2b46', 'important');
+      num.style.cssText = 'display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px;font-weight:800;line-height:1;letter-spacing:0;pointer-events:none;width:32px;height:32px;min-width:32px;min-height:32px;max-width:32px;max-height:32px;aspect-ratio:1/1;flex:0 0 32px;border-radius:50%;box-sizing:border-box;padding:0;margin:0;';
+      num.style.setProperty('background', 'rgba(255,255,255,0.94)', 'important');
+      num.style.setProperty('color', '#0f2b46', 'important');
       preview.appendChild(num);
       // Guard: thumbnail box contains the number only, nothing else.
       preview.querySelectorAll(':scope > :not(.pp-thumb-number)').forEach((n) => n.remove());
