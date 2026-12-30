@@ -463,6 +463,8 @@
       num.style.setProperty('background', isActive ? '#ea580c' : 'rgba(255,255,255,0.92)', 'important');
       num.style.setProperty('color', isActive ? '#ffffff' : '#0f2b46', 'important');
       preview.appendChild(num);
+      // Guard: thumbnail box contains the number only, nothing else.
+      preview.querySelectorAll(':scope > :not(.pp-thumb-number)').forEach((n) => n.remove());
 
       card.appendChild(preview);
       card.onclick = () => {
