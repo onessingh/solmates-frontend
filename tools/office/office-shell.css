@@ -2592,3 +2592,214 @@ html.dark body.ms-app-word :where(.sol-recent-row),
 html.dark body.ms-app-ppt :where(.pp-recent-row) { border-color:#334155 !important; color:#e2e8f0; }
 html.dark body.ms-app-excel .es-grid-viewport, html.dark body.ms-app-word .wd-page,
 html.dark body.ms-app-ppt .pp-slide-canvas { background:#ffffff; color:#111827; }
+
+/* ===== Dark readability pass (audit fixes) =====
+   Strong scoped overrides: earlier :where() rules lost to light-mode
+   specificity, leaving dark-on-dark / white-panel text invisible.
+   Document page, slide canvas and grid cells stay white. */
+html.dark body.ms-app-excel, html.dark body.ms-app-word, html.dark body.ms-app-ppt {
+  --es-muted:#b8c4d6; color:#e8eef7 !important;
+}
+/* Navbar: back arrow + Solmates title */
+html.dark body.ms-app-excel .sol-hub-mob-head, html.dark body.ms-app-word .sol-hub-mob-head,
+html.dark body.ms-app-ppt .sol-hub-mob-head { background:#0f172a !important; color:#f8fafc !important; border-color:#334155 !important; }
+html.dark body.ms-app-excel .sol-hub-mob-head *, html.dark body.ms-app-word .sol-hub-mob-head *,
+html.dark body.ms-app-ppt .sol-hub-mob-head * { color:#f8fafc !important; }
+html.dark body .sol-nav-back, html.dark body .pp-nav-back { color:#ffffff !important; }
+/* Headings, section titles, labels everywhere in UI chrome */
+html.dark body.ms-app-excel h1, html.dark body.ms-app-excel h2, html.dark body.ms-app-excel h3,
+html.dark body.ms-app-word h1, html.dark body.ms-app-word h2, html.dark body.ms-app-word h3,
+html.dark body.ms-app-ppt h1, html.dark body.ms-app-ppt h2, html.dark body.ms-app-ppt h3,
+html.dark body.ms-app-excel .sol-home-sec-head, html.dark body.ms-app-word .sol-home-sec-head,
+html.dark body.ms-app-ppt .sol-home-sec-head,
+html.dark body.ms-app-excel .es-section-header, html.dark body.ms-app-word .es-section-header,
+html.dark body.ms-app-ppt .es-section-header,
+html.dark body.ms-app-excel .ms-rib-group-label, html.dark body.ms-app-word .ms-rib-group-label,
+html.dark body.ms-app-ppt .ms-rib-group-label,
+html.dark body.ms-app-excel .sol-mob-sheet-title, html.dark body.ms-app-word .sol-mob-sheet-title,
+html.dark body.ms-app-ppt .sol-mob-sheet-title { color:#f8fafc !important; }
+html.dark body.ms-app-excel label, html.dark body.ms-app-word label, html.dark body.ms-app-ppt label { color:#dbe4f0 !important; }
+/* Muted text raised to >=4.5:1 on dark surfaces */
+html.dark body.ms-app-excel .es-card-desc, html.dark body.ms-app-excel .es-card-meta,
+html.dark body.ms-app-word .es-card-desc, html.dark body.ms-app-word .es-card-meta,
+html.dark body.ms-app-ppt .es-card-desc, html.dark body.ms-app-ppt .es-card-meta,
+html.dark body.ms-app-excel .sol-recent-meta, html.dark body.ms-app-word .sol-recent-meta,
+html.dark body.ms-app-ppt .pp-recent-meta,
+html.dark body.ms-app-excel .sol-tpl-desc, html.dark body.ms-app-word .sol-tpl-desc,
+html.dark body.ms-app-ppt .sol-tpl-desc,
+html.dark body.ms-app-excel small, html.dark body.ms-app-word small, html.dark body.ms-app-ppt small {
+  color:#b8c4d6 !important;
+}
+/* Search pill: unified dark, light placeholder */
+html.dark body.ms-app-excel .sol-home-search, html.dark body.ms-app-word .sol-home-search,
+html.dark body.ms-app-ppt .sol-home-search,
+html.dark body.ms-app-excel .sol-search-wrap, html.dark body.ms-app-word .sol-search-wrap,
+html.dark body.ms-app-ppt .pp-search-wrap,
+html.dark body.ms-app-excel .es-search-bar, html.dark body.ms-app-word .es-search-bar,
+html.dark body.ms-app-ppt .es-search-bar {
+  background:#1e293b !important; border:1px solid #475569 !important; color:#f1f5f9 !important;
+}
+html.dark body.ms-app-excel .sol-home-search input, html.dark body.ms-app-word .sol-home-search input,
+html.dark body.ms-app-ppt .sol-home-search input,
+html.dark body.ms-app-excel .es-search-input, html.dark body.ms-app-word .es-search-input,
+html.dark body.ms-app-ppt .es-search-input {
+  background:transparent !important; color:#f8fafc !important; border-color:transparent !important;
+}
+html.dark body.ms-app-excel input::placeholder, html.dark body.ms-app-word input::placeholder,
+html.dark body.ms-app-ppt input::placeholder,
+html.dark body.ms-app-excel textarea::placeholder, html.dark body.ms-app-word textarea::placeholder,
+html.dark body.ms-app-ppt textarea::placeholder { color:#aebdd2 !important; opacity:1 !important; }
+html.dark body.ms-app-excel .sol-search-clear, html.dark body.ms-app-word .sol-search-clear,
+html.dark body.ms-app-ppt .pp-search-clear { color:#e8eef7 !important; background:#334155 !important; }
+/* Notice / pale cards */
+html.dark body.ms-app-excel .es-notice-banner, html.dark body.ms-app-word .es-notice-banner,
+html.dark body.ms-app-ppt .es-notice-banner {
+  background:#1e293b !important; color:#dbe4f0 !important; border-color:#475569 !important;
+}
+/* Chips + fade edge */
+html.dark body.ms-app-excel .es-chip-scroll, html.dark body.ms-app-word .es-chip-scroll,
+html.dark body.ms-app-ppt .es-chip-scroll { --fade:#0f172a; }
+html.dark body.ms-app-excel .es-pill-tab, html.dark body.ms-app-word .es-pill-tab,
+html.dark body.ms-app-ppt .es-pill-tab,
+html.dark body.ms-app-excel .es-pill-btn, html.dark body.ms-app-word .es-pill-btn,
+html.dark body.ms-app-ppt .es-pill-btn {
+  background:#1e293b !important; color:#e8eef7 !important; border:1px solid #475569 !important;
+}
+html.dark body.ms-app-excel .es-pill-tab.active, html.dark body.ms-app-word .es-pill-tab.active,
+html.dark body.ms-app-ppt .es-pill-tab.active { background:#2563eb !important; color:#ffffff !important; border-color:#2563eb !important; }
+/* Cards, quick-start, recent */
+html.dark body.ms-app-excel .es-dash-card, html.dark body.ms-app-word .es-dash-card,
+html.dark body.ms-app-ppt .es-dash-card,
+html.dark body.ms-app-excel .sol-hub-shortcut, html.dark body.ms-app-word .sol-hub-shortcut,
+html.dark body.ms-app-ppt .sol-hub-shortcut,
+html.dark body.ms-app-excel .es-card, html.dark body.ms-app-word .es-card,
+html.dark body.ms-app-ppt .es-card {
+  background:#1e293b !important; color:#e8eef7 !important; border-color:#334155 !important;
+}
+html.dark body.ms-app-excel .sol-hub-shortcut *, html.dark body.ms-app-word .sol-hub-shortcut *,
+html.dark body.ms-app-ppt .sol-hub-shortcut * { color:#e8eef7 !important; }
+html.dark body.ms-app-excel .sol-recent-row, html.dark body.ms-app-word .sol-recent-row,
+html.dark body.ms-app-ppt .pp-recent-row { color:#e8eef7 !important; border-color:#334155 !important; }
+html.dark body.ms-app-excel .sol-recent-name, html.dark body.ms-app-word .sol-recent-name,
+html.dark body.ms-app-ppt .pp-recent-name { color:#f8fafc !important; }
+html.dark body.ms-app-excel .sol-recent-row button, html.dark body.ms-app-word .sol-recent-row button,
+html.dark body.ms-app-ppt .pp-recent-row button { color:#e8eef7 !important; }
+/* Bottom bar + quick row (Undo/Redo/B/I/U) */
+html.dark body.ms-app-excel .sol-mob-bar, html.dark body.ms-app-word .sol-mob-bar,
+html.dark body.ms-app-ppt .sol-mob-bar,
+html.dark body.ms-app-excel .sol-mini-bar, html.dark body.ms-app-word .sol-mini-bar,
+html.dark body.ms-app-ppt .sol-mini-bar,
+html.dark body.ms-app-ppt .pp-quick-bar {
+  background:#162032 !important; border-color:#334155 !important; color:#f8fafc !important;
+}
+html.dark body.ms-app-excel .sol-mob-bar button, html.dark body.ms-app-word .sol-mob-bar button,
+html.dark body.ms-app-ppt .sol-mob-bar button,
+html.dark body.ms-app-excel .sol-mini-bar button, html.dark body.ms-app-word .sol-mini-bar button,
+html.dark body.ms-app-ppt .sol-mini-bar button,
+html.dark body.ms-app-ppt .pp-quick-bar button { color:#f8fafc !important; background:transparent !important; }
+html.dark body.ms-app-excel .sol-mob-bar button *, html.dark body.ms-app-word .sol-mob-bar button *,
+html.dark body.ms-app-ppt .sol-mob-bar button * { color:#f8fafc !important; }
+html.dark body.ms-app-excel .sol-mob-ic, html.dark body.ms-app-word .sol-mob-ic,
+html.dark body.ms-app-ppt .sol-mob-ic { color:#dbe4f0 !important; }
+/* Panels / sheets / ribbon: dark surface, light text (was white panels) */
+html.dark body.ms-app-excel .sol-mob-menu, html.dark body.ms-app-word .sol-mob-menu,
+html.dark body.ms-app-ppt .sol-mob-menu,
+html.dark body.ms-app-excel .ms-rib-panel, html.dark body.ms-app-word .ms-rib-panel,
+html.dark body.ms-app-ppt .ms-rib-panel,
+html.dark body.ms-app-excel .ms-ribbon-deck, html.dark body.ms-app-word .ms-ribbon-deck,
+html.dark body.ms-app-ppt .ms-ribbon-deck,
+html.dark body.ms-app-excel .ms-task-pane, html.dark body.ms-app-word .ms-task-pane,
+html.dark body.ms-app-ppt .ms-task-pane,
+html.dark body.ms-app-excel .es-modal, html.dark body.ms-app-word .es-modal,
+html.dark body.ms-app-ppt .es-modal,
+html.dark body.ms-app-excel .es-ctx-menu, html.dark body.ms-app-word .es-ctx-menu,
+html.dark body.ms-app-ppt .es-ctx-menu,
+html.dark body.ms-app-excel .es-side-drawer, html.dark body.ms-app-word .es-side-drawer,
+html.dark body.ms-app-ppt .es-side-drawer {
+  background:#162032 !important; color:#e8eef7 !important; border-color:#334155 !important;
+}
+html.dark body.ms-app-excel .sol-mob-menu-head, html.dark body.ms-app-word .sol-mob-menu-head,
+html.dark body.ms-app-ppt .sol-mob-menu-head { background:#162032 !important; color:#f8fafc !important; }
+html.dark body.ms-app-excel .sol-mob-menu h3, html.dark body.ms-app-word .sol-mob-menu h3,
+html.dark body.ms-app-ppt .sol-mob-menu h3 { color:#f8fafc !important; }
+/* CRITICAL: More menu (was dark navy on near-black, invisible) */
+html.dark body.ms-app-excel .sol-mob-menu button, html.dark body.ms-app-word .sol-mob-menu button,
+html.dark body.ms-app-ppt .sol-mob-menu button {
+  color:#f1f5f9 !important; background:transparent !important; border-color:#334155 !important;
+}
+html.dark body.ms-app-excel .sol-mob-menu button *, html.dark body.ms-app-word .sol-mob-menu button *,
+html.dark body.ms-app-ppt .sol-mob-menu button * { color:#f1f5f9 !important; }
+html.dark body.ms-app-excel .sol-mob-menu-ic, html.dark body.ms-app-word .sol-mob-menu-ic,
+html.dark body.ms-app-ppt .sol-mob-menu-ic { background:#1e293b !important; color:#f8fafc !important; }
+html.dark body.ms-app-excel .sol-mob-menu button:active, html.dark body.ms-app-word .sol-mob-menu button:active,
+html.dark body.ms-app-ppt .sol-mob-menu button:active { background:#1e293b !important; }
+/* Ribbon tool buttons, tabs, groups */
+html.dark body.ms-app-excel .es-tool-btn, html.dark body.ms-app-word .es-tool-btn,
+html.dark body.ms-app-ppt .es-tool-btn,
+html.dark body.ms-app-excel .ms-rib-tab, html.dark body.ms-app-word .ms-rib-tab,
+html.dark body.ms-app-ppt .ms-rib-tab {
+  background:#1e293b !important; color:#f1f5f9 !important; border-color:#475569 !important;
+}
+html.dark body.ms-app-excel .es-tool-btn *, html.dark body.ms-app-word .es-tool-btn *,
+html.dark body.ms-app-ppt .es-tool-btn *,
+html.dark body.ms-app-excel .es-tool-text, html.dark body.ms-app-word .es-tool-text,
+html.dark body.ms-app-ppt .es-tool-text { color:#f1f5f9 !important; }
+html.dark body.ms-app-excel .ms-rib-tab.active, html.dark body.ms-app-word .ms-rib-tab.active,
+html.dark body.ms-app-ppt .ms-rib-tab.active { background:#2563eb !important; color:#ffffff !important; }
+html.dark body.ms-app-excel .ms-rib-group, html.dark body.ms-app-word .ms-rib-group,
+html.dark body.ms-app-ppt .ms-rib-group { border-color:#334155 !important; color:#e8eef7 !important; }
+html.dark body.ms-app-excel .es-color-btn, html.dark body.ms-app-word .es-color-btn,
+html.dark body.ms-app-ppt .es-color-btn { color:#f8fafc !important; background:#1e293b !important; border-color:#475569 !important; }
+/* Generic buttons in sections (Assistant insert, Quiz try, Generator tap) */
+html.dark body.ms-app-excel .es-btn, html.dark body.ms-app-word .es-btn, html.dark body.ms-app-ppt .es-btn,
+html.dark body.ms-app-excel .es-section-box button, html.dark body.ms-app-word .es-section-box button,
+html.dark body.ms-app-ppt .es-section-box button,
+html.dark body.ms-app-excel .es-view button, html.dark body.ms-app-word .es-view button,
+html.dark body.ms-app-ppt .es-view button {
+  color:#f1f5f9 !important; background:#1e293b; border-color:#475569;
+}
+html.dark body.ms-app-excel .es-btn-primary, html.dark body.ms-app-word .es-btn-primary,
+html.dark body.ms-app-ppt .es-btn-primary,
+html.dark body.ms-app-excel .es-btn-green, html.dark body.ms-app-word .es-btn-word,
+html.dark body.ms-app-ppt .es-btn-ppt,
+html.dark body.ms-app-excel .sol-mob-menu-done, html.dark body.ms-app-word .sol-mob-menu-done,
+html.dark body.ms-app-ppt .sol-mob-menu-done { color:#ffffff !important; }
+html.dark body.ms-app-excel .es-section-box, html.dark body.ms-app-word .es-section-box,
+html.dark body.ms-app-ppt .es-section-box { background:#162032 !important; color:#e8eef7 !important; border-color:#334155 !important; }
+html.dark body.ms-app-excel .es-view, html.dark body.ms-app-word .es-view,
+html.dark body.ms-app-ppt .es-view { background:#0f172a !important; color:#e8eef7 !important; }
+html.dark body.ms-app-excel .es-view p, html.dark body.ms-app-word .es-view p,
+html.dark body.ms-app-ppt .es-view p,
+html.dark body.ms-app-excel .es-view span, html.dark body.ms-app-word .es-view span,
+html.dark body.ms-app-ppt .es-view span,
+html.dark body.ms-app-excel .es-view li, html.dark body.ms-app-word .es-view li,
+html.dark body.ms-app-ppt .es-view li { color:#dbe4f0 !important; }
+/* Inputs/selects in panels */
+html.dark body.ms-app-excel select, html.dark body.ms-app-word select, html.dark body.ms-app-ppt select,
+html.dark body.ms-app-excel .es-select-mini, html.dark body.ms-app-word .es-select-mini,
+html.dark body.ms-app-ppt .es-select-mini {
+  background:#1e293b !important; color:#f8fafc !important; border-color:#475569 !important;
+}
+/* Slides: zoom, thumbnails, theme names */
+html.dark body.ms-app-ppt .pp-zoom-bar { background:#162032 !important; color:#f8fafc !important; border-color:#334155 !important; }
+html.dark body.ms-app-ppt .pp-zoom-bar button, html.dark body.ms-app-ppt .pp-zoom-bar span { color:#f8fafc !important; background:transparent !important; }
+html.dark body.ms-app-ppt .pp-filmstrip { background:#162032 !important; border-color:#334155 !important; }
+html.dark body.ms-app-ppt .pp-theme-swatches, html.dark body.ms-app-ppt .pp-theme-swatches * { color:#f1f5f9 !important; }
+html.dark body.ms-app-word .wd-zoom-controls, html.dark body.ms-app-word .wd-zoom-controls * { color:#f8fafc !important; }
+/* Status/formula/sheet bars */
+html.dark body.ms-app-excel .es-formula-bar, html.dark body.ms-app-excel .es-status-bar,
+html.dark body.ms-app-excel .es-sheetbar, html.dark body.ms-app-word .wd-statusbar,
+html.dark body.ms-app-ppt .pp-status-bar {
+  background:#162032 !important; color:#e8eef7 !important; border-color:#334155 !important;
+}
+html.dark body.ms-app-excel .es-formula-bar *, html.dark body.ms-app-excel .es-sheetbar *,
+html.dark body.ms-app-ppt .pp-status-bar * { color:#e8eef7 !important; }
+/* Keep content surfaces white */
+html.dark body.ms-app-excel .es-grid-viewport, html.dark body.ms-app-word .wd-page,
+html.dark body.ms-app-ppt .pp-slide-canvas { background:#ffffff !important; color:#111827 !important; }
+html.dark body.ms-app-excel .es-btn-primary, html.dark body.ms-app-word .es-btn-primary,
+html.dark body.ms-app-ppt .es-btn-primary { background:#2563eb !important; color:#ffffff !important; }
+html.dark body.ms-app-excel .tpl-preview, html.dark body.ms-app-word .tpl-preview,
+html.dark body.ms-app-ppt .pp-tpl-preview-box { background:#ffffff !important; }
+html.dark body.ms-app-excel .tpl-preview *, html.dark body.ms-app-word .tpl-preview *,
+html.dark body.ms-app-ppt .pp-tpl-preview-box * { color:#334155 !important; }
