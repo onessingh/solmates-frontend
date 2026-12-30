@@ -2844,3 +2844,81 @@ html.dark body.ms-app-excel .es-grid-viewport,html.dark body.ms-app-word .wd-pag
 html.dark body.ms-app-excel .es-grid-viewport *,html.dark body.ms-app-word .wd-page *,html.dark body.ms-app-ppt .pp-slide-canvas *{color:#111827}
 html.dark body.ms-app-ppt .pp-theme-swatches *{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 html.dark body.ms-app-excel [class*="row-header"],html.dark body.ms-app-excel [class*="rowhead"]{background:#14532d!important;color:#ffffff!important}
+
+/* ===== Dark inner-container pass (round 3) =====
+   Principle: panel/section inner containers become dark surface with
+   light text; mini previews of a sheet/document/slide stay white with
+   dark text, explicitly scoped. Grid cells stay white. */
+html.dark, html.dark body.ms-app-excel, html.dark body.ms-app-word, html.dark body.ms-app-ppt {
+  background:#0f172a !important; border:0 !important; outline:0 !important; box-shadow:none !important;
+}
+html.dark body.ms-app-excel .es-app, html.dark body.ms-app-word .es-app, html.dark body.ms-app-ppt .es-app,
+html.dark body.ms-app-excel .es-main, html.dark body.ms-app-word .es-main, html.dark body.ms-app-ppt .es-main,
+html.dark body.ms-app-excel .es-view, html.dark body.ms-app-word .es-view, html.dark body.ms-app-ppt .es-view {
+  background:#0f172a !important; border:0 !important; outline:0 !important; box-shadow:none !important;
+}
+/* Inner white containers inside sections/cards/panels -> dark surface.
+   Excludes known white previews (handled below) and colour swatches. */
+html.dark body.ms-app-excel .es-view div:not(.tpl-preview):not(.tpl-preview *),
+html.dark body.ms-app-word .es-view div:not(.tpl-preview):not(.tpl-preview *),
+html.dark body.ms-app-ppt .es-view div:not(.pp-tpl-preview-box):not(.pp-tpl-preview-box *),
+html.dark body.ms-app-excel .sol-mob-menu div, html.dark body.ms-app-word .sol-mob-menu div,
+html.dark body.ms-app-ppt .sol-mob-menu div,
+html.dark body.ms-app-excel .ms-rib-panel div, html.dark body.ms-app-word .ms-rib-panel div,
+html.dark body.ms-app-ppt .ms-rib-panel div,
+html.dark body.ms-app-excel .ms-task-pane div, html.dark body.ms-app-word .ms-task-pane div,
+html.dark body.ms-app-ppt .ms-task-pane div,
+html.dark body.ms-app-excel .es-modal div, html.dark body.ms-app-word .es-modal div,
+html.dark body.ms-app-ppt .es-modal div {
+  background-color:#162032 !important; color:#eef3fa !important;
+}
+/* Ribbon groups inside the sheet: no white slab, label readable */
+html.dark body.ms-app-excel .ms-rib-group, html.dark body.ms-app-word .ms-rib-group,
+html.dark body.ms-app-ppt .ms-rib-group,
+html.dark body.ms-app-excel .ms-rib-rows, html.dark body.ms-app-word .ms-rib-rows,
+html.dark body.ms-app-ppt .ms-rib-rows,
+html.dark body.ms-app-excel .ms-rib-row, html.dark body.ms-app-word .ms-rib-row,
+html.dark body.ms-app-ppt .ms-rib-row {
+  background:#162032 !important; color:#eef3fa !important; border-color:#334155 !important;
+}
+html.dark body.ms-app-excel .ms-rib-group-label, html.dark body.ms-app-word .ms-rib-group-label,
+html.dark body.ms-app-ppt .ms-rib-group-label { color:#c3d0e4 !important; background:transparent !important; }
+/* Tables inside sections (Learn example, quiz, assistant) -> dark, light text */
+html.dark body.ms-app-excel .es-view table, html.dark body.ms-app-word .es-view table,
+html.dark body.ms-app-ppt .es-view table,
+html.dark body.ms-app-excel .es-view td, html.dark body.ms-app-word .es-view td,
+html.dark body.ms-app-ppt .es-view td,
+html.dark body.ms-app-excel .es-view th, html.dark body.ms-app-word .es-view th,
+html.dark body.ms-app-ppt .es-view th {
+  background:#1e293b !important; color:#f1f5f9 !important; border-color:#475569 !important;
+}
+/* White previews stay white with dark text, explicitly scoped */
+html.dark body.ms-app-excel .tpl-preview, html.dark body.ms-app-word .tpl-preview,
+html.dark body.ms-app-ppt .pp-tpl-preview-box,
+html.dark body.ms-app-word .wd-page, html.dark body.ms-app-ppt .pp-slide-canvas {
+  background:#ffffff !important; color:#111827 !important;
+}
+html.dark body.ms-app-excel .tpl-preview *, html.dark body.ms-app-word .tpl-preview *,
+html.dark body.ms-app-ppt .pp-tpl-preview-box *,
+html.dark body.ms-app-word .wd-page *, html.dark body.ms-app-ppt .pp-slide-canvas * {
+  color:#1e293b !important; background-color:transparent !important;
+}
+/* Sheets grid: cells white + dark text, headers dark */
+html.dark body.ms-app-excel .es-grid-viewport { background:#ffffff !important; }
+html.dark body.ms-app-excel .es-grid-viewport table { background:#ffffff !important; }
+html.dark body.ms-app-excel td.grid-cell {
+  background:#ffffff !important; color:#111827 !important; border-color:#cbd5e1 !important;
+}
+html.dark body.ms-app-excel td.grid-cell * { color:#111827 !important; }
+html.dark body.ms-app-excel .es-grid-viewport th,
+html.dark body.ms-app-excel [class*="col-header"], html.dark body.ms-app-excel [class*="row-header"],
+html.dark body.ms-app-excel [class*="colhead"], html.dark body.ms-app-excel [class*="rowhead"] {
+  background:#1e293b !important; color:#f8fafc !important; border-color:#475569 !important;
+}
+html.dark body.ms-app-excel td.grid-cell.selected, html.dark body.ms-app-excel td.grid-cell.active,
+html.dark body.ms-app-excel td.grid-cell[class*="select"] {
+  background:#d1fae5 !important; color:#064e3b !important;
+}
+/* Colour swatches keep their own colour */
+html.dark body.ms-app-excel [style*="background:#"], html.dark body.ms-app-word [style*="background:#"],
+html.dark body.ms-app-ppt [style*="background:#"] { color:inherit; }
