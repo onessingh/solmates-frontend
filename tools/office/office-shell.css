@@ -3013,3 +3013,59 @@ html.dark body.ms-app-ppt .pp-thumb-card{background:transparent!important}
   body.ms-app-ppt.sol-mob-editor .pp-thumb-card{flex:0 0 128px!important;width:128px!important;height:72px!important;margin:0!important;padding:0!important}
   body.ms-app-ppt.sol-mob-editor .pp-thumb-preview{width:128px!important;height:72px!important;display:flex!important}
 }
+
+/* ============================================================
+   EDITOR UI DESIGN SYSTEM v1030 — Sheets/Docs/Slides phone.
+   One clean pattern: uniform buttons, aligned grid, labels
+   above groups, half-height sheet, document stays visible.
+   ============================================================ */
+@media (max-width:768px){
+  /* Bottom bar: two tidy rows, equal buttons */
+  body.sol-mob-editor .sol-mob-bar{border-top:1px solid rgba(15,23,42,.10)!important;box-shadow:0 -4px 20px rgba(15,23,42,.10)!important;background:#fff!important}
+  body.sol-mob-editor .sol-mob-quick{display:flex!important;gap:6px!important;padding:8px 10px 2px!important}
+  body.sol-mob-editor .sol-mob-quick button{flex:1 1 0!important;min-width:0!important;height:44px!important;min-height:44px!important;border-radius:12px!important;background:#f1f5f9!important;font-size:16px!important;font-weight:700!important;color:#0f2b46!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important}
+  body.sol-mob-editor .sol-mob-quick button.active{background:var(--ms-accent-soft,#e0f2fe)!important;color:var(--ms-accent,#0369a1)!important;box-shadow:inset 0 0 0 1.5px var(--ms-accent,#0369a1)!important}
+  body.sol-mob-editor .sol-mob-tabs{display:flex!important;gap:4px!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important}
+  body.sol-mob-editor .sol-mob-tabs button{flex:1 1 0!important;min-width:0!important;height:54px!important;min-height:54px!important;border-radius:14px!important;font-size:11px!important;font-weight:700!important;gap:3px!important;color:#64748b!important;padding:4px 2px!important}
+  body.sol-mob-editor .sol-mob-tabs button .sol-mob-ic{font-size:19px!important;line-height:1!important;height:20px!important;display:flex!important;align-items:center!important}
+  body.sol-mob-editor .sol-mob-tabs button.active{background:var(--ms-accent-soft,#e0f2fe)!important;color:var(--ms-accent,#0369a1)!important}
+
+  /* Option sheet: half height, rounded, tidy header + Done */
+  body.sol-mob-editor.sol-mob-sheet-open .ms-ribbon-deck,
+  body.sol-mob-editor .sol-mob-menu{max-height:52dvh!important;border-radius:20px 20px 0 0!important;padding:0 14px 18px!important;background:#fff!important;bottom:calc(118px + env(safe-area-inset-bottom))!important}
+  body.sol-mob-editor .sol-mob-sheet-head{padding:16px 2px 10px!important;font-size:16px!important;font-weight:800!important;color:#0f172a!important;border-bottom:1px solid rgba(15,23,42,.08)!important;margin-bottom:12px!important;background:#fff!important}
+  body.sol-mob-editor .sol-mob-sheet-close,body.sol-mob-editor .sol-mob-menu-done{min-width:64px!important;height:40px!important;min-height:40px!important;border-radius:99px!important;background:#0f172a!important;color:#fff!important;font-size:14px!important;font-weight:700!important;padding:0 16px!important;border:0!important}
+
+  /* Groups stacked full width, label above, aligned grid */
+  body.sol-mob-editor.sol-mob-sheet-open .ms-rib-panel.active{display:block!important}
+  body.sol-mob-editor.sol-mob-sheet-open .ms-rib-group{display:block!important;width:100%!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;background:transparent!important;padding:0 0 14px!important;margin:0 0 14px!important;border-bottom:1px solid rgba(15,23,42,.07)!important}
+  body.sol-mob-editor.sol-mob-sheet-open .ms-rib-group:last-child{border-bottom:0!important;margin-bottom:0!important}
+  body.sol-mob-editor.sol-mob-sheet-open .ms-rib-group-label{display:block!important;order:-1!important;font-size:11px!important;font-weight:800!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:#94a3b8!important;margin:0 2px 8px!important;padding:0!important;text-align:left!important}
+  body.sol-mob-editor.sol-mob-sheet-open .ms-rib-rows,
+  body.sol-mob-editor.sol-mob-sheet-open .ms-rib-row,
+  body.sol-mob-editor.sol-mob-sheet-open .ms-rib-group-items{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:stretch!important;width:100%!important}
+  /* Uniform option buttons: same height/radius, grid-aligned */
+  body.sol-mob-editor.sol-mob-sheet-open .es-tool-btn{flex:1 1 calc(25% - 8px)!important;max-width:calc(50% - 4px)!important;min-width:64px!important;height:48px!important;min-height:48px!important;border-radius:12px!important;background:#f1f5f9!important;border:1px solid rgba(15,23,42,.06)!important;color:#0f2b46!important;font-size:13px!important;font-weight:600!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:6px 8px!important;white-space:normal!important;line-height:1.15!important;text-align:center!important;box-sizing:border-box!important}
+  body.sol-mob-editor.sol-mob-sheet-open .es-tool-btn.active{background:var(--ms-accent-soft,#e0f2fe)!important;color:var(--ms-accent,#0369a1)!important;box-shadow:inset 0 0 0 1.5px var(--ms-accent,#0369a1)!important}
+  body.sol-mob-editor.sol-mob-sheet-open .es-tool-btn svg,body.sol-mob-editor.sol-mob-sheet-open .es-tool-btn img{width:20px!important;height:20px!important;flex:0 0 20px!important}
+  body.sol-mob-editor.sol-mob-sheet-open select,body.sol-mob-editor.sol-mob-sheet-open .es-select-mini,body.sol-mob-editor.sol-mob-sheet-open input[type="text"],body.sol-mob-editor.sol-mob-sheet-open input[type="number"]{flex:1 1 calc(50% - 8px)!important;min-width:120px!important;height:48px!important;min-height:48px!important;border-radius:12px!important;background:#f1f5f9!important;border:1px solid rgba(15,23,42,.08)!important;color:#0f2b46!important;font-size:14px!important;padding:0 12px!important;box-sizing:border-box!important}
+  body.sol-mob-editor.sol-mob-sheet-open input[type="color"]{flex:0 0 56px!important;width:56px!important;height:48px!important;border-radius:12px!important;padding:4px!important;background:#f1f5f9!important;border:1px solid rgba(15,23,42,.08)!important}
+  /* More menu rows uniform */
+  body.sol-mob-editor .sol-mob-menu button{min-height:54px!important;border-radius:12px!important;border-bottom:0!important;padding:8px 10px!important;font-size:15px!important;font-weight:600!important}
+  body.sol-mob-editor .sol-mob-menu .sol-mob-menu-ic{width:38px!important;height:38px!important;flex:0 0 38px!important;border-radius:12px!important}
+}
+/* Dark: same system, dark surfaces, light text */
+@media (max-width:768px){
+  html.dark body.sol-mob-editor .sol-mob-bar{background:#0f172a!important;border-top-color:rgba(255,255,255,.10)!important}
+  html.dark body.sol-mob-editor .sol-mob-quick button{background:#1e293b!important;color:#f8fafc!important}
+  html.dark body.sol-mob-editor .sol-mob-tabs button{color:#b8c4d6!important}
+  html.dark body.sol-mob-editor.sol-mob-sheet-open .ms-ribbon-deck,
+  html.dark body.sol-mob-editor .sol-mob-menu{background:#162032!important}
+  html.dark body.sol-mob-editor .sol-mob-sheet-head{background:#162032!important;color:#f8fafc!important;border-bottom-color:rgba(255,255,255,.10)!important}
+  html.dark body.sol-mob-editor .sol-mob-sheet-close,html.dark body.sol-mob-editor .sol-mob-menu-done{background:#f8fafc!important;color:#0f172a!important}
+  html.dark body.sol-mob-editor.sol-mob-sheet-open .ms-rib-group{border-bottom-color:rgba(255,255,255,.08)!important;background:transparent!important}
+  html.dark body.sol-mob-editor.sol-mob-sheet-open .ms-rib-group-label{color:#94a3b8!important}
+  html.dark body.sol-mob-editor.sol-mob-sheet-open .es-tool-btn{background:#1e293b!important;border-color:rgba(255,255,255,.08)!important;color:#f8fafc!important}
+  html.dark body.sol-mob-editor.sol-mob-sheet-open select,html.dark body.sol-mob-editor.sol-mob-sheet-open .es-select-mini,html.dark body.sol-mob-editor.sol-mob-sheet-open input[type="text"],html.dark body.sol-mob-editor.sol-mob-sheet-open input[type="number"],html.dark body.sol-mob-editor.sol-mob-sheet-open input[type="color"]{background:#1e293b!important;border-color:rgba(255,255,255,.10)!important;color:#f8fafc!important}
+  html.dark body.sol-mob-editor .sol-mob-menu button{color:#f8fafc!important}
+}
