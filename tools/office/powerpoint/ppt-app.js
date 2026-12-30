@@ -454,25 +454,15 @@
       preview.style.setProperty('background', preview.style.background || (s.bg || '#ffffff'), 'important');
       preview.style.setProperty('border', isActive ? '2.5px solid #ea580c' : '1px solid rgba(100,116,139,0.35)', 'important');
 
-      // Clean mini preview: heading only, readable size. Tiny body text
-      // inside a small box looked cluttered and odd on phone.
-      const texts = (s.elements || []).filter((el) => (el.text || '').trim() && el.type !== 'shape');
-      const headingEl = texts.slice().sort((a, b) => (Number(b.fontSize) || 0) - (Number(a.fontSize) || 0))[0];
-      const heading = document.createElement('div');
-      heading.className = 'pp-thumb-heading';
-      heading.textContent = headingEl ? headingEl.text.trim().split('\n')[0] : 'Slide ' + (idx + 1);
-      heading.style.cssText = 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;font-size:14px;font-weight:800;line-height:1.3;letter-spacing:0;pointer-events:none;max-width:100%;overflow-wrap:break-word;';
-      heading.style.setProperty('color', (headingEl && headingEl.color) || '#0f2b46', 'important');
-      heading.style.setProperty('background', 'transparent', 'important');
-      preview.appendChild(heading);
-
-      const badge = document.createElement('span');
-      badge.className = 'pp-thumb-badge';
-      badge.textContent = String(idx + 1);
-      badge.style.cssText = 'position:absolute;top:6px;left:6px;z-index:2;min-width:22px;height:22px;padding:0 7px;border-radius:999px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;pointer-events:none;';
-      badge.style.setProperty('background', isActive ? '#ea580c' : 'rgba(15,23,42,0.82)', 'important');
-      badge.style.setProperty('color', '#ffffff', 'important');
-      preview.appendChild(badge);
+      // Numbering only: one big slide number centred in the box.
+      // No heading/body text inside the small box (user preference).
+      const num = document.createElement('div');
+      num.className = 'pp-thumb-number';
+      num.textContent = String(idx + 1);
+      num.style.cssText = 'display:flex;align-items:center;justify-content:center;text-align:center;font-size:34px;font-weight:800;line-height:1;letter-spacing:0;pointer-events:none;width:52px;height:52px;border-radius:999px;';
+      num.style.setProperty('background', isActive ? '#ea580c' : 'rgba(255,255,255,0.92)', 'important');
+      num.style.setProperty('color', isActive ? '#ffffff' : '#0f2b46', 'important');
+      preview.appendChild(num);
 
       card.appendChild(preview);
       card.onclick = () => {
