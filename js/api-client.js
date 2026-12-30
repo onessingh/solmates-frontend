@@ -640,6 +640,8 @@ class SolmatesAPI {
       if (this.ttlCache) this.ttlCache.clear();
       if (this.inFlightRequests) this.inFlightRequests.clear();
       const searchPrefix = prefix ? 'solcache_v3_' + prefix : 'solcache_v3_';
+      if (this._ytIndexMem) this._ytIndexMem.clear();
+      Object.keys(sessionStorage).forEach(k => { if (k.startsWith('sol_yt_index_')) sessionStorage.removeItem(k); });
       Object.keys(sessionStorage).forEach(k => {
         if (k.startsWith(searchPrefix)) sessionStorage.removeItem(k);
       });
@@ -658,58 +660,121 @@ class SolmatesAPI {
     return result;
   }
 
-  async searchYouTubeContent(query) {
+  // Scoped + cached YouTube search.
+  // The old fallback scanned every category/semester/folder on every
+  // search (hundreds of backend requests). Now search stays inside the
+  // current category + semester (+ subject folder subtree when open),
+  // builds a small index once, and reuses it from sessionStorage for
+  // 15 minutes — repeat searches make zero backend requests.
+  // The broken /sol/search/youtube endpoint (HTTP 500, route absent in
+  // solmates-backend) is no longer called at all.
+  async _ytSearchIndex(category, semester, folderId) {
+    const TTL = 15 * 60 * 1000;
+    const key = `sol_yt_index_v1043_${category}_${semester}_${folderId || 'root'}`;
+    if (!this._ytIndexMem) this._ytIndexMem = new Map();
+    const mem = this._ytIndexMem.get(key);
+    if (mem && Date.now() - mem.ts < TTL) return mem.data;
+    if (mem && mem.promise) return mem.promise;
     try {
-      return await this.request(`/sol/search/youtube?q=${encodeURIComponent(query)}`);
-    } catch (err) {
-      // Backend search endpoint is failing (HTTP 500) — fall back to
-      // searching folders/videos through the normal content endpoints
-      // so search keeps working for students.
-      console.warn('YouTube search endpoint failed, using local fallback:', err);
-      const tokens = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
-      const matches = (item) => {
-        const hay = `${item.name || ''} ${item.title || ''} ${item.subject || ''} ${item.description || ''}`.toLowerCase();
-        return tokens.every(t => hay.includes(t));
-      };
-      const folders = [];
+      const raw = sessionStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.data && Date.now() - parsed.ts < TTL) {
+          this._ytIndexMem.set(key, parsed);
+          return parsed.data;
+        }
+      }
+    } catch (e) { /* ignore */ }
+
+    const build = (async () => {
+      // One folders request for this category+semester only.
+      let allFolders = [];
+      try {
+        const r = await this.getSOLFolders(category, semester, null, false, true);
+        allFolders = (r && r.data) ? r.data : [];
+      } catch (e) { /* empty index */ }
+      const clean = n => String(n || '').replace(/\[(FOLDER|TOPIC_FOLDER|HIDDEN|LOCKED)\]/gi, '').trim();
+      // Scope: subject folder subtree when a folder is open, else the
+      // whole current semester (never other semesters/categories).
+      let scoped = allFolders;
+      if (folderId) {
+        const byParent = new Map();
+        allFolders.forEach(f => {
+          const p = String(f.parentId || '');
+          if (!byParent.has(p)) byParent.set(p, []);
+          byParent.get(p).push(f);
+        });
+        scoped = [];
+        const queue = allFolders.filter(f => String(f.id) === String(folderId));
+        const seen = new Set();
+        while (queue.length) {
+          const f = queue.shift();
+          if (!f || seen.has(String(f.id))) continue;
+          seen.add(String(f.id));
+          scoped.push(f);
+          (byParent.get(String(f.id)) || []).forEach(c => queue.push(c));
+        }
+        if (!scoped.length) scoped = [{ id: folderId, name: '' }];
+      }
+      const folders = scoped
+        .filter(f => f && f.id && !String(f.name || '').includes('LOCKED'))
+        .map(f => ({ id: f.id, name: f.name, parentId: f.parentId || null, isLocked: !!f.isLocked }));
       const videos = [];
       const seenVideo = new Set();
       const addVideos = (items, location) => {
         (items || []).forEach(v => {
-          if (!matches(v)) return;
-          const key = v.id || v.videoUrl || v.link || v.url || v.title;
-          if (seenVideo.has(key)) return;
-          seenVideo.add(key);
-          videos.push(location && !v.location ? { ...v, location } : v);
+          const k = `${v.id || ''}|${v.videoUrl || v.link || v.url || ''}|${location || ''}`;
+          if (seenVideo.has(k)) return;
+          seenVideo.add(k);
+          videos.push({
+            id: v.id, title: v.title || v.subject || '', subject: v.subject || '',
+            videoUrl: v.videoUrl || v.link || v.url || '', location: location || ''
+          });
         });
       };
-      // Videos live INSIDE subject/playlist folders, so root content
-      // alone finds 0 videos. Fetch every folder (all=true), then the
-      // contents of each folder, and match video titles there.
-      for (const category of ['youtube', 'hc-youtube']) {
-        for (let sem = 1; sem <= 4; sem++) {
-          let allFolders = [];
-          try {
-            const r = await this.getSOLFolders(category, sem, null, false, true);
-            allFolders = (r && r.data) ? r.data : [];
-          } catch (e) { /* continue with root content */ }
-          allFolders.forEach(f => { if (matches(f)) folders.push(f); });
-          try {
-            const root = await this.getSOLContent(category, sem, null, false);
-            addVideos(root && root.data, null);
-          } catch (e) { /* ignore */ }
-          const folderJobs = allFolders
-            .filter(f => f && f.id && !String(f.name || '').includes('LOCKED'))
-            .map(f => () => this.getSOLContent(category, sem, f.id, false)
-              .then(r => addVideos(r && r.data, String(f.name || '').replace(/\[(FOLDER|TOPIC_FOLDER|HIDDEN|LOCKED)\]/gi, '').trim()))
-              .catch(() => {}));
-          for (let i = 0; i < folderJobs.length; i += 8) {
-            await Promise.all(folderJobs.slice(i, i + 8).map(fn => fn()));
-          }
-        }
+      const jobs = folders.map(f => () =>
+        this.getSOLContent(category, semester, f.id, false)
+          .then(r => addVideos(r && r.data, clean(f.name)))
+          .catch(() => {}));
+      if (!folderId) {
+        jobs.unshift(() => this.getSOLContent(category, semester, null, false)
+          .then(r => addVideos(r && r.data, ''))
+          .catch(() => {}));
       }
-      return { success: true, folders, videos, fallback: true };
-    }
+      // Parallel with a modest cap so first search is fast without
+      // flooding the backend.
+      for (let i = 0; i < jobs.length; i += 10) {
+        await Promise.all(jobs.slice(i, i + 10).map(fn => fn()));
+      }
+      const data = { folders, videos };
+      const entry = { ts: Date.now(), data };
+      this._ytIndexMem.set(key, entry);
+      try { sessionStorage.setItem(key, JSON.stringify(entry)); } catch (e) { /* quota */ }
+      return data;
+    })();
+    this._ytIndexMem.set(key, { ts: 0, promise: build });
+    try { return await build; }
+    catch (e) { this._ytIndexMem.delete(key); throw e; }
+  }
+
+  async searchYouTubeContent(query, scope = {}) {
+    const category = scope.category || 'youtube';
+    const semester = scope.semester || 1;
+    const folderId = scope.folderId || null;
+    const tokens = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
+    if (!tokens.length) return { success: true, folders: [], videos: [] };
+    const index = await this._ytSearchIndex(category, semester, folderId);
+    const matches = (item) => {
+      const hay = `${item.name || ''} ${item.title || ''} ${item.subject || ''} ${item.location || ''}`.toLowerCase();
+      return tokens.every(t => hay.includes(t));
+    };
+    return {
+      success: true,
+      folders: index.folders.filter(matches),
+      videos: index.videos.filter(matches),
+      fallback: true,
+      scoped: true
+    };
   }
 
   async addSOLItem(category, semester, data) {

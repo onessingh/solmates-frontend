@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script src="/config.js?v=v955"></script>
   <script src="/js/uptime-helper.js?v=v955"></script>
-  <script src="/js/api-client.js?v=v1042"></script>
+  <script src="/js/api-client.js?v=v1043"></script>
   <style>
 
     :root {
@@ -2003,10 +2003,10 @@
 
         try {
           if (!window._ytSearchClientCache) window._ytSearchClientCache = new Map();
-          const cacheKey = q.toLowerCase();
+          const cacheKey = `${CATEGORY}_${SEMESTER}_${FOLDER_ID || 'root'}_${q.toLowerCase()}`;
           let res = window._ytSearchClientCache.get(cacheKey);
           if (!res) {
-            res = await window.solmatesAPI.searchYouTubeContent(q);
+            res = await window.solmatesAPI.searchYouTubeContent(q, { category: CATEGORY, semester: SEMESTER, folderId: FOLDER_ID });
             if (res && res.success) {
               window._ytSearchClientCache.set(cacheKey, res);
             }
@@ -2033,7 +2033,7 @@
         } finally {
           document.getElementById('loadingState').style.display = 'none';
         }
-      }, 300);
+      }, 600);
     }
 
     function clearSearch() {
@@ -2299,7 +2299,7 @@
 
         folders.forEach(f => {
           try {
-            const n = (f.name || '').replace(/\[HIDDEN\]/gi, '').replace(/\[LOCKED\]/gi, '').replace(/\[TOPIC_FOLDER\]/gi, '').replace(/\[FOLDER\]/gi, '').toUpperCase().trim();
+            const n = String(f.id || '') + '|' + (f.name || '').toUpperCase().trim() + '|' + (f.location || '');
             if (seenFolders.has(n)) return;
             seenFolders.add(n);
 
@@ -2413,7 +2413,7 @@
         const seenItems = new Set();
         items.forEach(item => {
           try {
-            const n = (item.title || item.subject || '').replace(/\[HIDDEN\]/gi, '').replace(/\[LOCKED\]/gi, '').toUpperCase().trim();
+            const n = String(item.id || '') + '|' + String(item.videoUrl || item.link || item.url || '') + '|' + (item.title || item.subject || '').toUpperCase().trim() + '|' + (item.location || '');
             if (seenItems.has(n)) return;
             seenItems.add(n);
 
@@ -2433,7 +2433,7 @@
             if (videoId) {
               thumbHtml = `
               <div class="video-thumb ${isPlaylist ? 'is-playlist' : ''}">
-                <img src="https://img.youtube.com/vi/${videoId}/hqdefault.jpg" alt="${title}" onerror="this.style.display='none'; this.parentElement.querySelector('.playlist-thumb-overlay').style.display='flex';">
+                <img loading="lazy" src="https://img.youtube.com/vi/${videoId}/hqdefault.jpg" alt="${title}" onerror="this.style.display='none'; this.parentElement.querySelector('.playlist-thumb-overlay').style.display='flex';">
                 <div class="playlist-thumb-overlay" style="display:none;"><i class="fab fa-youtube playlist-icon"></i><span class="playlist-label">Video</span></div>
                 <div class="video-thumb-overlay"><div class="play-circle"><i class="fas fa-play"></i></div></div>
               </div>`;
@@ -2531,6 +2531,33 @@
         if (sGrid) sGrid.replaceChildren(sFrag);
         if (fGrid) fGrid.replaceChildren(fFrag);
         if (vGrid) vGrid.replaceChildren(vFrag);
+        // Pagination: show first 24 video cards, Load More reveals the
+        // rest in batches. Small result sets (e.g. 14) show in full.
+        document.getElementById('ytLoadMoreWrap')?.remove();
+        if (vGrid && vGrid.children.length > 24) {
+          const cards = Array.from(vGrid.children);
+          let shown = 24;
+          cards.forEach((c, i) => { c.style.display = i < shown ? '' : 'none'; });
+          const wrap = document.createElement('div');
+          wrap.id = 'ytLoadMoreWrap';
+          wrap.style.cssText = 'text-align:center;padding:18px 0 28px;';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.style.cssText = 'padding:12px 28px;border:none;border-radius:999px;background:#dc2626;color:#fff;font-weight:700;font-size:15px;cursor:pointer;min-height:48px;';
+          const syncBtn = () => {
+            const left = cards.length - shown;
+            btn.textContent = left > 0 ? `Load More (${left} more)` : '';
+            wrap.style.display = left > 0 ? 'block' : 'none';
+          };
+          btn.onclick = () => {
+            shown = Math.min(cards.length, shown + 24);
+            cards.forEach((c, i) => { c.style.display = i < shown ? '' : 'none'; });
+            syncBtn();
+          };
+          wrap.appendChild(btn);
+          vGrid.after(wrap);
+          syncBtn();
+        }
       } catch (e) {
         console.error('CRITICAL: renderContentSafe failed entirely', e);
         showEmpty('Rendering Error', 'A technical issue occurred while displaying the videos.');
