@@ -100,3 +100,34 @@ html.dark #root table, html.dark #root td, html.dark #root th {
 html.dark #root input, html.dark #root select, html.dark #root textarea {
   background:#1e293b !important; color:#ffffff !important; border-color:#52637f !important;
 }
+
+/* Dark round 4: template card footer, search caps, editor bottom sheet.
+   White areas were background-image/gradient layers above darkened
+   background-color, so remove the image layer on UI containers only.
+   Canvas/template artwork (img/canvas) untouched. */
+html.dark #root [class*="card" i], html.dark #root [class*="footer" i],
+html.dark #root [class*="panel" i], html.dark #root [class*="sheet" i],
+html.dark #root [class*="modal" i], html.dark #root [class*="drawer" i],
+html.dark #root [class*="menu" i], html.dark #root [class*="popover" i],
+html.dark #root [class*="dialog" i], html.dark .mfa-sheet,
+html.dark .mfa-sheet-body {
+  background-color:#162032 !important; background-image:none !important;
+  color:#eef3fa !important; border-color:#334155 !important;
+}
+html.dark #root [class*="search" i] {
+  background-color:#1e293b !important; background-image:none !important;
+  color:#ffffff !important; border-color:#52637f !important;
+}
+html.dark #root [class*="search" i] div, html.dark #root [class*="search" i] span,
+html.dark #root [class*="search" i] button, html.dark #root [class*="search" i] svg {
+  background-color:#1e293b !important; background-image:none !important; color:#f8fafc !important;
+}
+html.dark #root [class*="search" i] input {
+  background-color:#1e293b !important; background-image:none !important; color:#ffffff !important;
+}
+html.dark #root [class*="card" i] span, html.dark #root [class*="card" i] p,
+html.dark #root [class*="card" i] small, html.dark #root [class*="footer" i] span,
+html.dark #root [class*="footer" i] p, html.dark #root [class*="sheet" i] span,
+html.dark #root [class*="sheet" i] p, html.dark #root [class*="sheet" i] label {
+  color:#e8eef7 !important;
+}

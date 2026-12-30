@@ -2922,3 +2922,50 @@ html.dark body.ms-app-excel td.grid-cell[class*="select"] {
 /* Colour swatches keep their own colour */
 html.dark body.ms-app-excel [style*="background:#"], html.dark body.ms-app-word [style*="background:#"],
 html.dark body.ms-app-ppt [style*="background:#"] { color:inherit; }
+
+/* ===== Dark round 4: template card buttons/captions (live-verified) =====
+   Download buttons had inline white background excluded from earlier
+   button rule, leaving white text on white. Force dark chip in template
+   grids regardless of inline style. Preview boxes stay white/dark-text. */
+html.dark body.ms-app-word #view-templates button,
+html.dark body.ms-app-word #wdHomeTemplatesGrid button,
+html.dark body.ms-app-ppt #view-templates button,
+html.dark body.ms-app-ppt #ppHomeTemplatesGrid button {
+  background-color:#1d4ed8 !important; background-image:none !important;
+  color:#ffffff !important; border-color:#3b82f6 !important;
+}
+html.dark body.ms-app-word #view-templates button *,
+html.dark body.ms-app-word #wdHomeTemplatesGrid button *,
+html.dark body.ms-app-ppt #view-templates button *,
+html.dark body.ms-app-ppt #ppHomeTemplatesGrid button * { color:#ffffff !important; }
+/* Template card body/footer divs dark (caption e.g. "8 slides" was pale
+   grey on white); preview artwork box excluded and restored below. */
+html.dark body.ms-app-word #view-templates div:not(.tpl-preview):not(.tpl-preview *),
+html.dark body.ms-app-word #wdHomeTemplatesGrid div:not(.tpl-preview):not(.tpl-preview *),
+html.dark body.ms-app-ppt #view-templates div:not(.pp-tpl-preview-box):not(.pp-tpl-preview-box *),
+html.dark body.ms-app-ppt #ppHomeTemplatesGrid div:not(.pp-tpl-preview-box):not(.pp-tpl-preview-box *) {
+  background-color:#162032 !important; background-image:none !important; color:#eef3fa !important;
+}
+html.dark body.ms-app-ppt #view-templates span:not(.pp-tpl-preview-box *),
+html.dark body.ms-app-ppt #view-templates small:not(.pp-tpl-preview-box *),
+html.dark body.ms-app-ppt #view-templates p:not(.pp-tpl-preview-box *),
+html.dark body.ms-app-ppt #ppHomeTemplatesGrid span:not(.pp-tpl-preview-box *),
+html.dark body.ms-app-ppt #ppHomeTemplatesGrid small:not(.pp-tpl-preview-box *),
+html.dark body.ms-app-word #view-templates span:not(.tpl-preview *),
+html.dark body.ms-app-word #view-templates small:not(.tpl-preview *),
+html.dark body.ms-app-word #view-templates p:not(.tpl-preview *) {
+  color:#dbe4f0 !important;
+}
+/* Readable previews restored with higher specificity */
+html.dark body.ms-app-word #view-templates .tpl-preview,
+html.dark body.ms-app-word #wdHomeTemplatesGrid .tpl-preview,
+html.dark body.ms-app-ppt #view-templates .pp-tpl-preview-box,
+html.dark body.ms-app-ppt #ppHomeTemplatesGrid .pp-tpl-preview-box {
+  background-color:#ffffff !important; background-image:none !important; color:#111827 !important;
+}
+html.dark body.ms-app-word #view-templates .tpl-preview *,
+html.dark body.ms-app-word #wdHomeTemplatesGrid .tpl-preview *,
+html.dark body.ms-app-ppt #view-templates .pp-tpl-preview-box *,
+html.dark body.ms-app-ppt #ppHomeTemplatesGrid .pp-tpl-preview-box * {
+  background-color:transparent !important; color:#1e293b !important;
+}
