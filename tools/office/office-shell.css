@@ -2969,3 +2969,37 @@ html.dark body.ms-app-ppt #view-templates .pp-tpl-preview-box *,
 html.dark body.ms-app-ppt #ppHomeTemplatesGrid .pp-tpl-preview-box * {
   background-color:transparent !important; color:#1e293b !important;
 }
+
+/* ============================================================
+   PHONE POLISH v1003 — touch targets, no input zoom, no cut
+   edges, safe areas, calmer motion. Phone only (<=768px),
+   light + dark both (dark colours already handled above).
+   ============================================================ */
+@media (max-width:768px){
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{overflow-x:clip;-webkit-tap-highlight-color:transparent}
+  /* Every tappable thing at least 44px tall/wide (Apple/Google guide) */
+  button,[role="button"],input[type="button"],input[type="submit"]{min-height:44px;touch-action:manipulation}
+  .sol-recent-icon,.pp-search-clear,.es-search-clear,.wd-search-clear,
+  [class*="search-clear"],[class*="clear-btn"]{min-width:44px!important;min-height:44px!important}
+  /* Chips / category pills: easy thumb targets, never squashed */
+  [class*="chip"],[class*="cat-pill"],[class*="filter-pill"]{min-height:44px;display:inline-flex;align-items:center;flex:0 0 auto}
+  /* Inputs at 16px stop iPhone auto-zoom on focus; taller = easier tap */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]),
+  select,textarea{font-size:16px!important;min-height:48px}
+  input[type="checkbox"],input[type="radio"]{width:22px;height:22px;flex:0 0 auto}
+  /* Nothing sticks out past the screen edge */
+  img,video,iframe{max-width:100%;height:auto}
+  h1,h2,h3,.es-card-title,.sol-recent-title{overflow-wrap:break-word;min-width:0}
+  .es-card,.sol-recent-row{min-width:0}
+  /* Bottom bars clear the phone gesture bar */
+  .sol-hub-nav,.sol-mob-nav,[class*="bottom-nav"],[class*="mob-tabbar"]{
+    padding-bottom:env(safe-area-inset-bottom)!important}
+  /* Visible keyboard focus for switch/keyboard users */
+  :focus-visible{outline:3px solid #1a73e8;outline-offset:2px;border-radius:6px}
+  /* Search fields: full-width, comfortable height */
+  input[type="search"],[class*="search"] input{min-height:48px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

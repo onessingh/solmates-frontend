@@ -131,3 +131,19 @@ html.dark #root [class*="footer" i] p, html.dark #root [class*="sheet" i] span,
 html.dark #root [class*="sheet" i] p, html.dark #root [class*="sheet" i] label {
   color:#e8eef7 !important;
 }
+
+/* PHONE POLISH v1003 — wrapper only, nothing injected in buttons */
+@media (max-width:768px){
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{overflow-x:clip;-webkit-tap-highlight-color:transparent}
+  #root button,#root [role="button"]{min-height:44px;touch-action:manipulation}
+  #root input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+  #root select,#root textarea{font-size:16px!important;min-height:48px}
+  #root input[type="checkbox"],#root input[type="radio"]{width:22px;height:22px}
+  #root img,#root video{max-width:100%}
+  .mfa-sheet{max-height:52dvh!important;padding-bottom:env(safe-area-inset-bottom)}
+  :focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
