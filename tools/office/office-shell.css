@@ -3003,3 +3003,13 @@ html.dark body.ms-app-ppt #ppHomeTemplatesGrid .pp-tpl-preview-box * {
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* Slides filmstrip thumbnails: real mini slides, light + dark.
+   Dark shell rules must not flatten the slide preview itself. */
+body.ms-app-ppt .pp-thumb-preview{display:block!important;padding:0!important;position:relative;overflow:hidden}
+body.ms-app-ppt .pp-thumb-card{cursor:pointer}
+body.ms-app-ppt .pp-thumb-card.active .pp-thumb-preview{outline:2.5px solid #ea580c;outline-offset:1px}
+html.dark body.ms-app-ppt .pp-thumb-card{background:transparent!important}
+@media (max-width:768px){
+  body.ms-app-ppt.sol-mob-editor .pp-thumb-card{flex:0 0 128px;width:128px}
+}

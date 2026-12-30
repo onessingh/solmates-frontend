@@ -449,8 +449,12 @@
 
       const preview = document.createElement('div');
       preview.className = 'pp-thumb-preview pp-thumb-mini';
-      preview.style.cssText = 'position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;container-type:inline-size;';
+      preview.style.cssText = 'position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;container-type:inline-size;display:block;padding:0;';
       applySlideBgStyles(preview, s);
+      // Dark-mode shell CSS forces every div to a dark surface with
+      // !important, which flattened slide bg/shapes/text into an empty
+      // black box. Inline !important keeps the real slide colours.
+      preview.style.setProperty('background', preview.style.background || (s.bg || '#ffffff'), 'important');
 
       (s.elements || []).forEach((el) => {
         const node = document.createElement('div');
@@ -465,14 +469,14 @@
           node.style.border = '1px solid #cbd5e1';
           node.style.borderRadius = '3px';
           node.textContent = el.title || 'Chart';
-          node.style.fontSize = '2.2cqw';
+          node.style.fontSize = 'max(6px, 2.2cqw)';
           node.style.color = '#0f2b46';
           node.style.fontWeight = '700';
           node.style.textAlign = 'center';
         } else if (el.type === 'table') {
           node.style.background = '#ffffff';
           node.style.border = '1px solid #cbd5e1';
-          node.style.fontSize = '2cqw';
+          node.style.fontSize = 'max(6px, 2cqw)';
           node.style.color = '#334155';
           node.textContent = (el.rows || []).map((r) => (r || []).join('  ')).join('\n');
           node.style.whiteSpace = 'pre-line';
@@ -487,7 +491,7 @@
           node.style.fontWeight = el.bold ? '700' : '400';
           node.style.fontStyle = el.italic ? 'italic' : 'normal';
           node.style.textAlign = el.align || (el.type === 'shape' ? 'center' : 'left');
-          node.style.fontSize = 'calc(' + (Number(el.fontSize) || 16) + ' * 0.104cqw)';
+          node.style.fontSize = 'max(6px, calc(' + (Number(el.fontSize) || 16) + ' * 0.104cqw))';
           node.style.lineHeight = '1.2';
           node.style.whiteSpace = 'pre-line';
           node.style.display = 'flex';
@@ -495,13 +499,24 @@
           node.style.justifyContent = el.valign === 'bottom' ? 'flex-end' : (el.valign === 'top' ? 'flex-start' : 'center');
           node.textContent = el.text || '';
         }
+        if (node.style.background) node.style.setProperty('background', node.style.background, 'important');
+        if (node.style.color) node.style.setProperty('color', node.style.color, 'important');
         preview.appendChild(node);
       });
+      if (!(s.elements || []).some((el) => (el.text || '').trim() || el.src || el.type === 'chart' || el.type === 'table')) {
+        const empty = document.createElement('div');
+        empty.textContent = 'Slide ' + (idx + 1);
+        empty.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;pointer-events:none;';
+        empty.style.setProperty('color', '#64748b', 'important');
+        preview.appendChild(empty);
+      }
 
       const badge = document.createElement('span');
       badge.className = 'pp-thumb-badge';
       badge.textContent = String(idx + 1);
       badge.style.cssText = 'position:absolute;top:4px;left:4px;z-index:2;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:rgba(15,23,42,0.78);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;pointer-events:none;';
+      badge.style.setProperty('background', 'rgba(15,23,42,0.82)', 'important');
+      badge.style.setProperty('color', '#ffffff', 'important');
       preview.appendChild(badge);
 
       card.appendChild(preview);

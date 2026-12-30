@@ -131,7 +131,30 @@
           orig("/tools/office/design/data/trending-templates.json?v=1").then(function(r){return r.json();}).catch(function(){return {data:[]};}),
           orig("/tools/office/design/data/template-pack-v2.json?v=2").then(function(r){return r.json();}).then(expand).catch(function(){return [];})
         ]).then(function(parts){
-          var merged={data:parts[1].concat(parts[0].data||[]).concat(main.data||[])};
+          /* Premium first, similar/generated last:
+             1) handcrafted trending pack, 2) built-in gallery,
+             3) generated compact pack (milte-julte) at the bottom.
+             Each tier is round-robined by category so near-duplicate
+             designs never sit side by side; category/search views keep
+             this order, so premium shows first there too. */
+          function diversify(list){
+            var byCat={},order=[];
+            (list||[]).forEach(function(t){
+              var c=(t&&t.category)||"Other";
+              if(!byCat[c]){byCat[c]=[];order.push(c);}
+              byCat[c].push(t);
+            });
+            var out=[],more=true;
+            while(more){more=false;
+              order.forEach(function(c){
+                if(byCat[c].length){out.push(byCat[c].shift());more=true;}
+              });
+            }
+            return out;
+          }
+          var merged={data:diversify(parts[0].data||[])
+            .concat(diversify(main.data||[]))
+            .concat(diversify(parts[1]))};
           return new Response(JSON.stringify(merged),{status:200,headers:{"Content-Type":"application/json"}});
         });
       }).catch(function(){return res;});
