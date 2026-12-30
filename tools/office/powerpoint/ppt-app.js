@@ -443,79 +443,34 @@
       card.className = 'pp-thumb-card' + (isActive ? ' active' : '');
       card.dataset.sidx = String(idx);
       card.title = 'Slide ' + (idx + 1);
-      if (isActive) card.style.outline = '2px solid #ea580c';
-      card.style.outlineOffset = '2px';
       card.style.cursor = 'pointer';
 
       const preview = document.createElement('div');
       preview.className = 'pp-thumb-preview pp-thumb-mini';
-      preview.style.cssText = 'position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;container-type:inline-size;display:block;padding:0;';
+      preview.style.cssText = 'position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:14px 12px 10px;';
       applySlideBgStyles(preview, s);
-      // Dark-mode shell CSS forces every div to a dark surface with
-      // !important, which flattened slide bg/shapes/text into an empty
-      // black box. Inline !important keeps the real slide colours.
+      // Dark-mode shell CSS forces divs dark with !important; keep the
+      // slide's own background so the box looks like the real slide.
       preview.style.setProperty('background', preview.style.background || (s.bg || '#ffffff'), 'important');
+      preview.style.setProperty('border', isActive ? '2.5px solid #ea580c' : '1px solid rgba(100,116,139,0.35)', 'important');
 
-      (s.elements || []).forEach((el) => {
-        const node = document.createElement('div');
-        node.style.cssText = 'position:absolute;overflow:hidden;box-sizing:border-box;pointer-events:none;'
-          + 'left:' + (Number(el.x) || 0) + '%;top:' + (Number(el.y) || 0) + '%;'
-          + 'width:' + (Number(el.w) || 10) + '%;height:' + (Number(el.h) || 10) + '%;';
-        if (el.rotate) node.style.transform = 'rotate(' + Number(el.rotate) + 'deg)';
-        if (el.type === 'image' && el.src) {
-          node.style.background = 'url("' + el.src + '") center/cover no-repeat';
-        } else if (el.type === 'chart') {
-          node.style.background = '#ffffff';
-          node.style.border = '1px solid #cbd5e1';
-          node.style.borderRadius = '3px';
-          node.textContent = el.title || 'Chart';
-          node.style.fontSize = 'max(6px, 2.2cqw)';
-          node.style.color = '#0f2b46';
-          node.style.fontWeight = '700';
-          node.style.textAlign = 'center';
-        } else if (el.type === 'table') {
-          node.style.background = '#ffffff';
-          node.style.border = '1px solid #cbd5e1';
-          node.style.fontSize = 'max(6px, 2cqw)';
-          node.style.color = '#334155';
-          node.textContent = (el.rows || []).map((r) => (r || []).join('  ')).join('\n');
-          node.style.whiteSpace = 'pre-line';
-        } else {
-          if (el.bgImage) node.style.background = 'url("' + el.bgImage + '") center/cover no-repeat';
-          else if (el.bg && el.bg !== 'transparent') node.style.background = el.bg;
-          if (el.shape === 'ellipse') node.style.borderRadius = '50%';
-          else if (el.shape === 'pill') node.style.borderRadius = '999px';
-          else if (el.type === 'shape') node.style.borderRadius = '4px';
-          if (el.radius !== undefined) node.style.borderRadius = el.radius;
-          node.style.color = el.color || '#0f172a';
-          node.style.fontWeight = el.bold ? '700' : '400';
-          node.style.fontStyle = el.italic ? 'italic' : 'normal';
-          node.style.textAlign = el.align || (el.type === 'shape' ? 'center' : 'left');
-          node.style.fontSize = 'max(6px, calc(' + (Number(el.fontSize) || 16) + ' * 0.104cqw))';
-          node.style.lineHeight = '1.2';
-          node.style.whiteSpace = 'pre-line';
-          node.style.display = 'flex';
-          node.style.flexDirection = 'column';
-          node.style.justifyContent = el.valign === 'bottom' ? 'flex-end' : (el.valign === 'top' ? 'flex-start' : 'center');
-          node.textContent = el.text || '';
-        }
-        if (node.style.background) node.style.setProperty('background', node.style.background, 'important');
-        if (node.style.color) node.style.setProperty('color', node.style.color, 'important');
-        preview.appendChild(node);
-      });
-      if (!(s.elements || []).some((el) => (el.text || '').trim() || el.src || el.type === 'chart' || el.type === 'table')) {
-        const empty = document.createElement('div');
-        empty.textContent = 'Slide ' + (idx + 1);
-        empty.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;pointer-events:none;';
-        empty.style.setProperty('color', '#64748b', 'important');
-        preview.appendChild(empty);
-      }
+      // Clean mini preview: heading only, readable size. Tiny body text
+      // inside a small box looked cluttered and odd on phone.
+      const texts = (s.elements || []).filter((el) => (el.text || '').trim() && el.type !== 'shape');
+      const headingEl = texts.slice().sort((a, b) => (Number(b.fontSize) || 0) - (Number(a.fontSize) || 0))[0];
+      const heading = document.createElement('div');
+      heading.className = 'pp-thumb-heading';
+      heading.textContent = headingEl ? headingEl.text.trim().split('\n')[0] : 'Slide ' + (idx + 1);
+      heading.style.cssText = 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;font-size:14px;font-weight:800;line-height:1.3;letter-spacing:0;pointer-events:none;max-width:100%;overflow-wrap:break-word;';
+      heading.style.setProperty('color', (headingEl && headingEl.color) || '#0f2b46', 'important');
+      heading.style.setProperty('background', 'transparent', 'important');
+      preview.appendChild(heading);
 
       const badge = document.createElement('span');
       badge.className = 'pp-thumb-badge';
       badge.textContent = String(idx + 1);
-      badge.style.cssText = 'position:absolute;top:4px;left:4px;z-index:2;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:rgba(15,23,42,0.78);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;pointer-events:none;';
-      badge.style.setProperty('background', 'rgba(15,23,42,0.82)', 'important');
+      badge.style.cssText = 'position:absolute;top:6px;left:6px;z-index:2;min-width:22px;height:22px;padding:0 7px;border-radius:999px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;pointer-events:none;';
+      badge.style.setProperty('background', isActive ? '#ea580c' : 'rgba(15,23,42,0.82)', 'important');
       badge.style.setProperty('color', '#ffffff', 'important');
       preview.appendChild(badge);
 
