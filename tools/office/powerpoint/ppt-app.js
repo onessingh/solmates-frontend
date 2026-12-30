@@ -444,6 +444,16 @@
       card.dataset.sidx = String(idx);
       card.title = 'Slide ' + (idx + 1);
       card.style.cursor = 'pointer';
+      // Inline !important sizing: stale cached CSS / later stylesheets
+      // must not shrink the box or enlarge the number again.
+      if (window.matchMedia('(max-width: 768px)').matches) {
+        card.style.setProperty('flex', '0 0 128px', 'important');
+        card.style.setProperty('width', '128px', 'important');
+        card.style.setProperty('height', '72px', 'important');
+        card.style.setProperty('margin', '0', 'important');
+        card.style.setProperty('padding', '0', 'important');
+        card.style.setProperty('box-sizing', 'border-box', 'important');
+      }
 
       const preview = document.createElement('div');
       preview.className = 'pp-thumb-preview pp-thumb-mini';
@@ -453,6 +463,12 @@
       // slide's own background so the box looks like the real slide.
       preview.style.setProperty('background', preview.style.background || (s.bg || '#ffffff'), 'important');
       preview.style.setProperty('border', isActive ? '2.5px solid #ea580c' : '1px solid rgba(100,116,139,0.35)', 'important');
+      if (window.matchMedia('(max-width: 768px)').matches) {
+        preview.style.setProperty('width', '128px', 'important');
+        preview.style.setProperty('height', '72px', 'important');
+        preview.style.setProperty('display', 'flex', 'important');
+      }
+      preview.style.setProperty('aspect-ratio', '16 / 9', 'important');
 
       // Numbering only: one big slide number centred in the box.
       // No heading/body text inside the small box (user preference).
@@ -460,6 +476,10 @@
       num.className = 'pp-thumb-number';
       num.textContent = String(idx + 1);
       num.style.cssText = 'display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px;font-weight:800;line-height:1;letter-spacing:0;pointer-events:none;width:32px;height:32px;min-width:32px;min-height:32px;max-width:32px;max-height:32px;aspect-ratio:1/1;flex:0 0 32px;border-radius:50%;box-sizing:border-box;padding:0;margin:0;';
+      num.style.setProperty('font-size', '17px', 'important');
+      num.style.setProperty('width', '32px', 'important');
+      num.style.setProperty('height', '32px', 'important');
+      num.style.setProperty('flex', '0 0 32px', 'important');
       num.style.setProperty('background', 'rgba(255,255,255,0.94)', 'important');
       num.style.setProperty('color', '#0f2b46', 'important');
       preview.appendChild(num);

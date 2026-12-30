@@ -752,3 +752,16 @@ html.dark .pp-stage-area {
     print-color-adjust: exact !important;
   }
 }
+
+/* Slides thumbnails (canonical, v1020): 128x72 box, 17px number.
+   Numbering only, no heading text. Light + dark. */
+body.ms-app-ppt .pp-thumb-card{box-sizing:border-box!important;background:transparent!important;cursor:pointer}
+body.ms-app-ppt .pp-thumb-preview{width:100%!important;height:auto!important;aspect-ratio:16/9!important;min-height:0!important;max-height:none!important;border-radius:10px!important;padding:0!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;box-sizing:border-box!important;flex:none!important;position:relative}
+body.ms-app-ppt .pp-thumb-number{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;aspect-ratio:1/1!important;flex:0 0 32px!important;border-radius:50%!important;font-size:17px!important;font-weight:800!important;line-height:1!important;padding:0!important;margin:0!important;box-sizing:border-box!important}
+body.ms-app-ppt .pp-thumb-card.active .pp-thumb-preview{outline:2.5px solid #ea580c!important;outline-offset:1px!important}
+html.dark body.ms-app-ppt .pp-thumb-card{background:transparent!important}
+@media (max-width:768px){
+  body.ms-app-ppt.sol-mob-editor .pp-filmstrip{align-items:flex-start!important;height:auto!important;max-height:none!important;min-height:92px!important;overflow-x:auto!important;overflow-y:hidden!important;gap:8px!important;padding:8px!important;box-sizing:border-box!important}
+  body.ms-app-ppt.sol-mob-editor .pp-thumb-card{flex:0 0 128px!important;width:128px!important;height:72px!important;margin:0!important;padding:0!important}
+  body.ms-app-ppt.sol-mob-editor .pp-thumb-preview{width:128px!important;height:72px!important;display:flex!important}
+}

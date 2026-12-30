@@ -1,9 +1,9 @@
 /**
- * SOLMATES Service Worker (v991 - Floating E-Notepad Viewer State Isolation Fix)
+ * SOLMATES Service Worker (v1020 - Slides thumbnail cache fix)
  * Handles offline static caching & lets browser HTTP ETags handle API revalidation.
  */
 
-const CACHE_NAME = 'solmates-cache-v991';
+const CACHE_NAME = 'solmates-cache-v1020';
 
 const STATIC_ASSETS = [
     '/android-chrome-192x192.png',
@@ -71,6 +71,23 @@ self.addEventListener("fetch", event => {
 
     // Critical JS & Logic Files: Network-First (always fresh, fallback to cache if offline)
     if (url.pathname.includes('/js/') || url.pathname.endsWith('.js')) {
+        event.respondWith(
+            fetch(event.request, { cache: 'no-cache' })
+                .then(res => {
+                    if (res && res.status === 200) {
+                        const responseToCache = res.clone();
+                        caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache));
+                    }
+                    return res;
+                })
+                .catch(() => caches.match(event.request))
+        );
+        return;
+    }
+
+    // Office tool CSS: network-first so UI fixes show immediately,
+    // never a stale stylesheet from cache (fallback offline only).
+    if (url.pathname.startsWith('/tools/office/') && url.pathname.endsWith('.css')) {
         event.respondWith(
             fetch(event.request, { cache: 'no-cache' })
                 .then(res => {
