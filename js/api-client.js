@@ -668,25 +668,46 @@ class SolmatesAPI {
       console.warn('YouTube search endpoint failed, using local fallback:', err);
       const tokens = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
       const matches = (item) => {
-        const hay = `${item.name || ''} ${item.title || ''} ${item.description || ''}`.toLowerCase();
+        const hay = `${item.name || ''} ${item.title || ''} ${item.subject || ''} ${item.description || ''}`.toLowerCase();
         return tokens.every(t => hay.includes(t));
       };
       const folders = [];
       const videos = [];
-      const jobs = [];
+      const seenVideo = new Set();
+      const addVideos = (items, location) => {
+        (items || []).forEach(v => {
+          if (!matches(v)) return;
+          const key = v.id || v.videoUrl || v.link || v.url || v.title;
+          if (seenVideo.has(key)) return;
+          seenVideo.add(key);
+          videos.push(location && !v.location ? { ...v, location } : v);
+        });
+      };
+      // Videos live INSIDE subject/playlist folders, so root content
+      // alone finds 0 videos. Fetch every folder (all=true), then the
+      // contents of each folder, and match video titles there.
       for (const category of ['youtube', 'hc-youtube']) {
         for (let sem = 1; sem <= 4; sem++) {
-          jobs.push(
-            this.getSOLFolders(category, sem, null, false, true)
-              .then(r => { (r && r.data ? r.data : []).forEach(f => { if (matches(f)) folders.push(f); }); })
-              .catch(() => {}),
-            this.getSOLContent(category, sem, null, false)
-              .then(r => { (r && r.data ? r.data : []).forEach(v => { if (matches(v)) videos.push(v); }); })
-              .catch(() => {})
-          );
+          let allFolders = [];
+          try {
+            const r = await this.getSOLFolders(category, sem, null, false, true);
+            allFolders = (r && r.data) ? r.data : [];
+          } catch (e) { /* continue with root content */ }
+          allFolders.forEach(f => { if (matches(f)) folders.push(f); });
+          try {
+            const root = await this.getSOLContent(category, sem, null, false);
+            addVideos(root && root.data, null);
+          } catch (e) { /* ignore */ }
+          const folderJobs = allFolders
+            .filter(f => f && f.id && !String(f.name || '').includes('LOCKED'))
+            .map(f => () => this.getSOLContent(category, sem, f.id, false)
+              .then(r => addVideos(r && r.data, String(f.name || '').replace(/\[(FOLDER|TOPIC_FOLDER|HIDDEN|LOCKED)\]/gi, '').trim()))
+              .catch(() => {}));
+          for (let i = 0; i < folderJobs.length; i += 8) {
+            await Promise.all(folderJobs.slice(i, i + 8).map(fn => fn()));
+          }
         }
       }
-      await Promise.all(jobs);
       return { success: true, folders, videos, fallback: true };
     }
   }
