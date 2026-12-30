@@ -659,7 +659,36 @@ class SolmatesAPI {
   }
 
   async searchYouTubeContent(query) {
-    return await this.request(`/sol/search/youtube?q=${encodeURIComponent(query)}`);
+    try {
+      return await this.request(`/sol/search/youtube?q=${encodeURIComponent(query)}`);
+    } catch (err) {
+      // Backend search endpoint is failing (HTTP 500) — fall back to
+      // searching folders/videos through the normal content endpoints
+      // so search keeps working for students.
+      console.warn('YouTube search endpoint failed, using local fallback:', err);
+      const tokens = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
+      const matches = (item) => {
+        const hay = `${item.name || ''} ${item.title || ''} ${item.description || ''}`.toLowerCase();
+        return tokens.every(t => hay.includes(t));
+      };
+      const folders = [];
+      const videos = [];
+      const jobs = [];
+      for (const category of ['youtube', 'hc-youtube']) {
+        for (let sem = 1; sem <= 4; sem++) {
+          jobs.push(
+            this.getSOLFolders(category, sem, null, false, true)
+              .then(r => { (r && r.data ? r.data : []).forEach(f => { if (matches(f)) folders.push(f); }); })
+              .catch(() => {}),
+            this.getSOLContent(category, sem, null, false)
+              .then(r => { (r && r.data ? r.data : []).forEach(v => { if (matches(v)) videos.push(v); }); })
+              .catch(() => {})
+          );
+        }
+      }
+      await Promise.all(jobs);
+      return { success: true, folders, videos, fallback: true };
+    }
   }
 
   async addSOLItem(category, semester, data) {
