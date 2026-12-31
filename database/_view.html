@@ -2255,8 +2255,8 @@
           + '<h3 style="margin:0;font-size:18px;">Set Lock Timer</h3>'
           + '<p id="timerFolderName" style="margin:6px 0 0;font-size:13px;opacity:.75;"></p>'
           + '<label for="timerUnlockAt">Unlock at (IST)</label><input type="datetime-local" id="timerUnlockAt">'
-          + '<label for="timerLockAt">Lock again at (IST)</label><input type="datetime-local" id="timerLockAt">'
-          + '<p style="margin:10px 0 0;font-size:12px;opacity:.7;">Students will only see the unlock countdown. The lock-back time is not shown on the folder. Leave a field empty to skip it.</p>'
+          + '<label for="timerLockAt">Lock at (IST)</label><input type="datetime-local" id="timerLockAt">'
+          + '<p style="margin:10px 0 0;font-size:12px;opacity:.7;">Set either time, or both in any order: lock first and unlock later, or unlock first and lock later. Students will only see the unlock countdown; the lock time is not shown on the folder.</p>'
           + '<div class="timer-modal-actions">'
           + '<button id="timerSaveBtn" style="background:#f59e0b;color:#fff;">Save Timer</button>'
           + '<button id="timerClearBtn" style="background:rgba(239,68,68,.14);color:#ef4444;">Clear</button>'
@@ -2270,7 +2270,7 @@
           const u = fromLocalInputIST(document.getElementById('timerUnlockAt').value);
           const l = fromLocalInputIST(document.getElementById('timerLockAt').value);
           if (!u && !l) return alert('Set at least one time, or use Clear.');
-          if (u && l && l <= u) return alert('Lock again time must be after unlock time.');
+          if (u && l && l === u) return alert('Lock and unlock times must be different.');
           saveFolderTimer(u, l);
         };
       }
