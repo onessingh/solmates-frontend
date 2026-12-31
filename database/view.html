@@ -192,6 +192,14 @@
     .ctrl-btn.delete { right: 10px; color: #ef4444; }
     .ctrl-btn.move { left: 58px; color: #10b981; }
     .ctrl-btn.hide { left: 106px; color: var(--text-lighter); }
+    .ctrl-btn.timer { right: 58px; color: #f59e0b; }
+    .unlock-timer-badge { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(245,158,11,.14); color: #b45309; font-size: 12px; font-weight: 700; line-height: 1.35; }
+    html.dark .unlock-timer-badge, body.dark .unlock-timer-badge { color: #fbbf24; background: rgba(245,158,11,.18); }
+    .timer-modal-card { background: var(--bg-card); color: var(--text-main); border-radius: 18px; padding: 22px; width: min(92vw, 420px); box-shadow: 0 24px 60px rgba(0,0,0,.28); }
+    .timer-modal-card label { display:block; font-size:13px; font-weight:700; margin:14px 0 6px; }
+    .timer-modal-card input { width:100%; box-sizing:border-box; padding:12px; border-radius:12px; border:1px solid var(--border-color,#cbd5e1); background:var(--bg-body,#fff); color:var(--text-main); font-size:16px; }
+    .timer-modal-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; }
+    .timer-modal-actions button { flex:1; min-height:44px; border:0; border-radius:12px; font-weight:700; cursor:pointer; padding:10px; }
     .card:hover .ctrl-btn { display: flex; }
     /* Mobile standard: always show admin icons if small screen */
     @media (max-width: 768px) {
@@ -200,6 +208,7 @@
       .ctrl-btn.delete { right: 8px; }
       .ctrl-btn.move { left: 48px; }
       .ctrl-btn.hide { left: 88px; }
+      .ctrl-btn.timer { right: 48px; }
     }
 
     /* Reorder Mode Styles */
@@ -2130,7 +2139,7 @@
             guard++;
             const f = allFolders.find(fd => (String(fd.id || '') === String(curr) || String(fd._id || '') === String(curr)));
             if (!f) break;
-            if (f.isLocked || (f.name && f.name.includes('[LOCKED]'))) { isLockedHierarchy = true; break; }
+            if (folderEffectiveLocked(f)) { isLockedHierarchy = true; break; }
             curr = f.parentId;
             if (curr === f.id || curr === f._id) break;
           }
@@ -2172,6 +2181,132 @@
     }
     window.loadContent = loadContent;
 
+
+    // ===== Folder auto lock/unlock timer =====
+    // Schedule is stored in the folder name token [TIMER:U<epochMs>|L<epochMs>]
+    // (either part optional), so no extra backend/storage is needed.
+    // Students only ever see the UNLOCK countdown; the lock-back time
+    // stays in the admin setting and is never displayed on the card.
+    function parseFolderTimer(name) {
+      const m = String(name || '').match(/\[TIMER:([^\]]*)\]/i);
+      if (!m) return null;
+      const u = m[1].match(/U(\d{10,16})/i), l = m[1].match(/L(\d{10,16})/i);
+      const unlockAt = u ? parseInt(u[1], 10) : null;
+      const lockAt = l ? parseInt(l[1], 10) : null;
+      return (unlockAt || lockAt) ? { unlockAt, lockAt } : null;
+    }
+    function cleanFolderName(name) {
+      return String(name || '').replace(/\[TIMER:[^\]]*\]/gi, '').replace(/\[(LOCKED|HIDDEN|FOLDER|TOPIC_FOLDER)\]/gi, '').replace(/\s+/g, ' ').trim();
+    }
+    function folderEffectiveLocked(f, now) {
+      now = now || Date.now();
+      const base = !!(f && (f.isLocked || (f.name || '').includes('[LOCKED]')));
+      const t = parseFolderTimer(f && f.name);
+      if (!t) return base;
+      const events = [];
+      if (t.unlockAt) events.push({ at: t.unlockAt, locked: false });
+      if (t.lockAt) events.push({ at: t.lockAt, locked: true });
+      events.sort((a, b) => a.at - b.at);
+      const past = events.filter(e => e.at <= now);
+      if (past.length) return past[past.length - 1].locked;
+      // No event yet: before an unlock time it stays locked,
+      // before a lock-back time it stays open.
+      return events[0].locked === false;
+    }
+    function fmtIST(ms) {
+      return new Date(ms).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }) + ' IST';
+    }
+    function fmtCountdown(ms) {
+      let s = Math.max(0, Math.floor(ms / 1000));
+      const d = Math.floor(s / 86400); s %= 86400;
+      const h = Math.floor(s / 3600); s %= 3600;
+      const m = Math.floor(s / 60); const sec = s % 60;
+      if (d) return d + 'd ' + h + 'h ' + m + 'm';
+      if (h) return h + 'h ' + m + 'm ' + sec + 's';
+      if (m) return m + 'm ' + sec + 's';
+      return sec + 's';
+    }
+    function toLocalInputIST(ms) {
+      if (!ms) return '';
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false }).formatToParts(new Date(ms));
+      const g = t => (parts.find(x => x.type === t) || {}).value || '00';
+      return g('year') + '-' + g('month') + '-' + g('day') + 'T' + g('hour') + ':' + g('minute');
+    }
+    function fromLocalInputIST(v) {
+      if (!v) return null;
+      const ms = Date.parse(v + ':00+05:30');
+      return isNaN(ms) ? null : ms;
+    }
+    let _timerModalFolder = null;
+    function openTimerModal(f) {
+      _timerModalFolder = f;
+      let ov = document.getElementById('folderTimerOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'folderTimerOverlay';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:999998;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+        ov.innerHTML = '<div class="timer-modal-card">'
+          + '<h3 style="margin:0;font-size:18px;">Set Lock Timer</h3>'
+          + '<p id="timerFolderName" style="margin:6px 0 0;font-size:13px;opacity:.75;"></p>'
+          + '<label for="timerUnlockAt">Unlock at (IST)</label><input type="datetime-local" id="timerUnlockAt">'
+          + '<label for="timerLockAt">Lock again at (IST)</label><input type="datetime-local" id="timerLockAt">'
+          + '<p style="margin:10px 0 0;font-size:12px;opacity:.7;">Students will only see the unlock countdown. The lock-back time is not shown on the folder. Leave a field empty to skip it.</p>'
+          + '<div class="timer-modal-actions">'
+          + '<button id="timerSaveBtn" style="background:#f59e0b;color:#fff;">Save Timer</button>'
+          + '<button id="timerClearBtn" style="background:rgba(239,68,68,.14);color:#ef4444;">Clear</button>'
+          + '<button id="timerCancelBtn" style="background:rgba(100,116,139,.16);color:inherit;">Cancel</button>'
+          + '</div></div>';
+        document.body.appendChild(ov);
+        ov.addEventListener('click', e => { if (e.target === ov) ov.style.display = 'none'; });
+        document.getElementById('timerCancelBtn').onclick = () => { ov.style.display = 'none'; };
+        document.getElementById('timerClearBtn').onclick = () => saveFolderTimer(null, null);
+        document.getElementById('timerSaveBtn').onclick = () => {
+          const u = fromLocalInputIST(document.getElementById('timerUnlockAt').value);
+          const l = fromLocalInputIST(document.getElementById('timerLockAt').value);
+          if (!u && !l) return alert('Set at least one time, or use Clear.');
+          if (u && l && l <= u) return alert('Lock again time must be after unlock time.');
+          saveFolderTimer(u, l);
+        };
+      }
+      const t = parseFolderTimer(f.name) || {};
+      document.getElementById('timerFolderName').textContent = cleanFolderName(f.name);
+      document.getElementById('timerUnlockAt').value = toLocalInputIST(t.unlockAt);
+      document.getElementById('timerLockAt').value = toLocalInputIST(t.lockAt);
+      ov.style.display = 'flex';
+    }
+    async function saveFolderTimer(unlockAt, lockAt) {
+      const f = _timerModalFolder;
+      if (!f) return;
+      let name = String(f.name || '').replace(/\s*\[TIMER:[^\]]*\]/gi, '').trim();
+      if (unlockAt || lockAt) {
+        name += ' [TIMER:' + (unlockAt ? 'U' + unlockAt : '') + (unlockAt && lockAt ? '|' : '') + (lockAt ? 'L' + lockAt : '') + ']';
+      }
+      try {
+        await window.solmatesAPI.updateSOLFolder(f.id || f._id, { name });
+        document.getElementById('folderTimerOverlay').style.display = 'none';
+        _lastRenderedKey = '';
+        if (window.solmatesAPI._cacheClear) window.solmatesAPI._cacheClear('');
+        await loadContent(true);
+      } catch (e) { alert('Timer save failed: ' + e.message); }
+    }
+    // Live countdown tick: update badges in place; reload once when a
+    // timer boundary is crossed so lock state flips without a refresh.
+    if (!window._folderTimerTick) {
+      window._folderTimerTick = setInterval(() => {
+        let crossed = false;
+        document.querySelectorAll('.unlock-timer-badge[data-unlock-at]').forEach(b => {
+          const at = parseInt(b.getAttribute('data-unlock-at'), 10);
+          const left = at - Date.now();
+          if (left <= 0) crossed = true;
+          else b.innerHTML = '<i class="fas fa-clock"></i> Unlocks on ' + fmtIST(at) + ' &middot; in ' + fmtCountdown(left);
+        });
+        document.querySelectorAll('[data-timer-boundary]').forEach(el => {
+          if (parseInt(el.getAttribute('data-timer-boundary'), 10) <= Date.now()) crossed = true;
+        });
+        if (crossed && typeof loadContent === 'function') { _lastRenderedKey = ''; loadContent(true); }
+      }, 1000);
+    }
+
     function renderGrid(folders, items) {
       clearTimeout(window._loaderSafetyTimer);
       const isAdmin = window.solmatesAPI.isAdminLoggedIn();
@@ -2184,8 +2319,23 @@
         if (isHidden && !isAdmin) return;
 
         const fId = f.id || f._id;
-        const isLocked = f.isLocked || (f.name || '').includes('[LOCKED]');
-        const card = mkCard('folder', isLocked ? '<i class="fas fa-lock main-icon"></i>' : '<i class="fas fa-folder main-icon"></i>', f.name, fId);
+        const isLocked = folderEffectiveLocked(f);
+        const _timer = parseFolderTimer(f.name);
+        const card = mkCard('folder', isLocked ? '<i class="fas fa-lock main-icon"></i>' : '<i class="fas fa-folder main-icon"></i>', cleanFolderName(f.name), fId);
+        // Student-visible: ONLY the unlock countdown (never lock-back time).
+        if (_timer && _timer.unlockAt && _timer.unlockAt > Date.now() && isLocked) {
+          const badge = document.createElement('div');
+          badge.className = 'unlock-timer-badge';
+          badge.setAttribute('data-unlock-at', String(_timer.unlockAt));
+          badge.innerHTML = '<i class="fas fa-clock"></i> Unlocks on ' + fmtIST(_timer.unlockAt) + ' &middot; in ' + fmtCountdown(_timer.unlockAt - Date.now());
+          card.appendChild(badge);
+        }
+        // Hidden boundary marker so an open page flips state on time
+        // (lock-back boundary included, but never displayed).
+        if (_timer) {
+          const next = [_timer.unlockAt, _timer.lockAt].filter(x => x && x > Date.now()).sort((a,b)=>a-b)[0];
+          if (next) card.setAttribute('data-timer-boundary', String(next));
+        }
         card.style.animationDelay = (Math.min(idx, 8) * 0.02) + 's';
         
         if (isHidden) card.style.opacity = '0.5';
@@ -2204,15 +2354,19 @@
           hd.innerHTML = isHidden ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
           hd.onclick = e => { e.stopPropagation(); toggleHide('folder', f); };
 
-          card.appendChild(edt); card.appendChild(del); card.appendChild(mv); card.appendChild(hd);
+          const tm = document.createElement('div'); tm.className = 'ctrl-btn timer'; tm.title = 'Set Timer';
+          tm.innerHTML = '<i class="fas fa-clock"></i>';
+          tm.onclick = e => { e.stopPropagation(); openTimerModal(f); };
+
+          card.appendChild(edt); card.appendChild(del); card.appendChild(mv); card.appendChild(hd); card.appendChild(tm);
         }
         setupLongPress(card, fId);
         card.onclick = () => {
           if (isReorderMode) return;
-          if (isLocked && !isAdmin) return alert("Locked.");
+          if (isLocked && !isAdmin) return alert((_timer && _timer.unlockAt && _timer.unlockAt > Date.now()) ? ("Locked. Unlocks on " + fmtIST(_timer.unlockAt)) : "Locked.");
           card.classList.add('card-tap-feedback');
-          navStack.push({ name: f.name, folderId: fId }); folderId = fId;
-          history.pushState({ stack: [...navStack], folderId, semester }, "", window.location.pathname + `?category=${CATEGORY}&semester=${semester}&folderId=${fId}&name=${encodeURIComponent(f.name)}`);
+          navStack.push({ name: cleanFolderName(f.name), folderId: fId }); folderId = fId;
+          history.pushState({ stack: [...navStack], folderId, semester }, "", window.location.pathname + `?category=${CATEGORY}&semester=${semester}&folderId=${fId}&name=${encodeURIComponent(cleanFolderName(f.name))}`);
           updateBreadcrumb();
           showSolLoader('book');
           clearTimeout(window._folderOpenTimer);
@@ -3891,7 +4045,7 @@
     }
     function deleteFolder(id) { if (confirm('Delete?')) window.solmatesAPI.deleteSOLFolder(id).then(() => window.location.reload()); }
     function deleteItem(id) { if (confirm('Delete?')) window.solmatesAPI.deleteSOLItem(CATEGORY, semester, id).then(() => window.location.reload()); }
-    function editFolderName(id, old) { const n = prompt('New name:', old); if (n) window.solmatesAPI.updateSOLFolder(id, { name: n }).then(() => window.location.reload()); }
+    function editFolderName(id, old) { const tok = (String(old||'').match(/\[TIMER:[^\]]*\]/i)||[])[0] || ''; const n = prompt('New name:', cleanFolderName(old)); if (n) window.solmatesAPI.updateSOLFolder(id, { name: tok ? (n.trim() + ' ' + tok) : n }).then(() => window.location.reload()); }
     
     // -- Admin Move Logic --------------------------------------------------------
     let movingType = null;
@@ -3917,7 +4071,7 @@
           const children = list.filter(f => (f.parentId || null) === parentId);
           children.forEach(c => {
             if (movingType === 'folder' && c.id === movingEntity.id) return;
-            const cleanName = c.name.replace(/\[FOLDER\]/gi, '').replace(/\[LOCKED\]/gi, '').replace(/\[HIDDEN\]/gi, '').trim();
+            const cleanName = cleanFolderName(c.name);
             const prefix = '&nbsp;&nbsp;'.repeat(depth * 3) + (depth > 0 ? '+- ' : '');
             optionsHtml += `<option value="${c.id}">${prefix}${cleanName}</option>`;
             optionsHtml += buildFolderTree(list, c.id, depth + 1);
