@@ -193,8 +193,13 @@
     .ctrl-btn.move { left: 58px; color: #10b981; }
     .ctrl-btn.hide { left: 106px; color: var(--text-lighter); }
     .ctrl-btn.timer { right: 58px; color: #f59e0b; }
-    .unlock-timer-badge { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(245,158,11,.14); color: #b45309; font-size: 12px; font-weight: 700; line-height: 1.35; }
-    html.dark .unlock-timer-badge, body.dark .unlock-timer-badge { color: #fbbf24; background: rgba(245,158,11,.18); }
+    .unlock-timer-badge { margin: 12px auto 2px; display: flex; align-items: center; justify-content: center; gap: 10px; width: fit-content; max-width: calc(100% - 24px); box-sizing: border-box; padding: 10px 16px; border-radius: 14px; background: rgba(245,158,11,.14); border: 1px solid rgba(245,158,11,.35); color: #92400e; text-align: center; line-height: 1.3; }
+    .unlock-timer-badge .utb-icon { font-size: 18px; line-height: 1; flex: 0 0 auto; }
+    .unlock-timer-badge .utb-text { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+    .unlock-timer-badge .utb-date { font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+    .unlock-timer-badge .utb-left { font-size: 12px; font-weight: 600; opacity: .85; white-space: nowrap; }
+    html.dark .unlock-timer-badge, body.dark .unlock-timer-badge { color: #fcd34d; background: rgba(245,158,11,.16); border-color: rgba(245,158,11,.4); }
+    @media (max-width: 380px) { .unlock-timer-badge { padding: 9px 12px; gap: 8px; } .unlock-timer-badge .utb-date { font-size: 12.5px; } }
     .timer-modal-card { background: var(--bg-card); color: var(--text-main); border-radius: 18px; padding: 22px; width: min(92vw, 420px); box-shadow: 0 24px 60px rgba(0,0,0,.28); }
     .timer-modal-card label { display:block; font-size:13px; font-weight:700; margin:14px 0 6px; }
     .timer-modal-card input { width:100%; box-sizing:border-box; padding:12px; border-radius:12px; border:1px solid var(--border-color,#cbd5e1); background:var(--bg-body,#fff); color:var(--text-main); font-size:16px; }
@@ -2214,7 +2219,7 @@
       return events[0].locked === false;
     }
     function fmtIST(ms) {
-      return new Date(ms).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }) + ' IST';
+      return new Date(ms).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\b(am|pm)\b/i, x => x.toUpperCase()) + ' IST';
     }
     function fmtCountdown(ms) {
       let s = Math.max(0, Math.floor(ms / 1000));
@@ -2289,6 +2294,9 @@
         await loadContent(true);
       } catch (e) { alert('Timer save failed: ' + e.message); }
     }
+    function unlockBadgeHTML(at) {
+      return '<i class="fas fa-clock utb-icon"></i><span class="utb-text"><span class="utb-date">Unlocks on ' + fmtIST(at) + '</span><span class="utb-left">' + fmtCountdown(at - Date.now()) + ' left</span></span>';
+    }
     // Live countdown tick: update badges in place; reload once when a
     // timer boundary is crossed so lock state flips without a refresh.
     if (!window._folderTimerTick) {
@@ -2298,7 +2306,7 @@
           const at = parseInt(b.getAttribute('data-unlock-at'), 10);
           const left = at - Date.now();
           if (left <= 0) crossed = true;
-          else b.innerHTML = '<i class="fas fa-clock"></i> Unlocks on ' + fmtIST(at) + ' &middot; in ' + fmtCountdown(left);
+          else b.innerHTML = unlockBadgeHTML(at);
         });
         document.querySelectorAll('[data-timer-boundary]').forEach(el => {
           if (parseInt(el.getAttribute('data-timer-boundary'), 10) <= Date.now()) crossed = true;
@@ -2327,7 +2335,7 @@
           const badge = document.createElement('div');
           badge.className = 'unlock-timer-badge';
           badge.setAttribute('data-unlock-at', String(_timer.unlockAt));
-          badge.innerHTML = '<i class="fas fa-clock"></i> Unlocks on ' + fmtIST(_timer.unlockAt) + ' &middot; in ' + fmtCountdown(_timer.unlockAt - Date.now());
+          badge.innerHTML = unlockBadgeHTML(_timer.unlockAt);
           card.appendChild(badge);
         }
         // Hidden boundary marker so an open page flips state on time
