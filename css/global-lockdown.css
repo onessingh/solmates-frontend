@@ -165,14 +165,11 @@ button ins.adsbygoogle {
   pointer-events: none !important;
 }
 
-/* 2. Suppress ONLY bottom sticky anchor overlay ads if any leak */
-ins.adsbygoogle[data-anchor-status],
-ins.adsbygoogle[data-anchor-shown] {
-  display: none !important;
-  height: 0 !important;
-  width: 0 !important;
-  visibility: hidden !important;
-}
+/* 2. Google anchor (sticky bottom) ads are left completely untouched —
+   hiding or modifying them violates AdSense policy. Instead our own
+   layout makes room: JS measures the anchor bar and sets --sol-anchor-h,
+   floating buttons shift above it and the page bottom padding grows by
+   the same height (see the anchor spacing rules at the end of this file). */
 
 /* 3. CRITICAL: Google Vignette (Interstitial / Screen-to-Screen) Ads & Close Buttons MUST BE 100% Clickable */
 #google-vignette,
@@ -213,7 +210,7 @@ ins.adsbygoogle[data-ad-format="autorelaxed"] {
 .container,
 .notification-container,
 .live-class-container {
-  padding-bottom: 128px !important;
+  padding-bottom: calc(128px + var(--sol-anchor-h, 0px)) !important;
 }
 
 /* ==========================================================================
@@ -257,7 +254,7 @@ ins.adsbygoogle[data-ad-format="autorelaxed"] {
 
 .sol-ad-banner.sol-ad-bottom {
   margin-top: 25px !important;
-  margin-bottom: 20px !important;
+  margin-bottom: calc(20px + var(--sol-anchor-h, 0px)) !important;
 }
 
 /* Force all AdSense containers, hosts & iframes to strictly respect card width */
@@ -324,5 +321,14 @@ ins.adsbygoogle[data-ad-format="autorelaxed"] {
 }
 @media (max-width: 768px) {
   /* Room after the bottom ad so it can scroll clear of floating buttons */
-  .sol-ad-banner.sol-ad-bottom { margin-bottom: 128px !important; }
+  .sol-ad-banner.sol-ad-bottom { margin-bottom: calc(128px + var(--sol-anchor-h, 0px)) !important; }
+}
+
+/* Anchor (sticky bottom) ad spacing: --sol-anchor-h is set by JS to the
+   measured anchor bar height (0 when no anchor ad is showing, e.g. after
+   the user closes it). Only our own elements move — the ad is untouched. */
+:root { --sol-anchor-h: 0px; }
+html { scroll-padding-bottom: calc(var(--sol-anchor-h, 0px) + 16px); }
+html.sol-anchor-on body {
+  padding-bottom: calc(var(--sol-anchor-h, 0px) + env(safe-area-inset-bottom, 0px)) !important;
 }

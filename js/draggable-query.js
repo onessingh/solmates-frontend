@@ -117,19 +117,53 @@
     }
 
 
-    // Keep floating buttons clear of ad boxes while scrolling: shift the
-    // button up so it stops above the ad (never covers it, AdSense-safe),
-    // instead of sliding behind the ad iframe.
+    // Keep floating buttons clear of ads while scrolling:
+    // 1) In-page ad boxes: shift the button up so it stops above the ad
+    //    (never covers it, AdSense-safe) instead of sliding behind it.
+    // 2) Google anchor (sticky bottom) ad: the ad itself is NEVER
+    //    modified or hidden (AdSense policy). Only our own elements move:
+    //    floating buttons shift above the anchor bar and the page gets
+    //    bottom padding (--sol-anchor-h) equal to the anchor height, so
+    //    the last content / Advertisement box can scroll fully clear.
     if (!window.__solAdAvoidInit) {
       window.__solAdAvoidInit = true;
       var floatSel = '#queryFloatBtn, #sol-notepad-minimized-icon, .floating-chat, #sol-chat-bubble';
       var adSel = '.sol-ad-banner, ins.adsbygoogle, .google-auto-placed';
+      var anchorSel = 'ins.adsbygoogle[data-anchor-status], ins.adsbygoogle[data-anchor-shown], .google-auto-placed, div[id^="google_ads_iframe"], iframe[id^="aswift_"]';
       var rafPending = false;
+      function fixedAncestor(el) {
+        var n = el;
+        for (var i = 0; i < 5 && n && n !== document.body; i++) {
+          if (window.getComputedStyle(n).position === 'fixed') return n;
+          n = n.parentElement;
+        }
+        return null;
+      }
+      function anchorHeight() {
+        var h = 0;
+        document.querySelectorAll(anchorSel).forEach(function (el) {
+          if (el.closest && (el.closest('#google-vignette, [data-google-vignette]') || el.closest('.sol-ad-banner'))) return;
+          var fx = fixedAncestor(el);
+          if (!fx) return;
+          var r = fx.getBoundingClientRect();
+          // Bottom anchor bar: fixed, hugging the viewport bottom, bar-sized
+          // (a full-screen vignette is far taller and excluded by the cap).
+          if (r.height >= 28 && r.height <= 180 && r.width > 120 &&
+              r.bottom >= window.innerHeight - 6 && r.top > window.innerHeight / 2) {
+            h = Math.max(h, Math.round(r.height + Math.max(0, window.innerHeight - r.bottom)));
+          }
+        });
+        return h;
+      }
       function avoidAds() {
         rafPending = false;
+        var anchorH = anchorHeight();
+        document.documentElement.style.setProperty('--sol-anchor-h', anchorH + 'px');
+        document.documentElement.classList.toggle('sol-anchor-on', anchorH > 0);
         var ads = [];
         document.querySelectorAll(adSel).forEach(function (ad) {
           if (ad.closest && ad.closest('#google-vignette, [data-google-vignette]')) return;
+          if (fixedAncestor(ad)) return; // anchor/fixed ads handled above
           var r = ad.getBoundingClientRect();
           if (r.height > 40 && r.width > 40 && r.bottom > 0 && r.top < window.innerHeight) ads.push(r);
         });
@@ -139,6 +173,13 @@
           var r = el.getBoundingClientRect();
           var baseTop = r.top - cur, baseBottom = r.bottom - cur;
           var shift = 0, hide = false;
+          // Anchor bar: lift any floating button that sits in its zone
+          // fully above it, whichever side the bar spans.
+          if (anchorH > 0 && baseBottom > window.innerHeight - anchorH - 12) {
+            var anchorNeed = (window.innerHeight - anchorH - 12) - baseBottom;
+            if (baseTop + anchorNeed < 64) hide = true;
+            else shift = Math.min(shift, anchorNeed);
+          }
           ads.forEach(function (a) {
             var hOverlap = r.left < a.right - 8 && r.right > a.left + 8;
             var vOverlap = baseTop < a.bottom + 12 && baseBottom > a.top - 12;
@@ -157,7 +198,7 @@
       }
       window.addEventListener('scroll', queueAvoid, { passive: true });
       window.addEventListener('resize', queueAvoid);
-      setInterval(queueAvoid, 900); // ads load/resize late
+      setInterval(queueAvoid, 600); // anchor/ads load, resize or close late
       queueAvoid();
     }
 
