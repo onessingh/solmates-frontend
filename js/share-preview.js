@@ -1,11 +1,12 @@
-// Solmates share preview (client-side, works even if Pages Functions are off).
+// Solmates share preview (client-side, client-side companion to /api/dynamic-og).
 // - No on-page Share button (removed at the owner's request); sharing is
 //   link-paste only, and the preview comes from the meta tags below.
 // - Keeps document title + og/twitter meta in sync with the full hierarchy
 //   (Semester > Section > Group > Subject > Item) for JS-rendering crawlers,
 //   with og:image pointing at the generated /og-image card when it exists.
-// Server-side OG tags for WhatsApp/Telegram crawlers still come from
-// functions/_middleware.js when Pages Functions are deployed.
+// Server-side OG tags for WhatsApp/Telegram crawlers come from
+// api/dynamic-og.js (Vercel); this script only syncs the live tab title
+// and meta for JS-rendering crawlers.
 (function () {
   'use strict';
   if (window.__solmatesSharePreview) return;

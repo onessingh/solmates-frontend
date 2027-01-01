@@ -55,6 +55,78 @@
             "destination": "/api/dynamic-og"
         },
         {
+            "source": "/og-image",
+            "destination": "/api/og-image"
+        },
+        {
+            "source": "/api/og-image",
+            "destination": "/api/og-image"
+        },
+        {
+            "source": "/database/hc-notes",
+            "destination": "/api/dynamic-og?page=view&category=hc-notes"
+        },
+        {
+            "source": "/database/hc-notes/",
+            "destination": "/api/dynamic-og?page=view&category=hc-notes"
+        },
+        {
+            "source": "/database/hc-pyqs",
+            "destination": "/api/dynamic-og?page=view&category=hc-pyqs"
+        },
+        {
+            "source": "/database/hc-pyqs/",
+            "destination": "/api/dynamic-og?page=view&category=hc-pyqs"
+        },
+        {
+            "source": "/database/hc-oneshot",
+            "destination": "/api/dynamic-og?page=view&category=hc-oneshot"
+        },
+        {
+            "source": "/database/hc-oneshot/",
+            "destination": "/api/dynamic-og?page=view&category=hc-oneshot"
+        },
+        {
+            "source": "/database/hc-professor",
+            "destination": "/api/dynamic-og?page=view&category=hc-professor"
+        },
+        {
+            "source": "/database/hc-professor/",
+            "destination": "/api/dynamic-og?page=view&category=hc-professor"
+        },
+        {
+            "source": "/database/hc-youtube",
+            "destination": "/api/dynamic-og?page=view&category=hc-youtube"
+        },
+        {
+            "source": "/database/hc-youtube/",
+            "destination": "/api/dynamic-og?page=view&category=hc-youtube"
+        },
+        {
+            "source": "/database/hc-recorded-class",
+            "destination": "/api/dynamic-og?page=view&category=hc-recorded-class"
+        },
+        {
+            "source": "/database/hc-recorded-class/",
+            "destination": "/api/dynamic-og?page=view&category=hc-recorded-class"
+        },
+        {
+            "source": "/database/hc-elearning",
+            "destination": "/api/dynamic-og?page=view&category=hc-elearning"
+        },
+        {
+            "source": "/database/hc-elearning/",
+            "destination": "/api/dynamic-og?page=view&category=hc-elearning"
+        },
+        {
+            "source": "/database/recorded-class",
+            "destination": "/api/dynamic-og?page=view&category=recorded-class"
+        },
+        {
+            "source": "/database/recorded-class/",
+            "destination": "/api/dynamic-og?page=view&category=recorded-class"
+        },
+        {
             "source": "/api/:path*",
             "destination": "https://api.solmates.in/api/:path*"
         },
@@ -560,6 +632,20 @@
                 }
             ],
             "source": "/(.*)"
+        },
+        {
+            "source": "/api/og-image",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=604800, immutable"
+                }
+            ]
         }
-    ]
+    ],
+    "functions": {
+        "api/dynamic-og.js": {
+            "includeFiles": "{database/_*.html,database/elearning-subjects.html,tools/office/*.html}"
+        }
+    }
 }
