@@ -426,7 +426,7 @@ if (typeof document !== "undefined") {
           if (!document.querySelector('link[href*="global-lockdown.css"]')) {
               const link = document.createElement('link');
               link.rel = 'stylesheet';
-              link.href = '/css/global-lockdown.css?v=100';
+              link.href = '/css/global-lockdown.css?v=101';
               document.head.appendChild(link);
           }
           // C. & D. Inject E-Notepad only if not on awareness page
@@ -463,22 +463,23 @@ if (typeof document !== "undefined") {
     // banner/anchor ads in reserved/empty space are unaffected.
     if (!window.__solAnnoSkipInit) {
       window.__solAnnoSkipInit = true;
-      var skipSel = '.card, .main-option-card, .category-card, .subject-card,' +
-        ' .notification-card, .live-session-card, .timetable-card,' +
-        ' .tools-grid, .options-grid, .main-options-container, .grid,' +
-        ' header, nav, .navbar, .breadcrumb';
+      // Narrow on purpose: only individual cards. Marking whole grids /
+      // containers / nav opted the entire page out of ad intents and ads
+      // stopped showing anywhere; chips only need keeping out of cards.
+      var skipSel = '.main-option-card, .category-card, .subject-card,' +
+        ' .notification-card, .live-session-card, .timetable-card, .card.sem';
       var markSkip = function (root) {
         try {
           if (root && root.nodeType === 1 && root.matches && root.matches(skipSel) &&
-              !root.classList.contains('sol-ad-banner')) {
+              !root.classList.contains('sol-ad-banner') &&
+              !(root.querySelector && root.querySelector('.sol-ad-banner'))) {
             root.classList.add('google-anno-skip');
-            if (!root.hasAttribute('data-no-auto-ads')) root.setAttribute('data-no-auto-ads', 'inside');
           }
           var scope = (root && root.querySelectorAll) ? root : document;
           scope.querySelectorAll(skipSel).forEach(function (el) {
             if (el.classList.contains('sol-ad-banner')) return;
+            if (el.querySelector && el.querySelector('.sol-ad-banner')) return;
             el.classList.add('google-anno-skip');
-            if (!el.hasAttribute('data-no-auto-ads')) el.setAttribute('data-no-auto-ads', 'inside');
           });
         } catch (e) {}
       };
@@ -489,9 +490,11 @@ if (typeof document !== "undefined") {
       try {
         var st = document.createElement('style');
         st.textContent = '.sol-ad-banner{min-height:300px!important}' +
-          '.sol-ad-banner ins.adsbygoogle{min-height:250px!important}' +
-          '@media(max-width:768px){.sol-ad-banner{min-height:320px!important}' +
-          '.sol-ad-banner ins.adsbygoogle{min-height:270px!important}}';
+          '@media(max-width:768px){.sol-ad-banner{min-height:320px!important}}';
+        // Markup ships data-full-width-responsive="false", which limits
+        // fill on phone widths. Flip not-yet-pushed manual slots to true.
+        document.querySelectorAll('.sol-ad-banner ins.adsbygoogle:not([data-adsbygoogle-status])')
+          .forEach(function (ins) { ins.setAttribute('data-full-width-responsive', 'true'); });
         (document.head || document.documentElement).appendChild(st);
       } catch (e) {}
       markSkip(document);

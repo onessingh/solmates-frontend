@@ -189,19 +189,22 @@ div[id^="aswift_"][data-vignette-loaded] {
   user-select: auto !important;
 }
 
-/* 4. Kill random in-page Auto-Ads gaps between sections (Preserves Vignette and manual bottom banners) */
-div.google-auto-placed:not([style*="position: fixed"]):not(#google-vignette):not([data-google-vignette]),
-.hero + .google-auto-placed,
-.hero-section + .google-auto-placed,
-ins.adsbygoogle[data-ad-format="autorelaxed"] {
+/* 4. In-page Auto Ads show normally in empty areas between sections.
+   The old rule hid every in-page auto-placed ad (and autorelaxed),
+   which is why ads stopped showing anywhere except anchor/vignette.
+   Only keep auto-placed units out of cards, where they shift card text. */
+.card .google-auto-placed,
+.main-option-card .google-auto-placed,
+.category-card .google-auto-placed,
+.subject-card .google-auto-placed,
+.notification-card .google-auto-placed,
+button .google-auto-placed {
   display: none !important;
   height: 0 !important;
   min-height: 0 !important;
-  max-height: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
   overflow: hidden !important;
-  visibility: hidden !important;
 }
 
 /* Safe bottom margin across pages so floating elements never block content */
@@ -352,9 +355,16 @@ html.sol-anchor-on body {
   margin-right: auto;
   text-align: center;
 }
-/* Reserved banner: centre the ad in the reserved space so a shorter
-   creative does not leave the box looking broken or shift the label. */
-.sol-ad-banner ins.adsbygoogle { min-height: 250px !important; }
-@media (max-width: 768px) {
-  .sol-ad-banner ins.adsbygoogle { min-height: 270px !important; }
+/* Manual banner slot must always render: rule 1 above hides ins inside
+   .card, and on some pages the banner sits inside a card-like container,
+   which silently killed the slot. This later, equal-specificity override
+   restores it. No forced min-height on the ins itself — the banner box
+   reserves the space, the creative keeps its natural height (a forced
+   250/270px ins clipped taller creatives under overflow:hidden). */
+.sol-ad-banner ins.adsbygoogle {
+  display: block !important;
+  visibility: visible !important;
+  height: auto !important;
+  width: 100% !important;
+  pointer-events: auto !important;
 }
