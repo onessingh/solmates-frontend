@@ -21,6 +21,8 @@
       style.textContent = `
         #queryFloatBtn {
           position: fixed;
+          z-index: 9999;
+          transform: translateY(var(--sol-ad-avoid-y, 0px));
           touch-action: none !important;
           user-select: none !important;
           -webkit-user-select: none !important;
@@ -112,6 +114,51 @@
         }
       `;
       document.head.appendChild(style);
+    }
+
+
+    // Keep floating buttons clear of ad boxes while scrolling: shift the
+    // button up so it stops above the ad (never covers it, AdSense-safe),
+    // instead of sliding behind the ad iframe.
+    if (!window.__solAdAvoidInit) {
+      window.__solAdAvoidInit = true;
+      var floatSel = '#queryFloatBtn, #sol-notepad-minimized-icon, .floating-chat, #sol-chat-bubble';
+      var adSel = '.sol-ad-banner, ins.adsbygoogle, .google-auto-placed';
+      var rafPending = false;
+      function avoidAds() {
+        rafPending = false;
+        var ads = [];
+        document.querySelectorAll(adSel).forEach(function (ad) {
+          if (ad.closest && ad.closest('#google-vignette, [data-google-vignette]')) return;
+          var r = ad.getBoundingClientRect();
+          if (r.height > 40 && r.width > 40 && r.bottom > 0 && r.top < window.innerHeight) ads.push(r);
+        });
+        document.querySelectorAll(floatSel).forEach(function (el) {
+          if (el.classList.contains('is-dragging')) return;
+          var cur = parseFloat(el.style.getPropertyValue('--sol-ad-avoid-y')) || 0;
+          var r = el.getBoundingClientRect();
+          var baseTop = r.top - cur, baseBottom = r.bottom - cur;
+          var shift = 0, hide = false;
+          ads.forEach(function (a) {
+            var hOverlap = r.left < a.right - 8 && r.right > a.left + 8;
+            var vOverlap = baseTop < a.bottom + 12 && baseBottom > a.top - 12;
+            if (hOverlap && vOverlap) {
+              var need = (a.top - 12) - baseBottom; // negative: move up
+              if (baseTop + need < 64) hide = true;
+              else shift = Math.min(shift, need);
+            }
+          });
+          el.style.setProperty('--sol-ad-avoid-y', shift + 'px');
+          el.classList.toggle('sol-ad-avoid-hidden', hide);
+        });
+      }
+      function queueAvoid() {
+        if (!rafPending) { rafPending = true; requestAnimationFrame(avoidAds); }
+      }
+      window.addEventListener('scroll', queueAvoid, { passive: true });
+      window.addEventListener('resize', queueAvoid);
+      setInterval(queueAvoid, 900); // ads load/resize late
+      queueAvoid();
     }
 
     // Create & append Hold Tooltip

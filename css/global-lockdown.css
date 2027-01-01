@@ -175,23 +175,18 @@ ins.adsbygoogle[data-anchor-shown] {
 }
 
 /* 3. CRITICAL: Google Vignette (Interstitial / Screen-to-Screen) Ads & Close Buttons MUST BE 100% Clickable */
-iframe[name^="aswift_"],
-iframe[id^="aswift_"],
-div[id^="aswift_"],
-iframe[id^="google_ads_iframe"],
-div[id^="google_ads_iframe"],
 #google-vignette,
 [data-google-vignette],
-ins.adsbygoogle[data-vignette-loaded] {
+ins.adsbygoogle[data-vignette-loaded],
+iframe[name^="aswift_"][data-vignette-loaded],
+div[id^="aswift_"][data-vignette-loaded] {
   pointer-events: auto !important;
   z-index: 2147483647 !important;
   touch-action: manipulation !important;
 }
 
 #google-vignette *,
-[data-google-vignette] *,
-div[id^="aswift_"] *,
-iframe[name^="aswift_"] {
+[data-google-vignette] * {
   pointer-events: auto !important;
   -webkit-user-select: auto !important;
   user-select: auto !important;
@@ -218,7 +213,7 @@ ins.adsbygoogle[data-ad-format="autorelaxed"] {
 .container,
 .notification-container,
 .live-class-container {
-  padding-bottom: 60px !important;
+  padding-bottom: 128px !important;
 }
 
 /* ==========================================================================
@@ -305,4 +300,29 @@ ins.adsbygoogle[data-ad-format="autorelaxed"] {
     margin: 0 auto !important;
     overflow: hidden !important;
   }
+}
+
+/* Floating buttons vs in-page ads: ad stays in normal flow (never above
+   floating UI), floating UI stays visible but is shifted above the ad box
+   by JS (--sol-ad-avoid-y) so it never covers the ad itself. */
+.sol-ad-banner { position: relative !important; z-index: 1 !important; isolation: isolate; }
+.sol-ad-banner ins.adsbygoogle,
+.sol-ad-banner iframe,
+.sol-ad-banner div[id^="aswift_"] { position: relative !important; z-index: auto !important; }
+#queryFloatBtn,
+#sol-notepad-minimized-icon,
+.floating-chat,
+#sol-chat-bubble {
+  z-index: 9999 !important;
+  transform: translateY(var(--sol-ad-avoid-y, 0px));
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+#queryFloatBtn.sol-ad-avoid-hidden,
+#sol-notepad-minimized-icon.sol-ad-avoid-hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@media (max-width: 768px) {
+  /* Room after the bottom ad so it can scroll clear of floating buttons */
+  .sol-ad-banner.sol-ad-bottom { margin-bottom: 128px !important; }
 }
