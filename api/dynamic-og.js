@@ -201,7 +201,7 @@ module.exports = async (req, res) => {
       encodeURIComponent(meta.title) +
       '&detail=' + encodeURIComponent(meta.detail) +
       '&type=' + encodeURIComponent(meta.type) +
-      '&label=' + encodeURIComponent(meta.label) + '&v=5';
+      '&label=' + encodeURIComponent(meta.label) + '&v=6';
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
