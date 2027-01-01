@@ -919,25 +919,47 @@
           // Simple top + bottom Solmates watermark only.
           // Bold + darker so both marks stay clearly visible
           // (the earlier light grey top mark was easy to miss).
+          // Multiply blend: the mark sits in the background, so
+          // wherever page text overlaps it the text stays on top
+          // and fully clear, while the mark still shows on the
+          // blank parts of the page.
           const mark = 'Solmates';
           const markSize = 10.5;
           const markWidth = fontBold.widthOfTextAtSize(mark, markSize);
-          page.drawText(mark, {
-            x: (width - markWidth) / 2,
-            y: height - 20,
+          let blended = false;
+          try {
+            const gsRef = pdfDoc.context.register(pdfDoc.context.obj({
+              Type: PDFLib.PDFName.of('ExtGState'),
+              BM: PDFLib.PDFName.of('Multiply'),
+              ca: 0.62,
+              CA: 0.62,
+            }));
+            let resources = page.node.Resources();
+            if (!resources) {
+              resources = pdfDoc.context.obj({});
+              page.node.set(PDFLib.PDFName.of('Resources'), resources);
+            }
+            let extGState = resources.lookup(PDFLib.PDFName.of('ExtGState'), PDFLib.PDFDict);
+            if (!extGState) {
+              extGState = pdfDoc.context.obj({});
+              resources.set(PDFLib.PDFName.of('ExtGState'), extGState);
+            }
+            extGState.set(PDFLib.PDFName.of('SolmatesWM'), gsRef);
+            page.pushOperators(
+              PDFLib.pushGraphicsState(),
+              PDFLib.setGraphicsState('SolmatesWM')
+            );
+            blended = true;
+          } catch (e) { blended = false; }
+          const markOpts = {
             size: markSize,
             font: fontBold,
             color: PDFLib.rgb(0.32, 0.32, 0.32),
-            opacity: 0.62,
-          });
-          page.drawText(mark, {
-            x: (width - markWidth) / 2,
-            y: 13,
-            size: markSize,
-            font: fontBold,
-            color: PDFLib.rgb(0.32, 0.32, 0.32),
-            opacity: 0.62,
-          });
+          };
+          if (!blended) markOpts.opacity = 0.62;
+          page.drawText(mark, Object.assign({ x: (width - markWidth) / 2, y: height - 20 }, markOpts));
+          page.drawText(mark, Object.assign({ x: (width - markWidth) / 2, y: 13 }, markOpts));
+          if (blended) page.pushOperators(PDFLib.popGraphicsState());
           continue;
         }
 
