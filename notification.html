@@ -1986,7 +1986,7 @@
       }
     }
 
-    const NOTIF_APP_CACHE_VER = 'v955';
+    const NOTIF_APP_CACHE_VER = 'v956';
     if (localStorage.getItem('sol_notif_cache_ver') !== NOTIF_APP_CACHE_VER) {
       purgeNotificationCaches();
       localStorage.setItem('sol_notif_cache_ver', NOTIF_APP_CACHE_VER);
@@ -2374,9 +2374,6 @@
       const filtered = data.filter(notice => {
         const dateObj = parseNoticeDate(notice.date, notice.title);
         const itemTime = dateObj.getTime();
-        
-        // Basic 30-day cleanup
-        if (!isNaN(itemTime) && itemTime < thirtyDaysAgo) return false;
 
         // v89.1: Hardened Live Detection (Includes [LIVE] prefix and descriptive keywords)
         const isPostItem = notice.isRichPost === true || notice.isRichPost === 'true' || (notice.link && notice.link.startsWith('#richpost')) || !!notice.imageUrl;
@@ -2386,6 +2383,12 @@
 
         const t = (notice.title || "").toLowerCase();
         const isTimetable = t.includes('time table') || t.includes('timetable') || t.includes('pcp class') || t.includes('[timetable]');
+
+        // 30-day cleanup applies to live classes only. Datesheets, results and
+        // other notices stay visible as long as the backend returns them
+        // (backend already removes expired items); a blanket 30-day hide was
+        // emptying the semester tabs while newer General notices still showed.
+        if (isLive && !isTimetable && !isNaN(itemTime) && itemTime < thirtyDaysAgo) return false;
 
         // [v816.9.5] REAL-TIME AUTO-HIDE: Skip if expired based on precision timestamp or passed event date (Live Classes only; Timetables are preserved)
         const { expiryTime } = extractTitleParts(notice.title, notice.semester, isLive, notice.scheduledAt, notice.date || dateObj);
