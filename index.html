@@ -3252,49 +3252,6 @@
 
 
 
-    /* Phone: quote always one line, font auto-shrinks for long lines (JS fit), fixed height */
-    @media (max-width: 768px) {
-
-      .greeting-text {
-
-        font-size: 14px;
-
-        line-height: 1.35;
-
-        letter-spacing: 0.1px;
-
-        white-space: nowrap;
-
-        overflow: hidden;
-
-        text-overflow: clip;
-
-        width: min(94vw, 560px);
-
-        max-width: 94vw;
-
-        height: 24px;
-
-        min-height: 24px;
-
-        display: grid;
-
-        place-items: center;
-
-        margin-bottom: 10px;
-
-      }
-
-      .typewriter-cursor {
-
-        height: 13px;
-
-      }
-
-    }
-
-
-
     .search-container {
 
       width: 88%;
@@ -7443,7 +7400,6 @@
 
       "Subah ki chai, saath me ek chapter free! ☕📖",
 
-      "Phone scroll baad me, pehle 10 minute padhai! 📱🚫",
 
       "Uth gaye ho to jeet aadhi pakki! 🏆",
 
@@ -7518,7 +7474,6 @@
 
       "Halki hawa, garam chai, full focus! 🍃☕",
 
-      "Kal subah ka tum, aaj shaam ko thank you bolega! 🙏"
     ];
 
     const GREETINGS_NIGHT = [
@@ -7573,7 +7528,6 @@
 
       "Shh! Study in progress... 🤫💡",
 
-      "Raat ka khana ho gaya? Ab notes ka dessert! 🍽️📚",
 
       "Sone se pehle kal ka plan likh lo! 📋🌙",
 
@@ -7581,7 +7535,6 @@
 
       "Raat me padha hua subah yaad rehta hai! 🧠✨",
 
-      "Neend bol rahi hai kal, syllabus bol raha hai aaj! 😴📚",
 
       "Chai khatm, chapter khatm, phir sona! ☕✅",
 
@@ -7658,7 +7611,6 @@
 
     const GREETINGS_MIDNIGHT = [
 
-      "Aadhi raat ho gayi, tum abhi bhi padh rahe? Respect! 🫡🌙",
 
       "Sab so gaye, syllabus jaag raha hai! 📚👀",
 
@@ -7668,11 +7620,9 @@
 
       "Chup chaap padho, result shor karega! 🤫📈",
 
-      "Aadhi raat ka revision, subah ka confidence! 💪",
 
       "Ek topic aur, phir sach me sona! 😴📖",
 
-      "Raat bhar jaage ho, kal jaldi uthna bhi hai! ⏰"
 
     ];
 
@@ -7685,7 +7635,6 @@
 
       "Good Morning! Aaj PYQ phodna hai. 🔥",
 
-      "Exam wala mahina! Chai kam, revision zyada. ☕",
 
       "Subah ka Brahmastra revision shuru! 🔱",
 
@@ -7693,17 +7642,13 @@
 
       "Morning champ! Aaj ek subject niptao. 🎯",
 
-      "Exam wali subah! Notes kholo, tension band karo! 📝😌",
 
       "Paper se pehle Brahmastra ek baar aur! 🔱",
 
       "Subah uthte hi important topics tick karo! ✅",
 
-      "Exam hall me ghusne se pehle revision pakka! 🎫📚",
 
-      "Datesheet dekh kar darr lag raha? Plan banao! 📅💪",
 
-      "Aaj ka paper kal ki kahani banega, phod do! 🔥"
     ];
 
     const EXAM_GREETINGS_AFTERNOON = [
@@ -7722,17 +7667,13 @@
 
       "Ek chapter aur, phir break pakka. 📚",
 
-      "Dopahar me PYQ, shaam ko confidence double! 📝💪",
 
       "Exam nazdeek hai, reels ko bye bolo! 📱🚫",
 
-      "Important topics ki list, dopahar me niptao! 📌✅",
 
-      "Mock test me galti aaj, exam me marks kal! ⏱️🏆",
 
       "Revision ka round 2 shuru karo! 🔄📚",
 
-      "Paper ki tension chai me gholo, padhai karo! ☕😅"
     ];
 
     const EXAM_GREETINGS_EVENING = [
@@ -7751,7 +7692,6 @@
 
       "Exam hall me phodna hai, abhi padho! 🎯",
 
-      "Kal paper hai? Shaam ko sirf revision, naya kuch nahi! 📝🚫",
 
       "Exam wali shaam, Brahmastra saath me! 🔱☕",
 
@@ -7759,7 +7699,6 @@
 
       "Shaam ko PYQ ke jawab dohra lo! 🔥📖",
 
-      "Tension ko bolo: kal exam hall me milte hain! 😎",
 
       "Ek last list dekh lo, phir araam karo! 📌😌"
     ];
@@ -7780,9 +7719,7 @@
 
       "Admit card ready? Ab revision karo! 🎫",
 
-      "Exam ki raat hai, neend bhi important hai! 😴📝",
 
-      "Last revision chal raha, phone door rakho! 📵🔥",
 
       "Raat ko formula, subah paper me dhamaka! 🧮💥",
 
@@ -7798,17 +7735,11 @@
 
     const EXAM_GREETINGS_MIDNIGHT = [
 
-      "Aadhi raat, exam kal! Last revision mode ON! 🌙📝",
 
-      "Paper subah hai, ab thoda so bhi lo champion! 😴🏆",
 
-      "2 baje tak padha, ab dimaag ko charge karo! 🔋🧠",
 
-      "Exam hall me neend aayi to marks so jayenge! 😅📚",
 
-      "Last topic khatm, ab alarm laga kar so jao! ⏰✅",
 
-      "Raat bhar ka revision, subah ka paper phoda! 🔱🔥",
 
       "Admit card sirhane rakha? Ab so jao! 🎫😴"
 
@@ -8179,37 +8110,6 @@
 
 
 
-    // Phone: shrink quote font so the full line fits on ONE line, never cut
-    function fitGreetingFont(text) {
-
-      const el = document.getElementById('dynamicGreeting');
-
-      if (!el) return;
-
-      window._currentGreeting = text;
-
-      if (window.innerWidth > 768) { el.style.fontSize = ''; return; }
-
-      const base = 14;
-
-      const avail = Math.min(window.innerWidth * 0.94, 560) - 4;
-
-      const ctx = fitGreetingFont._ctx || (fitGreetingFont._ctx = document.createElement('canvas').getContext('2d'));
-
-      ctx.font = '600 ' + base + 'px ' + getComputedStyle(el).fontFamily;
-
-      const w = ctx.measureText(text).width;
-
-      const size = w > avail ? Math.max(9, base * avail / w) : base;
-
-      el.style.fontSize = size.toFixed(1) + 'px';
-
-    }
-
-    window.addEventListener('resize', () => { if (window._currentGreeting) fitGreetingFont(window._currentGreeting); });
-
-
-
     function typeText(text, targetId, isPlaceholder = false, speed = 35) {
 
       const el = document.getElementById(targetId);
@@ -8234,7 +8134,7 @@
 
       let lastTime = 0;
 
-      if (!isPlaceholder) { el.textContent = ''; if (targetId === 'dynamicGreeting') fitGreetingFont(text); }
+      if (!isPlaceholder) el.textContent = '';
 
       else el.placeholder = '';
 
