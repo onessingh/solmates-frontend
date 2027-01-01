@@ -194,12 +194,13 @@ export async function onRequest(context) {
 
   // Share button on database + tool pages (not admin / design editor canvas).
   const wantsButton = (path.startsWith('/database') || path.startsWith('/tools')) &&
-    !path.includes('/design') && !html.includes('solmates-share-btn');
+    !path.includes('/design') && !html.includes('solmates-share-btn') && !html.includes('share-preview.js');
   if (wantsButton && html.includes('</body>')) {
     html = html.replace(/<\/body>/i, () => SHARE_BUTTON + '\n</body>');
   }
 
   const headers = new Headers(response.headers);
   headers.delete('content-length');
+  headers.set('x-solmates-og', '1');
   return new Response(html, { status: response.status, headers });
 }
