@@ -3252,32 +3252,30 @@
 
 
 
-    /* Phone: smaller quote, wraps cleanly, fixed height so search box never moves */
+    /* Phone: quote always one line, font auto-shrinks for long lines (JS fit), fixed height */
     @media (max-width: 768px) {
 
       .greeting-text {
 
-        font-size: clamp(12.5px, 3.7vw, 14px);
+        font-size: 14px;
 
         line-height: 1.35;
 
         letter-spacing: 0.1px;
 
-        white-space: normal;
+        white-space: nowrap;
 
-        text-wrap: balance;
-
-        overflow-wrap: break-word;
+        overflow: hidden;
 
         text-overflow: clip;
 
-        width: min(92vw, 560px);
+        width: min(94vw, 560px);
 
-        max-width: 92vw;
+        max-width: 94vw;
 
-        height: 38px;
+        height: 24px;
 
-        min-height: 38px;
+        min-height: 24px;
 
         display: grid;
 
@@ -8181,6 +8179,37 @@
 
 
 
+    // Phone: shrink quote font so the full line fits on ONE line, never cut
+    function fitGreetingFont(text) {
+
+      const el = document.getElementById('dynamicGreeting');
+
+      if (!el) return;
+
+      window._currentGreeting = text;
+
+      if (window.innerWidth > 768) { el.style.fontSize = ''; return; }
+
+      const base = 14;
+
+      const avail = Math.min(window.innerWidth * 0.94, 560) - 4;
+
+      const ctx = fitGreetingFont._ctx || (fitGreetingFont._ctx = document.createElement('canvas').getContext('2d'));
+
+      ctx.font = '600 ' + base + 'px ' + getComputedStyle(el).fontFamily;
+
+      const w = ctx.measureText(text).width;
+
+      const size = w > avail ? Math.max(9, base * avail / w) : base;
+
+      el.style.fontSize = size.toFixed(1) + 'px';
+
+    }
+
+    window.addEventListener('resize', () => { if (window._currentGreeting) fitGreetingFont(window._currentGreeting); });
+
+
+
     function typeText(text, targetId, isPlaceholder = false, speed = 35) {
 
       const el = document.getElementById(targetId);
@@ -8205,7 +8234,7 @@
 
       let lastTime = 0;
 
-      if (!isPlaceholder) el.textContent = '';
+      if (!isPlaceholder) { el.textContent = ''; if (targetId === 'dynamicGreeting') fitGreetingFont(text); }
 
       else el.placeholder = '';
 
