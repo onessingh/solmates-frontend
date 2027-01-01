@@ -7560,6 +7560,79 @@
 
     ];
 
+    // Exam season (Dec, Jan, Jun, Jul) extra lines, mixed into the time-of-day sets
+    const EXAM_GREETINGS_MORNING = [
+
+      "Exam season hai! Subah ka revision pakka. 📝",
+
+      "Paper nazdeek hai, alarm se pehle utho! ⏰",
+
+      "Good Morning! Aaj PYQ phodna hai. 🔥",
+
+      "Exam wala mahina! Chai kam, revision zyada. ☕",
+
+      "Subah ka Brahmastra revision shuru! 🔱",
+
+      "Datesheet aa gayi? Plan bana lo! 📅",
+
+      "Morning champ! Aaj ek subject niptao. 🎯"
+
+    ];
+
+    const EXAM_GREETINGS_AFTERNOON = [
+
+      "Exam season! Dopahar me PYQ practice. 📝",
+
+      "Paper ki taiyari, neend baad me! 😴",
+
+      "Important topics tick karte jao! ✅",
+
+      "Dopahar ka mock test ho jaye? ⏱️",
+
+      "Revision aadha, confidence pura! 💪",
+
+      "Exam nazdeek, phone side me rakho! 📵",
+
+      "Ek chapter aur, phir break pakka. 📚"
+
+    ];
+
+    const EXAM_GREETINGS_EVENING = [
+
+      "Shaam ka revision, exam me kaam aayega! 🌇",
+
+      "Exam season hai, chai ke saath notes! ☕",
+
+      "Kal ka paper, aaj ki taiyari! 📝",
+
+      "PYQ solve kiya? Phir tension khatm. 🔥",
+
+      "Shaam ko Brahmastra dohra lo! 🔱",
+
+      "Important topics wali list kholo! 📌",
+
+      "Exam hall me phodna hai, abhi padho! 🎯"
+
+    ];
+
+    const EXAM_GREETINGS_NIGHT = [
+
+      "Exam ki raat, revision ki baat! 🌙",
+
+      "Paper kal hai? Neend thodi der baad. 📝",
+
+      "Raat bhar Brahmastra, subah paper phoda! 🔱",
+
+      "Last revision chal raha hai kya? 🔥",
+
+      "Exam season me neend bhi syllabus hai! 😴",
+
+      "Ek topic aur, phir sona pakka. 📚",
+
+      "Admit card ready? Ab revision karo! 🎫"
+
+    ];
+
 
 
     const SEARCH_SUGGESTIONS_MOBILE = [
@@ -7882,15 +7955,22 @@
 
     function startTypewriterLoop() {
 
-      const hour = new Date().getHours();
+      const now = new Date();
+
+      const hour = now.getHours();
 
       let list = GREETINGS_MORNING;
 
-      if (hour >= 12 && hour < 17) list = GREETINGS_AFTERNOON;
+      let examList = EXAM_GREETINGS_MORNING;
 
-      else if (hour >= 17 && hour < 21) list = GREETINGS_EVENING;
+      if (hour >= 12 && hour < 17) { list = GREETINGS_AFTERNOON; examList = EXAM_GREETINGS_AFTERNOON; }
 
-      else if (hour >= 21 || hour < 5) list = GREETINGS_NIGHT;
+      else if (hour >= 17 && hour < 21) { list = GREETINGS_EVENING; examList = EXAM_GREETINGS_EVENING; }
+
+      else if (hour >= 21 || hour < 5) { list = GREETINGS_NIGHT; examList = EXAM_GREETINGS_NIGHT; }
+
+      // Exam months: December, January, June, July
+      if ([11, 0, 5, 6].includes(now.getMonth())) list = list.concat(examList);
 
 
 
