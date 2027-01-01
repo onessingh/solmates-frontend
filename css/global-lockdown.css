@@ -223,7 +223,9 @@ ins.adsbygoogle[data-ad-format="autorelaxed"] {
   display: block !important;
   width: 100% !important;
   max-width: 970px !important;
-  min-height: auto !important;
+  /* Reserve the ad space up front so the page does not jump when the
+     ad fills (or stays empty): content below never moves. */
+  min-height: 300px !important;
   margin: 25px auto 20px auto !important;
   padding: 10px 14px !important;
   background: var(--bg-card, #ffffff) !important;
@@ -278,6 +280,7 @@ ins.adsbygoogle[data-ad-format="autorelaxed"] {
   .sol-ad-banner {
     width: 100% !important;
     max-width: 100% !important;
+    min-height: 320px !important;
     margin: 15px auto !important;
     padding: 8px 0 !important; /* Zero horizontal padding so ads have maximum room */
     border-radius: 10px !important;
@@ -331,4 +334,27 @@ ins.adsbygoogle[data-ad-format="autorelaxed"] {
 html { scroll-padding-bottom: calc(var(--sol-anchor-h, 0px) + 16px); }
 html.sol-anchor-on body {
   padding-bottom: calc(var(--sol-anchor-h, 0px) + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* ========== AD LAYOUT STABILITY: content never moves for an ad ==========
+   Ad-intent chips/links are kept out of cards and grids with the
+   google-anno-skip class (added in markup and by config.js for cards
+   rendered later). Ads still show in the reserved banner space and in
+   empty areas of the page — nothing is hidden, placement is stable.
+   Card text also stays centred even if a stray inline element appears. */
+.card > div, .main-option-card > div, .category-card > div,
+.subject-card > div, .notification-card > div {
+  width: 100%;
+  text-align: center;
+}
+.card h3, .card p, .main-option-card h3, .main-option-card p {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+/* Reserved banner: centre the ad in the reserved space so a shorter
+   creative does not leave the box looking broken or shift the label. */
+.sol-ad-banner ins.adsbygoogle { min-height: 250px !important; }
+@media (max-width: 768px) {
+  .sol-ad-banner ins.adsbygoogle { min-height: 270px !important; }
 }

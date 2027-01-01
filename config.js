@@ -426,7 +426,7 @@ if (typeof document !== "undefined") {
           if (!document.querySelector('link[href*="global-lockdown.css"]')) {
               const link = document.createElement('link');
               link.rel = 'stylesheet';
-              link.href = '/css/global-lockdown.css?v=99';
+              link.href = '/css/global-lockdown.css?v=100';
               document.head.appendChild(link);
           }
           // C. & D. Inject E-Notepad only if not on awareness page
@@ -455,6 +455,57 @@ if (typeof document !== "undefined") {
     }
           };
           updateThemeColor(localStorage.getItem('solmates_theme'));
+
+
+    // Keep AdSense ad-intent chips/links out of cards and grids: a chip
+    // inside a card pushes its text (e.g. "View Subjects") out of place.
+    // google-anno-skip is Google's documented opt-out for ad intents;
+    // banner/anchor ads in reserved/empty space are unaffected.
+    if (!window.__solAnnoSkipInit) {
+      window.__solAnnoSkipInit = true;
+      var skipSel = '.card, .main-option-card, .category-card, .subject-card,' +
+        ' .notification-card, .live-session-card, .timetable-card,' +
+        ' .tools-grid, .options-grid, .main-options-container, .grid,' +
+        ' header, nav, .navbar, .breadcrumb';
+      var markSkip = function (root) {
+        try {
+          if (root && root.nodeType === 1 && root.matches && root.matches(skipSel) &&
+              !root.classList.contains('sol-ad-banner')) {
+            root.classList.add('google-anno-skip');
+            if (!root.hasAttribute('data-no-auto-ads')) root.setAttribute('data-no-auto-ads', 'inside');
+          }
+          var scope = (root && root.querySelectorAll) ? root : document;
+          scope.querySelectorAll(skipSel).forEach(function (el) {
+            if (el.classList.contains('sol-ad-banner')) return;
+            el.classList.add('google-anno-skip');
+            if (!el.hasAttribute('data-no-auto-ads')) el.setAttribute('data-no-auto-ads', 'inside');
+          });
+        } catch (e) {}
+      };
+
+      // Reserve the bottom banner space up front (also in global-lockdown.css;
+      // repeated here so pages with an older cached stylesheet still hold
+      // the space and content below the banner never jumps when it fills).
+      try {
+        var st = document.createElement('style');
+        st.textContent = '.sol-ad-banner{min-height:300px!important}' +
+          '.sol-ad-banner ins.adsbygoogle{min-height:250px!important}' +
+          '@media(max-width:768px){.sol-ad-banner{min-height:320px!important}' +
+          '.sol-ad-banner ins.adsbygoogle{min-height:270px!important}}';
+        (document.head || document.documentElement).appendChild(st);
+      } catch (e) {}
+      markSkip(document);
+      document.addEventListener('DOMContentLoaded', function () { markSkip(document); });
+      // Cards rendered later (folders, subjects, notifications) get marked
+      // as soon as they appear, before ad intents can scan them.
+      try {
+        new MutationObserver(function (muts) {
+          muts.forEach(function (m) {
+            m.addedNodes.forEach(function (n) { if (n.nodeType === 1) markSkip(n); });
+          });
+        }).observe(document.documentElement, { childList: true, subtree: true });
+      } catch (e) {}
+    }
 
     // Keep floating buttons clear of ads while scrolling:
     // 1) In-page ad boxes: shift the button up so it stops above the ad
