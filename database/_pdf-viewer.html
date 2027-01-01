@@ -891,10 +891,21 @@
       if (!res.ok) throw new Error('Fetch status: ' + res.status);
       const pdfBytes = await res.arrayBuffer();
 
-      return await applySolmatesWatermark(pdfBytes);
+      return await applySolmatesWatermark(pdfBytes, isSimpleWatermarkDoc(title));
     }
 
-    async function applySolmatesWatermark(pdfBytes) {
+    function isSimpleWatermarkDoc(title) {
+      // TRINETRA / BRAHMASTRA folder PDFs: only a light Solmates mark
+      // at the top and bottom (no center diagonal). Folder path comes
+      // from the view page; title is a fallback for direct links.
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const hay = ((params.get('folder') || '') + ' ' + (title || params.get('title') || '')).toLowerCase();
+        return hay.includes('trinetra') || hay.includes('brahmastra');
+      } catch (e) { return false; }
+    }
+
+    async function applySolmatesWatermark(pdfBytes, simpleOnly) {
       // Load PDF directly into pdf-lib (binary-safe)
       const pdfDoc = await PDFLib.PDFDocument.load(pdfBytes, { ignoreEncryption: true });
       const pages = pdfDoc.getPages();
@@ -903,6 +914,30 @@
 
       for (const page of pages) {
         const { width, height } = page.getSize();
+
+        if (simpleOnly) {
+          // Simple top + bottom light Solmates watermark only
+          const mark = 'Solmates';
+          const markSize = 9;
+          const markWidth = fontRegular.widthOfTextAtSize(mark, markSize);
+          page.drawText(mark, {
+            x: (width - markWidth) / 2,
+            y: height - 18,
+            size: markSize,
+            font: fontRegular,
+            color: PDFLib.rgb(0.45, 0.45, 0.45),
+            opacity: 0.35,
+          });
+          page.drawText(mark, {
+            x: (width - markWidth) / 2,
+            y: 12,
+            size: markSize,
+            font: fontRegular,
+            color: PDFLib.rgb(0.45, 0.45, 0.45),
+            opacity: 0.35,
+          });
+          continue;
+        }
 
         // 1. Center Diagonal Watermark (Mathematically centered, clear & readable)
         const centerText = 'SOLMATES - solmates.in';
