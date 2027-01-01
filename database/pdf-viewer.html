@@ -916,25 +916,27 @@
         const { width, height } = page.getSize();
 
         if (simpleOnly) {
-          // Simple top + bottom light Solmates watermark only
+          // Simple top + bottom Solmates watermark only.
+          // Bold + darker so both marks stay clearly visible
+          // (the earlier light grey top mark was easy to miss).
           const mark = 'Solmates';
-          const markSize = 9;
-          const markWidth = fontRegular.widthOfTextAtSize(mark, markSize);
+          const markSize = 10.5;
+          const markWidth = fontBold.widthOfTextAtSize(mark, markSize);
           page.drawText(mark, {
             x: (width - markWidth) / 2,
-            y: height - 18,
+            y: height - 20,
             size: markSize,
-            font: fontRegular,
-            color: PDFLib.rgb(0.45, 0.45, 0.45),
-            opacity: 0.35,
+            font: fontBold,
+            color: PDFLib.rgb(0.32, 0.32, 0.32),
+            opacity: 0.62,
           });
           page.drawText(mark, {
             x: (width - markWidth) / 2,
-            y: 12,
+            y: 13,
             size: markSize,
-            font: fontRegular,
-            color: PDFLib.rgb(0.45, 0.45, 0.45),
-            opacity: 0.35,
+            font: fontBold,
+            color: PDFLib.rgb(0.32, 0.32, 0.32),
+            opacity: 0.62,
           });
           continue;
         }
