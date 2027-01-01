@@ -33,6 +33,36 @@ function humanize(s) {
     .replace(/\b\w/g, c => c.toUpperCase());
 }
 
+function cleanSegment(s) {
+  return String(s || '')
+    .replace(/\[(?:TIMER|LOCK)[^\]]*\]/gi, '')
+    .replace(/\s+/g, ' ').trim();
+}
+
+// Full hierarchy for the preview, e.g.
+// Semester 3 • One-Shot Notes • Core Courses • Business Ethics • TRINETRA
+// Sources, in order: ?path= (share button / view page), ?folder= (pdf viewer),
+// then whatever the link itself carries (semester + category + name).
+function hierarchy(q, semLabel, catLabel, title) {
+  const raw = q.get('path') || q.get('folder') || '';
+  let segs = raw.split(/\s*(?:\/|>|•|\|)\s*/).map(cleanSegment).filter(Boolean);
+  const drop = new Set(['solmates', 'database', 'sol database']);
+  if (semLabel) drop.add(semLabel.toLowerCase());
+  if (catLabel) drop.add(catLabel.toLowerCase());
+  segs = segs.filter(x => !drop.has(x.toLowerCase()) && !/^semester\s*\d+$/i.test(x));
+  // De-duplicate consecutive repeats.
+  segs = segs.filter((x, i) => i === 0 || x.toLowerCase() !== segs[i - 1].toLowerCase());
+
+  const crumbs = [];
+  if (semLabel) crumbs.push(semLabel);
+  if (catLabel) crumbs.push(catLabel);
+  for (const seg of segs) {
+    if (!crumbs.some(c => c.toLowerCase() === seg.toLowerCase())) crumbs.push(seg);
+  }
+  if (title && !crumbs.some(c => c.toLowerCase() === title.toLowerCase())) crumbs.push(title);
+  return crumbs;
+}
+
 function derive(url) {
   const q = url.searchParams;
   const parts = url.pathname.split('/').filter(Boolean)
@@ -43,7 +73,7 @@ function derive(url) {
   const semLabel = sem && /^[1-8]$/.test(sem) ? 'Semester ' + sem : '';
   const cat = CATEGORY[category];
 
-  let title = (q.get('title') || q.get('name') || '').trim();
+  let title = cleanSegment(q.get('title') || q.get('name') || '');
   let type = 'page', label = 'Solmates';
 
   if (parts.includes('office') || TOOL[last]) {
@@ -66,18 +96,24 @@ function derive(url) {
   }
 
   title = title.replace(/\s+/g, ' ').trim().slice(0, 110);
-  const detailParts = [];
-  if (cat && !title.toLowerCase().includes(cat[0].toLowerCase())) detailParts.push(cat[0]);
-  if (semLabel) detailParts.push(semLabel);
-  detailParts.push(type === 'tool' ? 'Free Online Tool for Students' : 'DU SOL MBA Study Material');
-  const detail = detailParts.join(' | ');
 
-  const description = type === 'tool'
-    ? title + ' on Solmates - free, works on your phone, no sign-up needed.'
-    : title + (semLabel ? ' (' + semLabel + ')' : '') +
-      ' - notes, PYQs, videos and study material for DU SOL MBA students on Solmates.';
+  let detail, description, ogTitle = title;
+  if (type === 'tool') {
+    detail = 'Free Online Tool for Students';
+    description = title + ' on Solmates - free, works on your phone, no sign-up needed.';
+  } else if (cat || semLabel || q.get('path') || q.get('folder')) {
+    const crumbs = hierarchy(q, semLabel, cat ? cat[0] : '', title);
+    const pathText = crumbs.join(' \u2022 ');
+    detail = crumbs.join(' / ');
+    description = pathText + ' - DU SOL MBA study material on Solmates.';
+    const ctx = [cat ? cat[0] : '', semLabel].filter(Boolean).join(', ');
+    if (ctx && !title.toLowerCase().includes(ctx.toLowerCase())) ogTitle = title + ' - ' + ctx;
+  } else {
+    detail = 'DU SOL MBA Study Material';
+    description = title + ' - notes, PYQs, videos and study material for DU SOL MBA students on Solmates.';
+  }
 
-  return { title, detail, description, type, label };
+  return { title, ogTitle, detail, description, type, label };
 }
 
 function esc(s) {
@@ -102,11 +138,17 @@ const SHARE_BUTTON = `
 <script>
 (function(){var b=document.getElementById('solmates-share-btn');if(!b)return;
 b.addEventListener('click',async function(){
- var data={title:document.title.replace(/\\s*\\|\\s*SOLMATES\\s*$/i,''),text:document.title,url:location.href};
+ var u=new URL(location.href);
+ var crumbs=[].map.call(document.querySelectorAll('#breadcrumb span'),function(e){return e.textContent.trim();}).filter(Boolean);
+ var existing=(u.searchParams.get('path')||'').split('/').filter(Boolean);
+ if(crumbs.length>1&&crumbs.length>=existing.length)u.searchParams.set('path',crumbs.join(' / '));
+ if(!u.searchParams.get('name')&&crumbs.length>1)u.searchParams.set('name',crumbs[crumbs.length-1]);
+ var label=crumbs.length>1?crumbs.join(' \u2022 '):document.title;
+ var data={title:label,text:label,url:u.href};
  try{ if(navigator.share){await navigator.share(data);return;} throw 0; }
  catch(e){ if(e&&e.name==='AbortError')return;
-  try{await navigator.clipboard.writeText(location.href);b.lastChild.textContent=' Link copied';
-   setTimeout(function(){b.lastChild.textContent=' Share';},2000);}catch(_){prompt('Copy this link:',location.href);} }
+  try{await navigator.clipboard.writeText(u.href);b.lastChild.textContent=' Link copied';
+   setTimeout(function(){b.lastChild.textContent=' Share';},2000);}catch(_){prompt('Copy this link:',u.href);} }
 });})();
 </script>`;
 
@@ -130,7 +172,7 @@ export async function onRequest(context) {
   if (!html.includes('</head>')) return new Response(html, response);
 
   const d = derive(url);
-  const displayTitle = /solmates/i.test(d.title) ? d.title : d.title + ' | SOLMATES';
+  const displayTitle = /solmates/i.test(d.ogTitle) ? d.ogTitle : d.ogTitle + ' | SOLMATES';
   const image = url.origin + '/og-image?title=' + encodeURIComponent(d.title) +
     '&detail=' + encodeURIComponent(d.detail) + '&type=' + d.type +
     '&label=' + encodeURIComponent(d.label);

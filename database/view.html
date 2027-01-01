@@ -2375,7 +2375,7 @@
           if (isLocked && !isAdmin) return alert((_timer && _timer.unlockAt && _timer.unlockAt > Date.now()) ? ("Locked. Unlocks on " + fmtIST(_timer.unlockAt)) : "Locked.");
           card.classList.add('card-tap-feedback');
           navStack.push({ name: cleanFolderName(f.name), folderId: fId }); folderId = fId;
-          history.pushState({ stack: [...navStack], folderId, semester }, "", window.location.pathname + `?category=${CATEGORY}&semester=${semester}&folderId=${fId}&name=${encodeURIComponent(cleanFolderName(f.name))}`);
+          history.pushState({ stack: [...navStack], folderId, semester }, "", window.location.pathname + `?category=${CATEGORY}&semester=${semester}&folderId=${fId}&name=${encodeURIComponent(cleanFolderName(f.name))}&path=${encodeURIComponent(navStack.map(n => n.name).join(' / '))}`);
           updateBreadcrumb();
           showSolLoader('book');
           clearTimeout(window._folderOpenTimer);
@@ -2635,7 +2635,7 @@
       const target = navStack[navStack.length - 1];
       folderId = target.folderId;
       const targetName = encodeURIComponent(target.name);
-      history.pushState({ stack: [...navStack], folderId, semester }, "", window.location.pathname + `?category=${CATEGORY}&semester=${semester}&folderId=${folderId || ''}&name=${targetName}`);
+      history.pushState({ stack: [...navStack], folderId, semester }, "", window.location.pathname + `?category=${CATEGORY}&semester=${semester}&folderId=${folderId || ''}&name=${targetName}&path=${encodeURIComponent(navStack.map(n => n.name).join(' / '))}`);
       updateBreadcrumb();
       showSolLoader(folderId ? 'book' : 'folder');
       loadContent();

@@ -104,7 +104,7 @@ function wrap(text, scale, maxWidth, maxLines) {
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const title = clean(url.searchParams.get('title') || 'Solmates', 110).toUpperCase();
-  const detail = clean(url.searchParams.get('detail') || 'DU SOL MBA Study Material', 90).toUpperCase();
+  const detail = clean(url.searchParams.get('detail') || 'DU SOL MBA Study Material', 160).toUpperCase();
   const type = clean(url.searchParams.get('type') || 'page', 16).toLowerCase();
   const typeLabel = clean(url.searchParams.get('label') || type, 24).toUpperCase();
   const accent = TYPE_COLOR[type] !== undefined ? TYPE_COLOR[type] : 3;
@@ -162,9 +162,15 @@ export async function onRequestGet(context) {
   for (const line of lines) { drawText(line, 104, ty, scale, 5); ty += lineH; }
 
   // Detail + footer.
-  rect(104, 478, 120, 7, accent);
-  const dScale = textWidth(detail, 4) <= 980 ? 4 : 3;
-  drawText(detail, 104, 502, dScale, 6);
+  rect(104, 462, 120, 7, accent);
+  // Detail is the full path (Semester / Section / Group / Subject / Item):
+  // wrap it over up to two lines so the whole hierarchy stays readable.
+  let dScale = 4, dLines = wrap(detail, 4, 980, 2);
+  if (dLines.some(l => textWidth(l, 4) > 980) || dLines.length > 1) {
+    dScale = 3; dLines = wrap(detail, 3, 980, 2);
+  }
+  let dy = dLines.length > 1 ? 486 : 502;
+  for (const line of dLines) { drawText(line, 104, dy, dScale, 6); dy += 7 * dScale + 12; }
 
   const png = await encodePng(px);
   return new Response(png, {
