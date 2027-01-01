@@ -5,21 +5,16 @@
 
 const W = 1200, H = 630;
 // Palette-indexed PNG: flat colours compress to a small file.
+// Brand palette sampled from preview.png: white, navy, gold, grey.
 const PALETTE = [
-  [11, 18, 38],    // 0 deep navy
-  [17, 32, 64],    // 1 navy
-  [23, 48, 92],    // 2 blue
-  [250, 204, 21],  // 3 gold
-  [245, 158, 11],  // 4 amber
-  [255, 255, 255], // 5 white
-  [191, 219, 254], // 6 light blue
-  [30, 64, 120],   // 7 card blue
-  [148, 197, 255], // 8 sky
-  [16, 185, 129],  // 9 green
-  [244, 114, 182], // 10 pink
-  [167, 139, 250], // 11 violet
+  [254, 254, 254], // 0 white background
+  [27, 53, 85],    // 1 Solmates navy (logo, SOLMATES, title)
+  [200, 159, 72],  // 2 Solmates gold (inner ring, tagline, accents)
+  [110, 110, 110], // 3 grey (detail path, footer)
+  [222, 222, 222], // 4 light divider line
+  [255, 255, 255], // 5 white text on navy pill
 ];
-const TYPE_COLOR = { tool: 9, folder: 3, item: 10, video: 10, page: 8, notes: 11, pyqs: 4 };
+const TYPE_COLOR = { tool: 2, folder: 2, item: 2, video: 2, page: 2, notes: 2, pyqs: 2 };
 
 // Compact 5x7 pixel font (uppercase). Rows top->bottom, '#' = pixel.
 const FONT = {
@@ -132,45 +127,83 @@ module.exports = async (req, res) => {
     return cx - x;
   }
 
-  // Background: navy bands + soft circles + gold base line.
-  for (let y = 0; y < H; y++) rect(0, y, W, 1, y < 210 ? 1 : (y < 470 ? 0 : 1));
-  circle(1085, 70, 190, 2); circle(1085, 70, 130, 7); circle(90, 590, 150, 2);
-  rect(0, H - 14, W, 14, accent);
-  rect(64, 64, 1072, 502, 7);
-  rect(64, 64, 1072, 6, accent);
+  // White Solmates style (preview.png): white ground, navy + gold only,
+  // centred logo, SOLMATES wordmark, gold tagline, then the link details.
+  const ring = (cx, cy, r, t, c) => {
+    for (let j = cy - r - t; j <= cy + r + t; j++)
+      for (let i = cx - r - t; i <= cx + r + t; i++) {
+        const d = Math.sqrt((i - cx) * (i - cx) + (j - cy) * (j - cy));
+        if (d >= r - t / 2 && d <= r + t / 2) set(i, j, c);
+      }
+  };
+  const line = (x1, y1, x2, y2, t, c) => {
+    const steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1);
+    for (let k = 0; k <= steps; k++)
+      circle(Math.round(x1 + (x2 - x1) * k / steps), Math.round(y1 + (y2 - y1) * k / steps), Math.floor(t / 2), c);
+  };
+  const drawCentered = (text, y, scale, color, spacing) => {
+    const extra = spacing || 0;
+    const w = textWidth(text, scale) + extra * Math.max(text.length - 1, 0);
+    let cx = Math.round((W - w) / 2);
+    for (const ch of text) { drawText(ch, cx, y, scale, color); cx += 6 * scale + extra; }
+    return w;
+  };
 
-  // Brand row.
-  circle(118, 128, 30, accent);
-  drawText('S', 103, 107, 6, 0);
-  drawText('SOLMATES', 168, 108, 7, 5);
-  drawText('SOLMATES.IN', 168, 162, 3, 6);
+  rect(0, 0, W, H, 0);
+  // Thin double frame, echoing the logo's navy + gold rings.
+  rect(26, 26, W - 52, 3, 1); rect(26, H - 29, W - 52, 3, 1);
+  rect(26, 26, 3, H - 52, 1); rect(W - 29, 26, 3, H - 52, 1);
+  rect(36, 36, W - 72, 2, 2); rect(36, H - 38, W - 72, 2, 2);
+  rect(36, 36, 2, H - 72, 2); rect(W - 38, 36, 2, H - 72, 2);
 
-  // Type pill (right aligned).
-  const pillScale = 4;
-  const pillW = textWidth(typeLabel, pillScale) + 44;
-  rect(W - 104 - pillW, 100, pillW, 56, accent);
-  drawText(typeLabel, W - 104 - pillW + 22, 112, pillScale, 0);
+  // Logo: navy outer ring, gold inner ring, open book with mast and dots.
+  const lx = 600, ly = 104;
+  ring(lx, ly, 50, 6, 1);
+  ring(lx, ly, 40, 4, 2);
+  circle(lx, ly - 29, 5, 2);                       // gold dot on top
+  line(lx, ly - 23, lx, ly + 6, 4, 1);             // mast
+  line(lx, ly - 10, lx - 24, ly - 2, 3, 1);        // left arm
+  line(lx, ly - 10, lx + 24, ly - 2, 3, 1);        // right arm
+  circle(lx - 27, ly - 1, 5, 1); circle(lx + 27, ly - 1, 5, 1);
+  // Open book outline.
+  line(lx - 30, ly + 3, lx - 30, ly + 22, 5, 1);
+  line(lx + 30, ly + 3, lx + 30, ly + 22, 5, 1);
+  line(lx - 30, ly + 22, lx, ly + 32, 5, 1);
+  line(lx + 30, ly + 22, lx, ly + 32, 5, 1);
+  line(lx, ly + 12, lx, ly + 32, 4, 1);
+  line(lx - 30, ly + 3, lx, ly + 12, 4, 1);
+  line(lx + 30, ly + 3, lx, ly + 12, 4, 1);
 
-  // Title: pick the largest scale that fits in <=3 lines.
-  let scale = 11, lines = [];
-  for (const s of [10, 9, 8, 7, 6, 5]) {
-    scale = s; lines = wrap(title, s, 980, 3);
-    if (lines.every(l => textWidth(l, s) <= 980)) break;
+  // Wordmark + tagline, as in preview.png.
+  drawCentered('SOLMATES', 166, 7, 1, 10);
+  const tagW = drawCentered('LEARN . LEAD . BELONG', 228, 3, 2, 6);
+  const tagX = Math.round((W - tagW) / 2);
+  rect(tagX - 64, 238, 44, 3, 2); rect(tagX + tagW + 20, 238, 44, 3, 2);
+  rect(400, 262, 400, 2, 4);
+
+  // Section pill: navy with white text, centred.
+  const pillScale = 3;
+  const pillW = textWidth(typeLabel, pillScale) + 48;
+  rect(Math.round((W - pillW) / 2), 276, pillW, 42, 1);
+  drawCentered(typeLabel, 287, pillScale, 5, 2);
+
+  // Title: navy, centred, largest scale that fits in <=2 lines.
+  let scale = 8, lines = [];
+  for (const sc of [8, 7, 6, 5, 4]) {
+    scale = sc; lines = wrap(title, sc, 1020, 2);
+    if (lines.every(l => textWidth(l, sc) <= 1020)) break;
   }
-  const lineH = 7 * scale + 20;
-  let ty = 348 - Math.floor((lines.length * lineH) / 2);
-  for (const line of lines) { drawText(line, 104, ty, scale, 5); ty += lineH; }
+  const lineH = 7 * scale + 16;
+  let ty = 336;
+  for (const lineText of lines) { drawCentered(lineText, ty, scale, 1, 2); ty += lineH; }
 
-  // Detail + footer.
-  rect(104, 462, 120, 7, accent);
-  // Detail is the full path (Semester / Section / Group / Subject / Item):
-  // wrap it over up to two lines so the whole hierarchy stays readable.
-  let dScale = 4, dLines = wrap(detail, 4, 980, 2);
-  if (dLines.some(l => textWidth(l, 4) > 980) || dLines.length > 1) {
-    dScale = 3; dLines = wrap(detail, 3, 980, 2);
-  }
-  let dy = dLines.length > 1 ? 486 : 502;
-  for (const line of dLines) { drawText(line, 104, dy, dScale, 6); dy += 7 * dScale + 12; }
+  // Detail: full path in grey, centred, up to two lines.
+  let dScale = detail.length > 64 ? 2 : 3;
+  let dLines = wrap(detail, dScale, 940, 2);
+  let dy = Math.max(ty + 12, 468);
+  for (const lineText of dLines) { drawCentered(lineText, dy, dScale, 3, 2); dy += 7 * dScale + 10; }
+
+  drawCentered('SOLMATES.IN', H - 58, 3, 2, 6);
 
   const png = await encodePng(px);
   res.setHeader('Content-Type', 'image/png');
