@@ -34,6 +34,8 @@ const TOOL = {
 const PAGE_FILES = {
   view: ['database', '_view.html'],
   'pdf-viewer': ['database', '_pdf-viewer.html'],
+  player: ['database', 'player.html'],
+  'video-viewer': ['database', 'video-viewer.html'],
   'youtube-content': ['database', '_youtube-content.html'],
   'folder-content': ['database', '_folder-content.html'],
   'elearning-subjects': ['database', 'elearning-subjects.html'],
@@ -104,6 +106,11 @@ function derive(q) {
   } else if (page === 'pdf-viewer') {
     type = 'item'; label = cat ? cat[0] : 'PDF';
     if (!title) title = 'Study Material PDF';
+  } else if (page === 'player' || page === 'video-viewer') {
+    // Video link carries title/semester/category/folder from the view
+    // page; never fall back to the static "Video Viewer" page title.
+    type = 'video'; label = cat ? cat[0] : 'YouTube Videos';
+    if (!title || /^video viewer$/i.test(title)) title = label;
   } else if (page === 'youtube-content' || category.includes('youtube')) {
     type = 'video'; label = 'YouTube Videos';
     if (!title) title = cat ? cat[0] : 'YouTube Videos';
