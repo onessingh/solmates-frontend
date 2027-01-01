@@ -648,13 +648,17 @@
 
       color: white;
 
-      font-size: 8px;
+      font-size: 9px;
 
-      width: 14px;
+      min-width: 16px;
 
-      height: 14px;
+      height: 16px;
 
-      border-radius: 50%;
+      padding: 0 4px;
+
+      box-sizing: border-box;
+
+      border-radius: 999px;
 
       display: flex;
 
@@ -10368,275 +10372,196 @@
 
      */
 
-    let _notifFetchTimer = null;
-
-    async function fetchNotificationCount() {
-
-      // Debounce: prevent multiple calls within 2 seconds
-
-      if (_notifFetchTimer) return;
-
-      _notifFetchTimer = setTimeout(() => { _notifFetchTimer = null; }, 2000);
-
-      const badge = document.querySelector('.notification-badge');
-
-      if (!badge) return;
-
-
-
-      window._pendingUnreadKeys = []; // Store unread keys globally
-
-      const seenIds = safeJSONParse(localStorage.getItem('seen_sol_notifications'), []);
-
-
-
-      const twentyFourHoursAgo = Date.now() - (24 * 60 * 60 * 1000);
-
-
-
-      try {
-
-        let newCount = 0;
-
-
-
-        // v74.8: Identical date parsing logic to notification.html
-
-        const parseNoticeDate = (dateStr, title = '') => {
-
-          let ds = dateStr;
-
-          if (!ds || ds === 'None' || ds === 'null' || isNaN(new Date(ds).getTime())) {
-
-            const titleMatch = String(title).match(/\[(\d{1,2}[-/]\d{1,2}[-/]\d{2,4})\]/);
-
-            if (titleMatch) ds = titleMatch[1].replace(/\//g, '-');
-
-            else if (!ds || ds === 'None' || ds === 'null') return new Date(NaN);
-
-          }
-
-          if (ds.includes('-')) {
-
-            const parts = ds.split('-');
-
-            if (parts[0].length === 4) return new Date(ds);
-
-            if (parts[2].length === 4) return new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
-
-          }
-
-          return new Date(ds);
-
-        };
-
-
-
-        // v74.8: Identical unique key normalization
-
-        const normalize = (t) => String(t || '').replace(/\[\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\]/g, '').replace(/\s+/g, ' ').trim();
-
-
-
-        // [v816.5] 8s timeout so Render cold-start never freezes mobile tab
-
-        const _nc = new AbortController();
-
-        const _nt = setTimeout(() => _nc.abort(), 8000);
-
-        const res = await fetch(`${window.PRODUCTION_API_URL || 'https://solmates-backend-w27e.onrender.com/api'}/sol/notifications/all`, { signal: _nc.signal }).then(res => res.json()).catch(() => ({ success: false }));
-
-        clearTimeout(_nt);
-
-        if (res.success && res.data) {
-
-          const manualStr = localStorage.getItem('sol_subscribed_sems');
-
-          let allowedSems = ['all'];
-
-          if (manualStr) {
-
-            try { allowedSems = JSON.parse(manualStr); } catch (e) { }
-
-          } else {
-
-            const activeSem = localStorage.getItem('solmates_active_semester');
-
-            if (activeSem) allowedSems = [activeSem];
-
-          }
-
-          if (!allowedSems.includes('all') && !allowedSems.includes('0')) allowedSems.push('0');
-
-
-
-          const dedupeMap = new Map();
-
-          res.data.forEach(item => {
-
-            const itemSem = String(item.semester || '0');
-
-            if (!allowedSems.includes('all') && !allowedSems.includes(itemSem)) return;
-
-
-
-            const isLive = !!((item.description && item.description.includes('MBA Live Class')) || 
-
-                              (item.title && item.title.toLowerCase().includes('live class')));
-
-            
-
-            if (!isLive) {
-
-              const key = item.title ? `reg_${itemSem}_${normalize(item.title)}` : (item.id || item._id);
-
-              dedupeMap.set(key, item);
-
-            } else {
-
-              const dateObj = parseNoticeDate(item.date, item.title);
-
-              const dayKey = isNaN(dateObj.getTime()) ? 'no-date' : new Date(dateObj).setHours(0,0,0,0);
-
-              const key = `live_${itemSem}_${normalize(item.title)}_${dayKey}`;
-
-              const existing = dedupeMap.get(key);
-
-              const hasLink = item.link && item.link !== "#pending" && item.link !== "#";
-
-              if (!existing || hasLink) dedupeMap.set(key, item);
-
-            }
-
-          });
-
-
-
-          const unreadItems = Array.from(dedupeMap.values()).filter(item => {
-
-            const itemLink = (item.link || '').trim();
-
-            const uniqueKey = (itemLink && itemLink !== "#pending" && itemLink !== "#") ? itemLink : `title-${normalize(item.title)}`;
-
-            const dateObj = parseNoticeDate(item.date, item.title);
-
-            const itemTime = dateObj.getTime();
-
-
-
-            // "NEW" logic: Less than 24h old AND never seen before
-
-            const isNewBadgeShown = !isNaN(itemTime) && (Date.now() - itemTime < 24 * 60 * 60 * 1000);
-
-            const isUnseen = !seenIds.includes(uniqueKey);
-
-
-
-            if (isNewBadgeShown && isUnseen) {
-
-              window._pendingUnreadKeys.push(uniqueKey);
-
-              return true;
-
-            }
-
-            return false;
-
-          });
-
-          newCount = unreadItems.length;
-
+    // ===== Notification badge: shared canonical key (identical in index.html + notification.html) =====
+    // One key per notification on both pages, so opening the notification page
+    // always clears the home badge, and a newly added notice counts even when
+    // its notice/event date is old (no 24-hour date gate).
+    function solNotifNormTitle(t) {
+      return String(t || '')
+        .replace(/\[\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\]/g, '')
+        .replace(/\(\s*\d{4}-\d{2}-\d{2}T.*?\)/gi, '')
+        .replace(/\(\d{1,2}\s*:\s*\d{2}.*?\d{1,2}\s*:\s*\d{2}.*?\)/gi, '')
+        .replace(/\(\d{1,2}\s*:\s*\d{2}.*?\)/gi, '')
+        .toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+    function solNotifDatePart(item) {
+      const cands = [item && item.date];
+      const m = String((item && item.title) || '').match(/\[(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})\]/);
+      if (m) cands.push(`${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`);
+      cands.push(item && item.scheduledAt);
+      for (const c of cands) {
+        if (!c || c === 'None' || c === 'null') continue;
+        let ds = String(c).trim();
+        const p = ds.split('-');
+        if (p.length === 3 && p[0].length !== 4 && p[2].length === 4) ds = `${p[2]}-${p[1]}-${p[0]}`;
+        const d = new Date(ds);
+        if (!isNaN(d.getTime())) {
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
-
-
-
-        if (newCount > 0) {
-
-          badge.textContent = newCount;
-
-          badge.style.display = 'flex';
-
-        } else {
-
-          badge.style.display = 'none';
-
-        }
-
-      } catch (error) {
-
-        console.error('[NOTIFICATIONS] Count sync error:', error);
-
-        badge.style.display = 'none';
-
       }
-
+      return '';
+    }
+    function solNotifKey(item) {
+      const sem = String((item && item.semester) ?? '0').trim() || '0';
+      const title = solNotifNormTitle(item && item.title);
+      if (title) return `n2:${sem}:${title}:${solNotifDatePart(item)}`;
+      const link = String((item && item.link) || '').trim();
+      if (link && link !== '#' && link !== '#pending') return `n2:${sem}:link:${link.split('?')[0].replace(/\/+$/, '')}`;
+      return `n2:${sem}:id:${(item && (item.id || item._id)) || 'unknown'}`;
+    }
+    function solNotifSeenSet() {
+      try {
+        const v = JSON.parse(localStorage.getItem('seen_sol_notifications') || '[]');
+        return new Set(Array.isArray(v) ? v : []);
+      } catch (e) { return new Set(); }
+    }
+    function solNotifMarkSeen(items) {
+      const seen = solNotifSeenSet();
+      let changed = false;
+      (items || []).forEach(it => {
+        const k = typeof it === 'string' ? it : solNotifKey(it);
+        if (k && !seen.has(k)) { seen.add(k); changed = true; }
+      });
+      if (changed) {
+        try { localStorage.setItem('seen_sol_notifications', JSON.stringify(Array.from(seen).slice(-500))); } catch (e) {}
+      }
+      return seen;
+    }
+    // One-time migration to canonical keys: existing notices become the
+    // baseline (badge does not suddenly show every old notice), except ones
+    // that were genuinely unread under the old logic stay unread.
+    function solNotifBaseline(items) {
+      try {
+        if (localStorage.getItem('sol_notif_badge_v2') === '1') return;
+        const oldSeen = solNotifSeenSet();
+        const lastRead = parseInt(localStorage.getItem('last_read_notifications') || '0', 10) || 0;
+        const hadHistory = oldSeen.size > 0 || lastRead > 0;
+        const now = Date.now();
+        const toMark = [];
+        (items || []).forEach(item => {
+          if (!hadHistory) { toMark.push(item); return; }
+          const link = String((item && item.link) || '').trim();
+          const strong = String((item && item.title) || '')
+            .replace(/\[\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\]/g, '')
+            .replace(/\(\s*\d{4}-\d{2}-\d{2}T.*?\)/gi, '')
+            .replace(/\(\d{1,2}\s*:\s*\d{2}.*?\d{1,2}\s*:\s*\d{2}.*?\)/gi, '')
+            .replace(/\(\d{1,2}\s*:\s*\d{2}.*?\)/gi, '')
+            .replace(/\s+/g, ' ').trim();
+          const wasSeen = (link && oldSeen.has(link)) ||
+            Array.from(oldSeen).some(k => k === `title-${strong}` || k.startsWith(`title-${strong}-`));
+          const dp = solNotifDatePart(item);
+          const t = dp ? new Date(dp + 'T12:00:00').getTime() : NaN;
+          const created = Date.parse((item && (item.createdAt || item.created_at || item.updatedAt)) || '');
+          const keepUnread = !wasSeen && (
+            (!isNaN(created) && lastRead && created > lastRead) ||
+            (!isNaN(t) && t > now - 7 * 24 * 60 * 60 * 1000 && t < now + 7 * 24 * 60 * 60 * 1000 && (!lastRead || t > lastRead - 24 * 60 * 60 * 1000))
+          );
+          if (!keepUnread) toMark.push(item);
+        });
+        solNotifMarkSeen(toMark);
+        localStorage.setItem('sol_notif_badge_v2', '1');
+      } catch (e) {}
     }
 
+    let _notifFetchInFlight = false;
+    let _notifFetchQueued = false;
 
+    function renderNotificationBadge(count) {
+      const badge = document.querySelector('.notification-badge');
+      if (!badge) return;
+      if (count > 0) {
+        badge.textContent = count > 9 ? '9+' : String(count);
+        badge.style.display = 'flex';
+      } else {
+        badge.textContent = '0';
+        badge.style.display = 'none';
+      }
+    }
 
-    /**
+    async function fetchNotificationCount(forceRefresh = false) {
+      const badge = document.querySelector('.notification-badge');
+      if (!badge) return;
+      if (_notifFetchInFlight) { _notifFetchQueued = _notifFetchQueued || forceRefresh; return; }
+      _notifFetchInFlight = true;
+      try {
+        let data = null;
+        // 60s session cache: home revisits recount against seen keys with
+        // zero backend requests; realtime events force a fresh fetch.
+        if (!forceRefresh) {
+          try {
+            const cached = JSON.parse(sessionStorage.getItem('sol_notif_all_cache') || 'null');
+            if (cached && Array.isArray(cached.data) && Date.now() - cached.t < 60000) data = cached.data;
+          } catch (e) {}
+        }
+        if (!data) {
+          const _nc = new AbortController();
+          const _nt = setTimeout(() => _nc.abort(), 8000);
+          const res = await fetch(`${window.PRODUCTION_API_URL || 'https://api.solmates.in/api'}/sol/notifications/all`, { signal: _nc.signal })
+            .then(r => r.json()).catch(() => null);
+          clearTimeout(_nt);
+          // On failure keep the current badge instead of hiding it.
+          if (!res || !res.success || !Array.isArray(res.data)) return;
+          data = res.data;
+          try { sessionStorage.setItem('sol_notif_all_cache', JSON.stringify({ t: Date.now(), data })); } catch (e) {}
+        }
 
-     * Mark all as read and navigate
+        solNotifBaseline(data);
+        const seen = solNotifSeenSet();
 
-     */
+        const manualStr = localStorage.getItem('sol_subscribed_sems');
+        let allowedSems = ['all'];
+        if (manualStr) {
+          try { allowedSems = JSON.parse(manualStr); } catch (e) {}
+        } else {
+          const activeSem = localStorage.getItem('solmates_active_semester');
+          if (activeSem) allowedSems = [String(activeSem)];
+        }
+        if (!Array.isArray(allowedSems) || allowedSems.length === 0) allowedSems = ['all'];
+        allowedSems = allowedSems.map(String);
+        if (!allowedSems.includes('all') && !allowedSems.includes('0')) allowedSems.push('0');
+
+        const todayStart = new Date().setHours(0, 0, 0, 0);
+        const unreadKeys = new Set();
+        data.forEach(item => {
+          if (!item || item.folderId === 'AWARENESS') return;
+          const itemSem = String(item.semester ?? '0').trim() || '0';
+          if (!allowedSems.includes('all') && !allowedSems.includes(itemSem)) return;
+          // Past live classes are not unread notices.
+          const isLive = !!((item.description && item.description.toLowerCase().includes('live class')) ||
+                            (item.title && (item.title.toLowerCase().includes('[live]') || /\[\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\]/.test(item.title))) ||
+                            (item.link && (item.link.includes('teams.microsoft') || item.link.includes('vcs.php') || item.link.includes('zoom.us') || item.link.includes('meet.google'))));
+          if (isLive) {
+            const dp = solNotifDatePart(item);
+            if (dp && new Date(dp + 'T12:00:00').getTime() < todayStart) return;
+          }
+          const key = solNotifKey(item);
+          if (!seen.has(key)) unreadKeys.add(key);
+        });
+        window._pendingUnreadKeys = Array.from(unreadKeys);
+        renderNotificationBadge(unreadKeys.size);
+      } catch (error) {
+        console.error('[NOTIFICATIONS] Count sync error:', error);
+      } finally {
+        _notifFetchInFlight = false;
+        if (_notifFetchQueued) {
+          const force = _notifFetchQueued === true;
+          _notifFetchQueued = false;
+          setTimeout(() => fetchNotificationCount(force), 300);
+        }
+      }
+    }
 
     function goToNotifications() {
-
       if (isLongPressActive) {
-
         isLongPressActive = false;
-
         return;
-
       }
-
-      localStorage.setItem('last_read_notifications', Date.now());
-
-      
-
-      // [v816.1] Instantly clear any "ghost" badges by marking all calculated unread items as seen
-
-      if (window._pendingUnreadKeys && window._pendingUnreadKeys.length > 0) {
-
-        let seenIds = safeJSONParse(localStorage.getItem('seen_sol_notifications'), []);
-
-        let updated = false;
-
-        window._pendingUnreadKeys.forEach(k => {
-
-          if (!seenIds.includes(k)) {
-
-            seenIds.push(k);
-
-            updated = true;
-
-          }
-
-        });
-
-        if (updated) {
-
-          if (seenIds.length > 200) seenIds = seenIds.slice(-200);
-
-          localStorage.setItem('seen_sol_notifications', JSON.stringify(seenIds));
-
-        }
-
-      }
-
-
-
-      const badge = document.querySelector('.notification-badge');
-
-      if (badge) badge.style.display = 'none';
-
-
-
+      // Hide instantly; the notification page marks everything seen once it
+      // has actually loaded, so NEW badges still show there and a failed
+      // load does not silently clear the badge.
+      renderNotificationBadge(0);
       window.location.href = '/notification';
-
     }
-
-
 
     /**
 
@@ -10778,7 +10703,7 @@
 
           if (data.type === 'notifications' || data.type === 'classes') {
 
-            fetchNotificationCount();
+            fetchNotificationCount(true);
 
           }
 
@@ -10798,9 +10723,17 @@
 
     window.addEventListener('pageshow', (event) => {
 
-      setTimeout(fetchNotificationCount, 1000);
+      setTimeout(() => fetchNotificationCount(false), event && event.persisted ? 300 : 1000);
 
     });
+
+    document.addEventListener('visibilitychange', () => {
+
+      if (!document.hidden) fetchNotificationCount(false);
+
+    });
+
+    window.addEventListener('focus', () => fetchNotificationCount(false));
 
 
 

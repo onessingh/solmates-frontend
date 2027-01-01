@@ -1986,10 +1986,101 @@
       }
     }
 
-    const NOTIF_APP_CACHE_VER = 'v956';
+    const NOTIF_APP_CACHE_VER = 'v957';
     if (localStorage.getItem('sol_notif_cache_ver') !== NOTIF_APP_CACHE_VER) {
       purgeNotificationCaches();
       localStorage.setItem('sol_notif_cache_ver', NOTIF_APP_CACHE_VER);
+    }
+
+    // ===== Notification badge: shared canonical key (identical in index.html + notification.html) =====
+    // One key per notification on both pages, so opening the notification page
+    // always clears the home badge, and a newly added notice counts even when
+    // its notice/event date is old (no 24-hour date gate).
+    function solNotifNormTitle(t) {
+      return String(t || '')
+        .replace(/\[\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\]/g, '')
+        .replace(/\(\s*\d{4}-\d{2}-\d{2}T.*?\)/gi, '')
+        .replace(/\(\d{1,2}\s*:\s*\d{2}.*?\d{1,2}\s*:\s*\d{2}.*?\)/gi, '')
+        .replace(/\(\d{1,2}\s*:\s*\d{2}.*?\)/gi, '')
+        .toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+    function solNotifDatePart(item) {
+      const cands = [item && item.date];
+      const m = String((item && item.title) || '').match(/\[(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})\]/);
+      if (m) cands.push(`${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`);
+      cands.push(item && item.scheduledAt);
+      for (const c of cands) {
+        if (!c || c === 'None' || c === 'null') continue;
+        let ds = String(c).trim();
+        const p = ds.split('-');
+        if (p.length === 3 && p[0].length !== 4 && p[2].length === 4) ds = `${p[2]}-${p[1]}-${p[0]}`;
+        const d = new Date(ds);
+        if (!isNaN(d.getTime())) {
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+      }
+      return '';
+    }
+    function solNotifKey(item) {
+      const sem = String((item && item.semester) ?? '0').trim() || '0';
+      const title = solNotifNormTitle(item && item.title);
+      if (title) return `n2:${sem}:${title}:${solNotifDatePart(item)}`;
+      const link = String((item && item.link) || '').trim();
+      if (link && link !== '#' && link !== '#pending') return `n2:${sem}:link:${link.split('?')[0].replace(/\/+$/, '')}`;
+      return `n2:${sem}:id:${(item && (item.id || item._id)) || 'unknown'}`;
+    }
+    function solNotifSeenSet() {
+      try {
+        const v = JSON.parse(localStorage.getItem('seen_sol_notifications') || '[]');
+        return new Set(Array.isArray(v) ? v : []);
+      } catch (e) { return new Set(); }
+    }
+    function solNotifMarkSeen(items) {
+      const seen = solNotifSeenSet();
+      let changed = false;
+      (items || []).forEach(it => {
+        const k = typeof it === 'string' ? it : solNotifKey(it);
+        if (k && !seen.has(k)) { seen.add(k); changed = true; }
+      });
+      if (changed) {
+        try { localStorage.setItem('seen_sol_notifications', JSON.stringify(Array.from(seen).slice(-500))); } catch (e) {}
+      }
+      return seen;
+    }
+    // One-time migration to canonical keys: existing notices become the
+    // baseline (badge does not suddenly show every old notice), except ones
+    // that were genuinely unread under the old logic stay unread.
+    function solNotifBaseline(items) {
+      try {
+        if (localStorage.getItem('sol_notif_badge_v2') === '1') return;
+        const oldSeen = solNotifSeenSet();
+        const lastRead = parseInt(localStorage.getItem('last_read_notifications') || '0', 10) || 0;
+        const hadHistory = oldSeen.size > 0 || lastRead > 0;
+        const now = Date.now();
+        const toMark = [];
+        (items || []).forEach(item => {
+          if (!hadHistory) { toMark.push(item); return; }
+          const link = String((item && item.link) || '').trim();
+          const strong = String((item && item.title) || '')
+            .replace(/\[\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\]/g, '')
+            .replace(/\(\s*\d{4}-\d{2}-\d{2}T.*?\)/gi, '')
+            .replace(/\(\d{1,2}\s*:\s*\d{2}.*?\d{1,2}\s*:\s*\d{2}.*?\)/gi, '')
+            .replace(/\(\d{1,2}\s*:\s*\d{2}.*?\)/gi, '')
+            .replace(/\s+/g, ' ').trim();
+          const wasSeen = (link && oldSeen.has(link)) ||
+            Array.from(oldSeen).some(k => k === `title-${strong}` || k.startsWith(`title-${strong}-`));
+          const dp = solNotifDatePart(item);
+          const t = dp ? new Date(dp + 'T12:00:00').getTime() : NaN;
+          const created = Date.parse((item && (item.createdAt || item.created_at || item.updatedAt)) || '');
+          const keepUnread = !wasSeen && (
+            (!isNaN(created) && lastRead && created > lastRead) ||
+            (!isNaN(t) && t > now - 7 * 24 * 60 * 60 * 1000 && t < now + 7 * 24 * 60 * 60 * 1000 && (!lastRead || t > lastRead - 24 * 60 * 60 * 1000))
+          );
+          if (!keepUnread) toMark.push(item);
+        });
+        solNotifMarkSeen(toMark);
+        localStorage.setItem('sol_notif_badge_v2', '1');
+      } catch (e) {}
     }
 
     async function fetchNotifications(semester, forceRefresh = false) {
@@ -2010,6 +2101,7 @@
       const hasRenderedCards = list && list.querySelectorAll('.notification-card').length > 0;
       if (hasCachedItems && !forceRefresh && !hasRenderedCards) {
         console.log(`[NOTIFICATIONS] Sem ${semester}: Loading ${cached.length} items from cache...`);
+        solNotifBaseline(cached);
         renderNotices(cached, semester);
       }
 
@@ -2121,14 +2213,21 @@
           }
         });
 
-        // Render current semester
+        // Render current semester, then mark every current notification
+        // (all semesters) as seen so the home badge clears after opening
+        // this page, whichever tab was opened.
+        solNotifBaseline(allData);
         renderNotices(grouped[semester] || [], semester);
+        solNotifMarkSeen(allData);
+        try { localStorage.setItem('last_read_notifications', String(Date.now())); } catch (e) {}
 
       } catch (error) {
         console.error('Fetch bulk notifications error:', error);
         if (cached && cached.length > 0 && !forceRefresh) {
           console.log(`[NOTIFICATIONS] Preservation Guard active (API Error): Keeping ${cached.length} cached items.`);
+          solNotifBaseline(cached);
           renderNotices(cached, semester);
+          solNotifMarkSeen(cached);
         } else {
           if (list) {
             const errDetail = error && error.message ? error.message : String(error);
@@ -2774,9 +2873,7 @@
             displayTime = info.time || '';
           }
 
-          const uniqueKey = (itemLink && itemLink !== "#pending" && itemLink !== "#") 
-            ? itemLink 
-            : `title-${normalize(notice.title)}-${displayTime || ''}`;
+          const uniqueKey = solNotifKey(notice);
 
           const dateObj = parseNoticeDate(notice.date, notice.title);
           const hasValidDate = !isNaN(dateObj.getTime());
@@ -2820,7 +2917,7 @@
               }
           }
           
-          const isNew = hasValidDate && (Date.now() - dateObj.getTime() < 24 * 60 * 60 * 1000) && (typeof seenIds !== 'undefined' ? !seenIds.includes(uniqueKey) : true);
+          const isNew = (typeof seenIds !== 'undefined' ? !seenIds.includes(uniqueKey) : true);
           const newBadge = isNew ? `<span class="new-badge">NEW</span>` : '';
 
           // [v816.9] SURGICAL SELECTION HARDENING: Prevent Touch-to-Search on prefix labels
@@ -2899,19 +2996,6 @@
         }).join('');
         updateAuthUI();
         _injectFilterTabs(list, semester);
-
-        // v816.8: IMMEDIATELY mark as seen for Home Page badge sync
-        finalNotices.forEach(notice => {
-          const itemLink = (notice.link || '').trim();
-          const uKey = (itemLink && itemLink !== "#pending" && itemLink !== "#") ? itemLink : `title-${normalize(notice.title)}`;
-          
-          let seenIds = safeJSONParse(localStorage.getItem('seen_sol_notifications'), []);
-          if (!seenIds.includes(uKey)) {
-            seenIds.push(uKey);
-            if (seenIds.length > 200) seenIds.shift();
-            localStorage.setItem('seen_sol_notifications', JSON.stringify(seenIds));
-          }
-        });
 
         // Keep the 2s timeout JUST for the visual "NEW" badge removal on this page
         setTimeout(() => {
@@ -3075,8 +3159,7 @@
       // v88.9.1: Ensure push is aware of the current view immediately
       localStorage.setItem('solmates_active_semester', initialSem);
       
-      // Mark as read when viewing this page
-      localStorage.setItem('last_read_notifications', Date.now());
+      // last_read_notifications is set after notifications actually load.
 
       requestAnimationFrame(() => {
         checkAdminStatus();
@@ -3088,18 +3171,10 @@
 
     function markAsRead(id, removeFromUI = true) {
       if (!id) return;
-      let seenIds = safeJSONParse(localStorage.getItem('seen_sol_notifications'), []);
-      if (!seenIds.includes(id)) {
-        seenIds.push(id);
-        // Limit to 200 IDs to avoid bloat
-        if (seenIds.length > 200) seenIds.shift();
-        localStorage.setItem('seen_sol_notifications', JSON.stringify(seenIds));
-
-        // Immediately remove the badge from UI if requested
-        if (removeFromUI) {
-          const badge = document.querySelector(`#notice-${CSS.escape(id)} .new-badge`);
-          if (badge) badge.remove();
-        }
+      solNotifMarkSeen([id]);
+      if (removeFromUI) {
+        const badge = document.querySelector(`#notice-${CSS.escape(id)} .new-badge`);
+        if (badge) badge.remove();
       }
     }
 
