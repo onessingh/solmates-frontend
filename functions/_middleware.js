@@ -41,7 +41,7 @@ function cleanSegment(s) {
 
 // Full hierarchy for the preview, e.g.
 // Semester 3 • One-Shot Notes • Core Courses • Business Ethics • TRINETRA
-// Sources, in order: ?path= (share button / view page), ?folder= (pdf viewer),
+// Sources, in order: ?path= (view page), ?folder= (pdf viewer),
 // then whatever the link itself carries (semester + category + name).
 function hierarchy(q, semLabel, catLabel, title) {
   const raw = q.get('path') || q.get('folder') || '';
@@ -128,30 +128,6 @@ function setMeta(html, attr, key, value) {
   return html.replace(/<\/head>/i, () => tag + '\n</head>');
 }
 
-const SHARE_BUTTON = `
-<button id="solmates-share-btn" type="button" aria-label="Share this page"
- style="position:fixed;right:16px;bottom:88px;z-index:9998;display:flex;align-items:center;gap:7px;
- background:#0f2040;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;
- padding:11px 17px;font:600 14px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer">
- <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
- Share</button>
-<script>
-(function(){var b=document.getElementById('solmates-share-btn');if(!b)return;
-b.addEventListener('click',async function(){
- var u=new URL(location.href);
- var crumbs=[].map.call(document.querySelectorAll('#breadcrumb span'),function(e){return e.textContent.trim();}).filter(Boolean);
- var existing=(u.searchParams.get('path')||'').split('/').filter(Boolean);
- if(crumbs.length>1&&crumbs.length>=existing.length)u.searchParams.set('path',crumbs.join(' / '));
- if(!u.searchParams.get('name')&&crumbs.length>1)u.searchParams.set('name',crumbs[crumbs.length-1]);
- var label=crumbs.length>1?crumbs.join(' \u2022 '):document.title;
- var data={title:label,text:label,url:u.href};
- try{ if(navigator.share){await navigator.share(data);return;} throw 0; }
- catch(e){ if(e&&e.name==='AbortError')return;
-  try{await navigator.clipboard.writeText(u.href);b.lastChild.textContent=' Link copied';
-   setTimeout(function(){b.lastChild.textContent=' Share';},2000);}catch(_){prompt('Copy this link:',u.href);} }
-});})();
-</script>`;
-
 export async function onRequest(context) {
   const { request } = context;
   const url = new URL(request.url);
@@ -191,13 +167,6 @@ export async function onRequest(context) {
   html = setMeta(html, 'name', 'twitter:title', displayTitle);
   html = setMeta(html, 'name', 'twitter:description', d.description);
   html = setMeta(html, 'name', 'twitter:image', image);
-
-  // Share button on database + tool pages (not admin / design editor canvas).
-  const wantsButton = (path.startsWith('/database') || path.startsWith('/tools')) &&
-    !path.includes('/design') && !html.includes('solmates-share-btn') && !html.includes('share-preview.js');
-  if (wantsButton && html.includes('</body>')) {
-    html = html.replace(/<\/body>/i, () => SHARE_BUTTON + '\n</body>');
-  }
 
   const headers = new Headers(response.headers);
   headers.delete('content-length');
