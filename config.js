@@ -426,7 +426,7 @@ if (typeof document !== "undefined") {
           if (!document.querySelector('link[href*="global-lockdown.css"]')) {
               const link = document.createElement('link');
               link.rel = 'stylesheet';
-              link.href = '/css/global-lockdown.css?v=101';
+              link.href = '/css/global-lockdown.css?v=102';
               document.head.appendChild(link);
           }
           // C. & D. Inject E-Notepad only if not on awareness page

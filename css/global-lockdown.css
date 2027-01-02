@@ -344,13 +344,14 @@ html.sol-anchor-on body {
    google-anno-skip class (added in markup and by config.js for cards
    rendered later). Ads still show in the reserved banner space and in
    empty areas of the page — nothing is hidden, placement is stable.
-   Card text also stays centred even if a stray inline element appears. */
-.card > div, .main-option-card > div, .category-card > div,
-.subject-card > div, .notification-card > div {
-  width: 100%;
-  text-align: center;
-}
-.card h3, .card p, .main-option-card h3, .main-option-card p {
+   NOTE: never force card children to width:100% here. Category/subject/
+   notification/main-option cards are flex rows (text left, small icon
+   right); a blanket ".category-card > div { width:100% }" outranks the
+   icon's own 50px width, stretches the icon box across the card and
+   squeezes the text into a one-word column (seen on MBA Study Material).
+   Only the semester card is centre-aligned by design, so scope the
+   centring to it alone. */
+.card.sem h3, .card.sem p {
   margin-left: auto;
   margin-right: auto;
   text-align: center;
