@@ -30,6 +30,17 @@ const TOOL = {
   design: 'Solmates Design Studio',
 };
 
+// Real details for the Office tools, shown in preview + image.
+const TOOL_INFO = {
+  sheets: 'Spreadsheets with formulas, templates and charts for marks, budgets and MBA assignments.',
+  excel: 'Spreadsheets with formulas, templates and charts for marks, budgets and MBA assignments.',
+  docs: 'Write assignments, reports and letters with ready templates, then download and submit.',
+  word: 'Write assignments, reports and letters with ready templates, then download and submit.',
+  slides: 'Make class presentations with student templates, present full screen or download.',
+  powerpoint: 'Make class presentations with student templates, present full screen or download.',
+  design: 'Posters, social posts, certificates and animated Reels from thousands of free templates.',
+};
+
 // page param -> static HTML file served with injected preview tags.
 const PAGE_FILES = {
   view: ['database', '_view.html'],
@@ -88,6 +99,117 @@ function hierarchy(q, semLabel, catLabel, title) {
   return crumbs;
 }
 
+// ---- Tools / Games / Skills pages (page=site, sp=<pathname>) ----
+// The preview name + details come from the page itself: its <title>
+// and meta description, with the section from the path. That covers
+// every current and future tool/game/skill page, hubs included, so
+// no link ever previews with a generic site title.
+const SITE_ALIASES = {
+  '/pdf-tools': ['tools', 'pdf-tools', 'index.html'],
+  '/resume-builder': ['tools', 'resumebuilder', 'index.html'],
+  '/tools/resume': ['tools', 'resumebuilder', 'index.html'],
+  '/tools/career-test': ['tools', 'careertest.html'],
+  '/tools/background': ['tools', 'background-remover', 'background-remover.html'],
+  '/tools/office': ['tools', 'index.html'],
+};
+
+function siteCandidates(sp) {
+  const cleanPath = String(sp || '').replace(/\/+$/, '') || '/tools';
+  if (SITE_ALIASES[cleanPath]) return [SITE_ALIASES[cleanPath]];
+  const segs = cleanPath.split('/').filter(Boolean)
+    .map(x => decodeURIComponent(x));
+  if (!['tools', 'games', 'skills'].includes(segs[0]) ||
+      segs.some(x => x === '..' || x.includes('\\'))) return [];
+  if (segs.length === 1) return [[segs[0], 'index.html']];
+  const last = segs[segs.length - 1];
+  if (/\.html$/i.test(last)) return [segs];
+  return [[...segs.slice(0, -1), last + '.html'], [...segs, 'index.html']];
+}
+
+function decodeEntities(s) {
+  return String(s || '')
+    .replace(/&amp;/gi, '&').replace(/&quot;/gi, '"')
+    .replace(/&#0?39;|&apos;/gi, "'").replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>').replace(/&nbsp;/gi, ' ')
+    .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n));
+}
+
+function metaContent(html, key) {
+  const re = new RegExp(
+    '<meta\\s+[^>]*(?:property|name)\\s*=\\s*["\']' + key +
+    '["\'][^>]*content\\s*=\\s*["\']([^"\']*)["\']', 'i');
+  const re2 = new RegExp(
+    '<meta\\s+[^>]*content\\s*=\\s*["\']([^"\']*)["\'][^>]*(?:property|name)\\s*=\\s*["\']' +
+    key + '["\']', 'i');
+  const m = html.match(re) || html.match(re2);
+  return m ? clean(decodeEntities(m[1])) : '';
+}
+
+const ACRONYMS = {
+  pdf: 'PDF', ai: 'AI', cgpa: 'CGPA', sgpa: 'SGPA', gst: 'GST',
+  ats: 'ATS', mba: 'MBA', mcq: 'MCQ', swot: 'SWOT', pestle: 'PESTLE',
+  ocr: 'OCR', jpg: 'JPG', ppt: 'PPT', emi: 'EMI', hr: 'HR',
+};
+const SLUG_NAMES = {
+  resumebuilder: 'Resume Builder', careertest: 'Career Test',
+  coverpage: 'Cover Page Generator', 'index': '',
+};
+
+function humanizeSlug(sp) {
+  const segs = String(sp || '').split('/').filter(Boolean);
+  let slug = (segs[segs.length - 1] || '').replace(/\.html$/i, '');
+  if (slug === 'index' || segs.length <= 1) {
+    return { tools: 'Student Tools', games: 'Multiplayer Study Games',
+      skills: 'Skills & Development' }[segs[0]] || 'Solmates';
+  }
+  if (SLUG_NAMES[slug]) return SLUG_NAMES[slug];
+  return slug.split('-').map(w =>
+    ACRONYMS[w.toLowerCase()] ||
+    w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
+function siteSection(sp) {
+  const p = String(sp || '');
+  if (p.startsWith('/tools/pdf-tools') || p === '/pdf-tools') {
+    return ['PDF Tools Suite', 'PDF Tool'];
+  }
+  if (p.startsWith('/tools/office')) return ['Office Tools', 'Office Tool'];
+  if (p.startsWith('/tools') || p === '/resume-builder') {
+    return ['Student Tools', 'Tool'];
+  }
+  if (p.startsWith('/games')) return ['Multiplayer Study Games', 'Game'];
+  return ['Skills & Development', 'Skills'];
+}
+
+function deriveSite(q, html) {
+  const sp = String(first(q.sp) || '/tools');
+  const [section, label] = siteSection(sp);
+  const rawTitle = clean(decodeEntities(
+    (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || ''));
+  let title = rawTitle.split('|').map(clean).filter(Boolean)
+    .find(x => !/^solmates(\s+skills)?$/i.test(x)) || '';
+  title = title.replace(/\s*[-–—]\s*solmates.*$/i, '').trim();
+  if (!title || /^solmates$/i.test(title) || title.length < 3) {
+    title = humanizeSlug(sp);
+  }
+  if (sp.replace(/\/+$/, '') === '/tools/office') title = 'Solmates Office Tools';
+  title = title.slice(0, 90);
+
+  let description = metaContent(html, 'description');
+  if (!description || description.length < 25 ||
+      /^access the .*solmates/i.test(description)) {
+    description = title + ' - free on Solmates for DU SOL MBA students, ' +
+      'works on your phone, no sign-up needed.';
+  }
+  description = description.slice(0, 200);
+  const detail = section + ' • ' + description.slice(0, 130);
+  const ogTitle = title.toLowerCase().includes(section.toLowerCase())
+    ? title : title + ' - ' + section;
+  return { page: 'site', title, ogTitle, description, detail,
+    type: label.toLowerCase().replace(/\s+/g, '-'), label };
+}
+
+
 function derive(q) {
   const page = String(first(q.page) || 'view').toLowerCase();
   const category = String(first(q.category) || '').toLowerCase();
@@ -102,7 +224,7 @@ function derive(q) {
 
   if (TOOL[page]) {
     title = TOOL[page];
-    type = 'tool'; label = 'Tool';
+    type = 'tool'; label = 'Office Tool';
   } else if (page === 'pdf-viewer') {
     type = 'item'; label = cat ? cat[0] : 'PDF';
     if (!title) title = 'Study Material PDF';
@@ -127,9 +249,9 @@ function derive(q) {
   let description;
   let detail;
   if (type === 'tool') {
-    detail = 'Free Online Tool for Students';
-    description = title +
-      ' on Solmates - free, works on your phone, no sign-up needed.';
+    detail = 'Office Tools • ' + (TOOL_INFO[page] || 'Free online tool for students.');
+    description = title + ' - ' + (TOOL_INFO[page] ||
+      'free on Solmates, works on your phone, no sign-up needed.');
   } else {
     const crumbs = hierarchy(q, semLabel, cat ? cat[0] : '', title);
     detail = crumbs.join(' / ');
@@ -181,20 +303,40 @@ async function loadHtml(page) {
     // Fallback if the file was not traced into the function bundle:
     // fetch the same static file from the live site (underscore files
     // are never rewritten, so this cannot loop back into this function).
-    const res = await fetch('https://solmates.in/' + parts.join('/'));
+    const res = await fetch('https://solmates.in/' + parts.join('/'), {
+      headers: { 'x-solmates-og-internal': '1' },
+    });
     if (!res.ok) throw e;
     return await res.text();
   }
 }
 
+async function loadSiteHtml(sp) {
+  for (const parts of siteCandidates(sp)) {
+    try {
+      return fs.readFileSync(path.join(process.cwd(), ...parts), 'utf8');
+    } catch (e) { /* try next candidate / live fetch */ }
+  }
+  // Not traced into the bundle: fetch the live static page. The
+  // internal header makes middleware serve it as-is (no OG loop).
+  const res = await fetch('https://solmates.in' + sp, {
+    headers: { 'x-solmates-og-internal': '1' },
+  });
+  if (!res.ok) throw new Error('site page fetch ' + res.status);
+  return await res.text();
+}
+
 module.exports = async (req, res) => {
   const q = req.query || {};
-  const meta = derive(q);
-  if (!PAGE_FILES[meta.page]) {
+  const isSite = String(first(q.page) || '').toLowerCase() === 'site';
+  if (!isSite && !PAGE_FILES[String(first(q.page) || 'view').toLowerCase()]) {
     return res.status(404).send('Not found');
   }
   try {
-    const html = await loadHtml(meta.page);
+    const html = isSite
+      ? await loadSiteHtml(String(first(q.sp) || '/tools'))
+      : await loadHtml(String(first(q.page) || 'view').toLowerCase());
+    const meta = isSite ? deriveSite(q, html) : derive(q);
 
     const host = String(
       req.headers['x-forwarded-host'] || req.headers.host || 'solmates.in'
@@ -203,12 +345,13 @@ module.exports = async (req, res) => {
     // Rebuild the public URL the student shared (without our page param).
     const pub = new URL(req.url, origin);
     pub.searchParams.delete('page');
+    pub.searchParams.delete('sp');
     const pageUrl = pub.toString();
     const imageUrl = origin + '/api/og-image?title=' +
       encodeURIComponent(meta.title) +
       '&detail=' + encodeURIComponent(meta.detail) +
       '&type=' + encodeURIComponent(meta.type) +
-      '&label=' + encodeURIComponent(meta.label) + '&v=6';
+      '&label=' + encodeURIComponent(meta.label) + '&v=7';
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
