@@ -1,9 +1,9 @@
 /**
- * SOLMATES Service Worker (v1040 - Slides thumbnail cache fix)
+ * SOLMATES Service Worker (v1050 - Force fresh CSS, purge stale card-layout cache)
  * Handles offline static caching & lets browser HTTP ETags handle API revalidation.
  */
 
-const CACHE_NAME = 'solmates-cache-v1040';
+const CACHE_NAME = 'solmates-cache-v1050';
 
 const STATIC_ASSETS = [
     '/android-chrome-192x192.png',
@@ -85,9 +85,11 @@ self.addEventListener("fetch", event => {
         return;
     }
 
-    // Office tool CSS: network-first so UI fixes show immediately,
+    // ALL CSS: network-first so UI fixes show immediately on every page,
     // never a stale stylesheet from cache (fallback offline only).
-    if (url.pathname.startsWith('/tools/office/') && url.pathname.endsWith('.css')) {
+    // Stale-while-revalidate here kept serving the broken card-layout
+    // global-lockdown.css on phones long after the fix was deployed.
+    if (url.pathname.endsWith('.css')) {
         event.respondWith(
             fetch(event.request, { cache: 'no-cache' })
                 .then(res => {

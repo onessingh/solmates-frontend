@@ -422,12 +422,39 @@ if (typeof document !== "undefined") {
               meta.content = 'notranslate';
               document.head.appendChild(meta);
           }
-          // B. Inject global lockdown CSS
-          if (!document.querySelector('link[href*="global-lockdown.css"]')) {
-              const link = document.createElement('link');
-              link.rel = 'stylesheet';
-              link.href = '/css/global-lockdown.css?v=102';
-              document.head.appendChild(link);
+          // B. Global lockdown CSS: force the current version on every
+          // page. Pages still carry old static links (?v=v955); leaving
+          // those in place kept phones on the stale cached stylesheet
+          // with the broken card layout, so upgrade the existing link.
+          var lockdownHref = '/css/global-lockdown.css?v=103';
+          var lockdownLink = document.querySelector('link[href*="global-lockdown.css"]');
+          if (!lockdownLink) {
+              lockdownLink = document.createElement('link');
+              lockdownLink.rel = 'stylesheet';
+              document.head.appendChild(lockdownLink);
+          }
+          if (!lockdownLink.href.endsWith(lockdownHref)) {
+              lockdownLink.href = lockdownHref;
+          }
+          // B2. Force service-worker update from every page (registration
+          // used to live only on home/notification, so an old worker
+          // could keep serving stale CSS elsewhere). New worker
+          // skipWaiting + clients.claim + deletes old caches; reload
+          // once when it takes control so fresh CSS applies at once.
+          if ('serviceWorker' in navigator && !window.__solSwForceV1050) {
+              window.__solSwForceV1050 = true;
+              var hadController = !!navigator.serviceWorker.controller;
+              navigator.serviceWorker.addEventListener('controllerchange', function () {
+                  try {
+                      if (hadController && !sessionStorage.getItem('sol_sw_v1050_reloaded')) {
+                          sessionStorage.setItem('sol_sw_v1050_reloaded', '1');
+                          window.location.reload();
+                      }
+                  } catch (e) {}
+              });
+              navigator.serviceWorker.register('/sw.js?v=v1050')
+                  .then(function (reg) { return reg.update(); })
+                  .catch(function () {});
           }
           // C. & D. Inject E-Notepad only if not on awareness page
           if (!window.location.pathname.includes('/awareness')) {
